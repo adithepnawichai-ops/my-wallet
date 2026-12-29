@@ -1,7 +1,8 @@
-const CACHE_NAME = 'wallet-pwa-v1.2.1';
+const CACHE_NAME = 'wallet-pwa-v1.7.0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './freelance.js',
   './manifest.json',
   './icon-512.png'
 ];
@@ -10,7 +11,6 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -37,15 +37,22 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
+  const isNav = req.mode === 'navigate';
+  const isAppScript = url.pathname.endsWith('.js');
+  if (isNav || isAppScript) {
     event.respondWith(
       networkWithTimeout(req, 2500)
         .then(res => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
+          const cacheKey = isNav ? './index.html' : req;
+          caches.open(CACHE_NAME).then(c => c.put(cacheKey, copy));
           return res;
         })
-        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+        .catch(() =>
+          isNav
+            ? caches.match('./index.html').then(r => r || caches.match('./'))
+            : caches.match(req)
+        )
     );
     return;
   }

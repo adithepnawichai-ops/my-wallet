@@ -17,18 +17,24 @@
 :root{
   --bg:#f3f6f4;--card:#fff;--fg:#17241f;--mute:#62736c;--line:#dbe4df;
   --ac:#0f766e;--ac-soft:#0f766e14;--bad:#b42318;--good:#15803d;--warn:#b45309;
+  --warn-bg:#fef3c7;--warn-fg:#92400e;--bad-bg:#fee4e2;
+  --nw-ac:#2563eb;--nw-fill:#2563eb20;--warn-bar:#d97706;
   --sidebar-w:220px;
   color-scheme:light;box-sizing:border-box;
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
-    --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;color-scheme:dark;
+    --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;
+    --warn-bg:#451a03;--warn-fg:#fde68a;--bad-bg:#451a1a;
+    --nw-ac:#60a5fa;--nw-fill:#60a5fa28;--warn-bar:#f59e0b;color-scheme:dark;
   }
 }
 :root[data-theme=dark]{
   --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
-  --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;color-scheme:dark;
+  --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;
+  --warn-bg:#451a03;--warn-fg:#fde68a;--bad-bg:#451a1a;
+  --nw-ac:#60a5fa;--nw-fill:#60a5fa28;--warn-bar:#f59e0b;color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
@@ -36,7 +42,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg
 .shell{min-height:100dvh;display:flex;flex-direction:column}
 main{
   width:100%;max-width:720px;margin:0 auto;
-  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(104px + env(safe-area-inset-bottom,0px));
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(116px + env(safe-area-inset-bottom,0px));
 }
 h1{font-size:1.3rem;margin:0;line-height:1.25}
 h2{font-size:1rem;margin:0 0 8px}
@@ -53,16 +59,20 @@ button,input,select{
 input,select{width:100%}
 button{cursor:pointer}
 button.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+button.sm{min-height:36px;padding:5px 10px;font-size:.84rem;border-radius:10px}
 @media(hover:hover){
-  button:not(.on):not(:disabled):hover{background:var(--ac-soft);border-color:var(--ac)}
-  button.on:not(:disabled):hover{opacity:.92}
+  button:not(.on):not(.danger):not(:disabled):hover{background:var(--ac-soft);border-color:var(--ac)}
+  button.on:not(:disabled):hover,button.danger:not(:disabled):hover{opacity:.92}
 }
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #0000000d}
-.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
 .row:last-child{border:0}
 .mute{color:var(--mute);font-size:.85rem}.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
 label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+label.check{display:flex;align-items:flex-start;gap:8px;color:var(--fg);cursor:pointer;margin-top:10px}
+label.check input{width:20px;height:20px;min-height:20px;margin:2px 0 0;flex-shrink:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .four{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
@@ -70,7 +80,22 @@ label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
 .mini-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:.8rem}
 .mini-box b{display:block;font-size:.95rem;margin-top:2px}
 .bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0}
-.bar i{display:block;height:100%;background:var(--ac)}.bar i.r{background:#e5684a}
+.bar i{display:block;height:100%;background:var(--ac)}.bar i.r{background:#e5684a}.bar i.w{background:var(--warn-bar)}
+.badge-bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+.badge-warn{background:var(--warn-bg);color:var(--warn-fg);font-weight:600}
+.badge-good{background:#dcfce7;color:#166534;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge-good{background:#052e16;color:#86efac}}
+:root[data-theme=dark] .badge-good{background:#052e16;color:#86efac}
+.seg-btns{display:flex;gap:4px;flex-shrink:0}
+.seg-btns button{min-height:30px;padding:3px 9px;font-size:.78rem;border-radius:8px}
+.alert-card{border-left:4px solid var(--warn-bar)}
+.alert-card.urgent{border-left-color:var(--bad)}
+.sec-title{font-size:.9rem;font-weight:700;color:var(--mute);margin:14px 0 8px}
+.rec-row{align-items:flex-start}
+.rec-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rec-actions button{min-height:34px;padding:4px 9px;font-size:.8rem;border-radius:9px}
+.bgt-filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.bgt-filter button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:99px}
 
 .monthbar{
   display:grid;grid-template-columns:46px 1fr 46px auto;gap:6px;align-items:center;
@@ -85,18 +110,20 @@ label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
 .month-label select{border:0;background:transparent;min-height:36px;padding:4px;width:auto;font-weight:600;text-align:center}
 
 nav{
-  position:fixed;left:0;right:0;bottom:0;margin:0;display:flex;gap:4px;
+  position:fixed;left:0;right:0;bottom:0;margin:0;display:flex;gap:2px;
   background:var(--card);border-top:1px solid var(--line);
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
   justify-content:center;z-index:20;
 }
 nav .brand-side{display:none}
+nav .desk-only{display:none;font-style:normal}
 nav button{
-  flex:1;border:0;background:none;font-size:.72rem;max-width:115px;
-  line-height:1.25;padding:6px 2px;min-height:52px;border-radius:12px;
+  flex:1;border:0;background:none;font-size:.64rem;max-width:115px;
+  line-height:1.15;padding:5px 1px;min-height:50px;border-radius:10px;
+  white-space:nowrap;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 }
-nav button span{display:block;font-size:1.3rem;line-height:1.1}
+nav button span{display:block;font-size:1.22rem;line-height:1.1}
 nav button.on{background:var(--ac);color:var(--bg)}
 
 .hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0}
@@ -125,20 +152,71 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .banner.show{display:flex}
 .banner button{min-height:36px;padding:4px 12px;background:var(--bg);color:var(--fg);border:0;font-size:.85rem;font-weight:600}
 
+.callout{
+  background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn);
+  border-radius:12px;padding:10px 12px;font-size:.86rem;margin-top:8px;
+}
+.callout.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+
 .status-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:.72rem;font-weight:600}
-.pill.off{background:#fef3c7;color:#92400e}
+.pill.off{background:var(--warn-bg);color:var(--warn-fg)}
 .pill.on{background:#dcfce7;color:#166534}
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme=light]) .pill.off{background:#451a03;color:#fde68a}
   :root:not([data-theme=light]) .pill.on{background:#052e16;color:#86efac}
 }
-:root[data-theme=dark] .pill.off{background:#451a03;color:#fde68a}
 :root[data-theme=dark] .pill.on{background:#052e16;color:#86efac}
 
 .grid-cards{display:grid;grid-template-columns:1fr;gap:12px}
 .grid-cards>.card{margin-bottom:0}
 .span-all{grid-column:1 / -1}
+
+/* List Search/Filter & Daily Grouping */
+.search-row{display:flex;gap:6px;align-items:center}
+.search-row input{flex:1}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.filter-grid select{min-height:40px;padding:6px 8px;font-size:.9rem}
+.day-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:.82rem;font-weight:600;color:var(--mute);
+  background:var(--bg);padding:6px 10px;border-radius:10px;margin:10px 0 4px;
+}
+.day-head:first-child{margin-top:0}
+.tx-row{align-items:flex-start}
+.tx-main{min-width:0;flex:1;word-break:break-word}
+.tx-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.tx-actions{display:flex;gap:4px;flex-wrap:nowrap}
+.tx-actions button{min-height:34px;padding:3px 9px;font-size:.8rem;border-radius:9px}
+
+/* Undo Toast */
+.toast{
+  display:none;position:fixed;left:14px;right:14px;
+  bottom:calc(74px + env(safe-area-inset-bottom,0px));
+  z-index:40;background:var(--fg);color:var(--bg);
+  border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #00000040;
+  align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;
+}
+.toast.show{display:flex}
+.toast-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast-btns{display:flex;gap:6px;flex-shrink:0}
+.toast button{min-height:34px;padding:4px 12px;border:0;border-radius:9px;font-size:.85rem;font-weight:600}
+.toast button.undo-btn{background:var(--ac);color:var(--bg)}
+.toast button.close-btn{background:#ffffff24;color:var(--bg);padding:4px 9px}
+
+/* Accessible Modal (Edit Transaction / Restore Confirmation) */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;z-index:50;background:#00000070;
+  padding:16px;align-items:center;justify-content:center;overflow-y:auto;
+}
+.modal-backdrop.show{display:flex}
+.modal-box{
+  width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow-y:auto;
+  background:var(--card);color:var(--fg);border:1px solid var(--line);
+  border-radius:20px;padding:18px;box-shadow:0 16px 40px #0000004d;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.modal-head h2{margin:0;font-size:1.1rem}
+.modal-head button{min-height:36px;padding:4px 10px}
 
 @media(min-width:840px){
   nav{
@@ -151,6 +229,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     display:block;font-weight:700;font-size:1.1rem;padding:4px 10px 14px;
     border-bottom:1px solid var(--line);margin-bottom:6px;
   }
+  nav .desk-only{display:inline}
   nav button{
     flex:0 0 auto;max-width:none;min-height:46px;font-size:.95rem;
     flex-direction:row;justify-content:flex-start;padding:10px 12px;gap:10px;
@@ -159,10 +238,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
   main{
     margin-left:var(--sidebar-w);
     max-width:min(1080px, calc(100% - var(--sidebar-w)));
-    padding:22px 26px 40px;
+    padding:22px 26px 48px;
   }
   .grid-cards{grid-template-columns:1fr 1fr;align-items:start}
   .monthbar{max-width:460px}
+  .filter-grid{grid-template-columns:repeat(4,1fr)}
+  .toast{left:auto;right:24px;bottom:24px;width:min(460px,calc(100% - var(--sidebar-w) - 48px))}
 }
 </style>
 </head>
@@ -205,6 +286,91 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </main>
 </div>
 
+<!-- Undo Toast -->
+<div id="undoToast" class="toast" role="status" aria-live="polite">
+  <span id="undoMsg" class="toast-msg"></span>
+  <div class="toast-btns">
+    <button id="btnUndo" class="undo-btn" type="button">เลิกทำ</button>
+    <button id="btnUndoClose" class="close-btn" type="button" aria-label="ปิด">✕</button>
+  </div>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="editTitle">แก้ไขรายการ</h2>
+      <button type="button" id="closeEdit" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="editForm">
+      <div class="two">
+        <button type="button" data-ekind="i" id="ekindI">รายรับ</button>
+        <button type="button" data-ekind="e" id="ekindE">รายจ่าย</button>
+      </div>
+      <label>ประเภท<select id="editCat"></select></label>
+      <label>จำนวนเงิน (บาท)<input id="editAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <div class="two">
+        <label>วันที่<input id="editDate" type="date"></label>
+        <label>ช่องทาง<select id="editWay"></select></label>
+      </div>
+      <label id="editJarWrap">ตัดเงินจากกระปุก (ไม่บังคับ)<select id="editJar"></select></label>
+      <label>รายละเอียด<input id="editNote" placeholder="ไม่บังคับ"></label>
+      <div id="editMsg" class="mute" style="margin-top:8px" role="status"></div>
+      <div class="two" style="margin-top:12px">
+        <button type="button" id="cancelEdit">ยกเลิก</button>
+        <button type="submit" class="on">บันทึกการแก้ไข</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Recurring Template Modal -->
+<div id="recModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="recTitle">เพิ่มรายการประจำ</h2>
+      <button type="button" id="closeRec" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="recForm">
+      <div class="two">
+        <button type="button" data-rkind="i" id="rkindI">รายรับ</button>
+        <button type="button" data-rkind="e" id="rkindE">รายจ่าย</button>
+      </div>
+      <label>ประเภท<select id="recCat"></select></label>
+      <div class="two">
+        <label>จำนวนเงิน (บาท)<input id="recAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label>ลงวันที่ของเดือน (1–31)<input id="recDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="1"></label>
+      </div>
+      <label>ช่องทาง<select id="recWay"></select></label>
+      <label id="recJarWrap">ตัดเงินจากกระปุก (ไม่บังคับ)<select id="recJar"></select></label>
+      <label>รายละเอียด (ชื่อรายการประจำ)<input id="recNote" placeholder="เช่น ค่าเน็ตบ้าน, เงินเดือน, ผ่อนรถ"></label>
+      <div id="recMsg" class="mute" style="margin-top:8px" role="status"></div>
+      <div class="two" style="margin-top:12px">
+        <button type="button" id="cancelRec">ยกเลิก</button>
+        <button type="submit" class="on">บันทึกรายการประจำ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Restore JSON Confirmation Modal -->
+<div id="restoreModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="restoreTitle">ยืนยันนำเข้าไฟล์สำรอง JSON</h2>
+      <button type="button" id="closeRestore" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div id="restoreSummary"></div>
+    <div id="restoreCloudBox"></div>
+    <p style="margin:10px 0 6px"><button type="button" id="btnSafetyBackup" style="width:100%">⬇️ สำรองข้อมูลปัจจุบันเก็บไว้ก่อน</button></p>
+    <div class="two">
+      <button type="button" id="cancelRestore">ยกเลิก</button>
+      <button type="button" id="confirmRestore" class="danger">นำเข้าและแทนที่</button>
+    </div>
+  </div>
+</div>
+
+<script src="./freelance.js"></script>
 <script>
 const INC=['เงินเดือน','ค่าล่วงเวลา/เบี้ยเลี้ยง','โบนัส','งานเสริม/ฟรีแลนซ์','ค้าขาย','เงินคืน/ดอกเบี้ย','รายรับอื่น ๆ','ถอนจากกันชน'];
 const NEED=['ค่าน้ำและค่าไฟ','อินเทอร์เน็ตและมือถือ','อาหารและของใช้จำเป็น','น้ำมันและเดินทาง','เบี้ยประกันเฉลี่ย/เดือน','สุขภาพและยา','ครอบครัว/การศึกษา','จำเป็นอื่น ๆ'];
@@ -220,59 +386,434 @@ const TH_MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','�
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const round2=n=>Math.round((+n||0)*100)/100;
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const genId=(prefix='t')=>prefix+Date.now()+Math.random().toString(36).slice(2,6);
+const nextQid=()=>'q'+Date.now()+Math.random().toString(36).slice(2,6);
 
 const STORE_DATA='money_v2';
 const STORE_CLOUD='money_cloud';
 const STORE_QUEUE='money_queue_v2';
 const STORE_THEME='money_theme';
+const STORE_HOLD='money_cloud_hold_v2';
 
 // Safe localStorage helpers (กันแอปค้างบน Safari Private Mode หรือเมื่อเบราว์เซอร์บล็อก Storage)
 const lsGet=(k,fb=null)=>{try{const v=localStorage.getItem(k);return v===null?fb:v}catch(e){return fb}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 
-let tx=[],assets=[],cfg={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1};
+let tx=[],assets=[],cfg={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1,recurring:[],recPosted:{},nwHistory:{},freelance:{monthlyTargets:{},items:[]}};
 let cloud={url:'',key:''};
 let queue=[];
+let cloudHold=false;
 let curMonth=today().slice(0,7);
-let tab='home',wealthTab='assets',kind='e',ready=false,armed=null,timers={},swReg=null,isSyncing=false,isFlushing=false,lastSyncAt=0,deferredInstall=null;
+let tab='home',wealthTab='assets',kind='e',ready=false,armed=null,timers={},swReg=null,isSyncing=false,flushPromise=null,lastSyncAt=0,deferredInstall=null;
+
+// List filter, Undo, Edit modal & Restore modal states
+let listFilter={q:'',scope:'month',kind:'all',way:'all',jar:'all'};
+let undoItem=null,undoTimer=null;
+let editingId=null,editKind='e',editOrig=null;
+let pendingRestore=null;
+let recEditingId=null,recKind='e';
+let nwRange=6,budgetFilter='all',addDraft=null;
 
 const sum=f=>tx.filter(f).reduce((a,t)=>a+(+t.amt||0),0);
+const txDate=t=>String(t?.date||'');
 const allJars=()=>cfg.jars??[0,1].map(i=>({key:JAR[i],name:DEBT[i+4],icon:i?'🛵':'🛍️',type:'ปิดหนี้',target:cfg.debts[i+4]?.target??'',monthly:'',allocType:'thb'}));
 const jars=()=>allJars().filter(j=>!j.off);
 const findJar=k=>allJars().find(j=>j.key===k);
 const label=c=>{const j=findJar(c);return j?'เติมกระปุก: '+j.name:c};
 const jarShort=k=>{const j=findJar(k);return j?(j.icon+' '+j.name):k};
+const isTransferCat=c=>!!findJar(c)||c==='ฝากเข้ากันชน';
+
+function fmtThaiDate(iso){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return String(iso||'ไม่ระบุวันที่');
+  const [y,m,d]=iso.split('-').map(Number);
+  return`${d} ${TH_MONTHS[m-1]||m} ${y+543}`;
+}
+
+function sortTxDesc(a,b){
+  const dc=txDate(b).localeCompare(txDate(a));
+  if(dc!==0)return dc;
+  return String(b.id||'').localeCompare(String(a.id||''));
+}
 
 // คำนวณการกระทบยอดกระปุก (Envelope Reconciliation)
 function monthIncome(m=curMonth){
-  return sum(t=>t.date.startsWith(m)&&INC.slice(0,-1).includes(t.cat));
+  return sum(t=>txDate(t).startsWith(m)&&INC.slice(0,-1).includes(t.cat));
 }
 function jarPlanned(j,inc=monthIncome()){
   const v=Math.max(0,+j.monthly||0);
   return j.allocType==='pct'?(inc*v/100):v;
 }
 function jarStats(j,m=curMonth,inc=monthIncome()){
-  const inBefore=sum(t=>t.date<m&&t.cat===j.key);
-  const outBefore=sum(t=>t.date<m&&t.jar===j.key&&t.cat!==j.key);
+  const inBefore=sum(t=>txDate(t)<m&&t.cat===j.key);
+  const outBefore=sum(t=>txDate(t)<m&&t.jar===j.key&&t.cat!==j.key);
   const carried=inBefore-outBefore;
-  const inM=sum(t=>t.date.startsWith(m)&&t.cat===j.key);
-  const outM=sum(t=>t.date.startsWith(m)&&t.jar===j.key&&t.cat!==j.key);
+  const inM=sum(t=>txDate(t).startsWith(m)&&t.cat===j.key);
+  const outM=sum(t=>txDate(t).startsWith(m)&&t.jar===j.key&&t.cat!==j.key);
   const net=carried+inM-outM;
   const planned=jarPlanned(j,inc);
   const planDiff=inM-planned;
   return{carried,inM,outM,net,planned,planDiff};
 }
 
+function daysInMonth(y,m){return new Date(y,m,0).getDate()}
+function clampDateInMonth(ym,day){
+  const [y,m]=ym.split('-').map(Number);
+  const dim=daysInMonth(y,m);
+  const d=Math.min(dim,Math.max(1,Math.floor(+day||1)));
+  return`${ym}-${String(d).padStart(2,'0')}`;
+}
+function addMonthsYm(ym,delta){
+  const [y,m]=ym.split('-').map(Number);
+  const d=new Date(y,m-1+delta,1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function ymToShortThai(ym){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym||'')))return String(ym||'');
+  const [y,m]=ym.split('-').map(Number);
+  return`${TH_MONTHS[m-1]} ${String(y+543).slice(-2)}`;
+}
+function ymToThai(ym){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym||'')))return String(ym||'');
+  const [y,m]=ym.split('-').map(Number);
+  return`${TH_MONTHS[m-1]} ${y+543}`;
+}
+function parseIsoLocal(iso){
+  const [y,m,d]=iso.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+
+function sanitizeRecurringList(arr){
+  const out=[],seen=new Set();
+  if(!Array.isArray(arr))return out;
+  for(const r of arr){
+    if(!r||typeof r!=='object')continue;
+    const cat=String(r.cat||'').trim();
+    const amt=round2(+r.amt);
+    if(!cat||!Number.isFinite(amt)||amt<=0)continue;
+    const id=String(r.id||'').trim()||genId('rec');
+    if(seen.has(id))continue;
+    seen.add(id);
+    const rk=r.kind==='i'||(r.kind!=='e'&&INC.includes(cat))?'i':'e';
+    const day=Math.min(31,Math.max(1,Math.floor(+r.day||1)));
+    const clean={id,kind:rk,cat,amt,day,way:String(r.way||WAY[0]),note:String(r.note??'')};
+    const jarVal=String(r.jar||'').trim();
+    if(rk==='e'&&jarVal&&!isTransferCat(cat))clean.jar=jarVal;
+    out.push(clean);
+  }
+  return out;
+}
+
+function sanitizeRecPosted(obj){
+  const out={};
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return out;
+  for(const [m,map] of Object.entries(obj)){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||!map||typeof map!=='object'||Array.isArray(map))continue;
+    const clean={};
+    for(const [rid,tid] of Object.entries(map)){
+      if(rid&&typeof tid==='string'&&tid.trim())clean[String(rid)]=tid.trim();
+    }
+    if(Object.keys(clean).length)out[m]=clean;
+  }
+  return out;
+}
+
+function sanitizeNwHistory(obj){
+  const out={};
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return out;
+  for(const [k,v] of Object.entries(obj)){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||!v||typeof v!=='object')continue;
+    const assetsV=Math.max(0,round2(+v.assets||0));
+    const debtV=Math.max(0,round2(+v.debt||0));
+    const costV=v.cost===''||v.cost==null?0:Math.max(0,round2(+v.cost||0));
+    if(!Number.isFinite(assetsV)||!Number.isFinite(debtV))continue;
+    out[k]={assets:assetsV,debt:debtV,nw:round2(assetsV-debtV),cost:costV,at:String(v.at||'')};
+  }
+  return out;
+}
+
 function normalizeCfg(c){
-  const base={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1};
+  const base={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1,recurring:[],recPosted:{},nwHistory:{},freelance:{monthlyTargets:{},monthlyFypTargets:{},annualTargets:{},defaultRates:{fycRate:20,rycRate:5},items:[],appointments:[]}};
   if(!c||typeof c!=='object')return base;
+  const flRaw=c.freelance;
+  const flClean=(window.FreelanceModule&&typeof window.FreelanceModule.sanitize==='function')
+    ?window.FreelanceModule.sanitize(flRaw)
+    :(flRaw&&typeof flRaw==='object'&&!Array.isArray(flRaw)?flRaw:{monthlyTargets:{},items:[]});
   return{
     ...base,...c,
-    budget:(c.budget&&typeof c.budget==='object')?c.budget:{},
-    debts:(c.debts&&typeof c.debts==='object')?c.debts:base.debts,
-    months:Number.isFinite(+c.months)&&+c.months>=0?+c.months:1
+    budget:(c.budget&&typeof c.budget==='object'&&!Array.isArray(c.budget))?c.budget:{},
+    debts:(c.debts&&typeof c.debts==='object'&&!Array.isArray(c.debts))?c.debts:base.debts,
+    months:Number.isFinite(+c.months)&&+c.months>=0?+c.months:1,
+    recurring:sanitizeRecurringList(c.recurring),
+    recPosted:sanitizeRecPosted(c.recPosted),
+    nwHistory:sanitizeNwHistory(c.nwHistory),
+    freelance:flClean
   };
+}
+
+// เช็กว่ารายการประจำถูกบันทึกในเดือน m แล้วหรือยัง (รองรับทั้ง tx.recId และ cfg.recPosted เผื่อดึงจาก Sheets)
+function findPostedTxForRec(rec,m=curMonth){
+  const byRecId=tx.find(t=>txDate(t).startsWith(m)&&t.recId===rec.id);
+  if(byRecId)return byRecId;
+  const savedTxId=cfg.recPosted?.[m]?.[rec.id];
+  if(savedTxId){
+    const found=tx.find(t=>t.id===savedTxId&&txDate(t).startsWith(m));
+    if(found)return found;
+  }
+  return null;
+}
+
+function unpostedRecurringCount(m=curMonth){
+  const list=cfg.recurring||[];
+  return list.filter(r=>!findPostedTxForRec(r,m)).length;
+}
+
+function postRecurring(recId,m=curMonth,silent=false){
+  const rec=(cfg.recurring||[]).find(r=>r.id===recId);
+  if(!rec)return null;
+  if(findPostedTxForRec(rec,m))return null;
+  const t={
+    id:genId('t'),
+    date:clampDateInMonth(m,rec.day),
+    cat:rec.cat,
+    amt:round2(rec.amt),
+    way:rec.way||WAY[0],
+    note:rec.note||'',
+    recId:rec.id
+  };
+  if(rec.kind==='e'&&rec.jar&&!isTransferCat(rec.cat))t.jar=rec.jar;
+  tx.push(t);
+  cfg.recPosted=cfg.recPosted||{};
+  cfg.recPosted[m]=cfg.recPosted[m]||{};
+  cfg.recPosted[m][rec.id]=t.id;
+  saveLocal();
+  scheduleSync('tx_'+t.id,{action:'upsertTx',tx:t});
+  scheduleSync('cfg',{action:'saveConfig',cfg});
+  if(!silent){
+    showUndo({type:'delete',prev:{...t},index:tx.length-1,recMeta:{m,recId:rec.id}},`ลงรายการประจำ ${label(t.cat)} ${fmt(t.amt)} ฿ แล้ว`);
+  }
+  return t;
+}
+
+function postAllRecurringForMonth(m=curMonth){
+  const pending=(cfg.recurring||[]).filter(r=>!findPostedTxForRec(r,m));
+  if(!pending.length)return 0;
+  let count=0;
+  cfg.recPosted=cfg.recPosted||{};
+  cfg.recPosted[m]=cfg.recPosted[m]||{};
+  for(const rec of pending){
+    const t={
+      id:genId('t'),
+      date:clampDateInMonth(m,rec.day),
+      cat:rec.cat,
+      amt:round2(rec.amt),
+      way:rec.way||WAY[0],
+      note:rec.note||'',
+      recId:rec.id
+    };
+    if(rec.kind==='e'&&rec.jar&&!isTransferCat(rec.cat))t.jar=rec.jar;
+    tx.push(t);
+    cfg.recPosted[m][rec.id]=t.id;
+    scheduleSync('tx_'+t.id,{action:'upsertTx',tx:t});
+    count++;
+  }
+  saveLocal();
+  scheduleSync('cfg',{action:'saveConfig',cfg});
+  return count;
+}
+
+// บันทึก Snapshot Net Worth รายเดือน
+function captureNwSnapshot(ym=today().slice(0,7),allowOverwrite=true){
+  const w=wealthSummary();
+  cfg.nwHistory=cfg.nwHistory||{};
+  const existing=cfg.nwHistory[ym];
+  const next={
+    assets:round2(w.totalAssets),
+    debt:round2(w.totalDebt),
+    nw:round2(w.netWorth),
+    cost:round2(w.totalCost),
+    at:new Date().toISOString()
+  };
+  if(!allowOverwrite&&existing)return false;
+  if(existing&&existing.assets===next.assets&&existing.debt===next.debt&&existing.cost===next.cost)return false;
+  cfg.nwHistory[ym]=next;
+  return true;
+}
+
+// สถิติสรุปงบประมาณ
+function budgetStats(m=curMonth){
+  const makeGroup=cats=>{
+    let set=0,used=0,budgetedUsed=0,unbudgetedUsed=0;
+    const rows=cats.map(c=>{
+      const b=Math.max(0,+cfg.budget[c]||0);
+      const u=sum(t=>txDate(t).startsWith(m)&&t.cat===c);
+      set+=b;used+=u;
+      if(b>0)budgetedUsed+=u;else unbudgetedUsed+=u;
+      const pct=b>0?(u/b*100):0;
+      const level=b<=0?'none':(u>b+0.009?'over':(pct>=80?'warn':'ok'));
+      return{cat:c,budget:b,used:u,rem:b-u,pct,level};
+    });
+    return{set,used,budgetedUsed,unbudgetedUsed,rem:set-used,pct:set>0?(used/set*100):0,rows};
+  };
+  const need=makeGroup(NEED);
+  const want=makeGroup(WANT);
+  const totalSet=need.set+want.set;
+  const totalUsed=need.used+want.used;
+  const unbudgetedUsed=need.unbudgetedUsed+want.unbudgetedUsed;
+  const totalRem=totalSet-totalUsed;
+  const totalPct=totalSet>0?(totalUsed/totalSet*100):0;
+  const totalLevel=totalSet<=0?'none':(totalUsed>totalSet+0.009?'over':(totalPct>=80?'warn':'ok'));
+  const allRows=[...need.rows,...want.rows];
+  const overCount=allRows.filter(r=>r.level==='over').length;
+  const warnCount=allRows.filter(r=>r.level==='warn').length;
+
+  const [y,mo]=m.split('-').map(Number);
+  const dim=daysInMonth(y,mo);
+  const td=today();
+  const realYm=td.slice(0,7);
+  let dayMode='current',daysLeft=dim,dailyAllow=0;
+  if(m===realYm){
+    const curD=Number(td.slice(8,10));
+    daysLeft=Math.max(1,dim-curD+1);
+    dailyAllow=totalRem>0?totalRem/daysLeft:0;
+  }else if(m<realYm){
+    dayMode='past';
+    daysLeft=0;
+    dailyAllow=dim>0?totalUsed/dim:0;
+  }else{
+    dayMode='future';
+    daysLeft=dim;
+    dailyAllow=totalSet>0?totalSet/dim:0;
+  }
+  return{need,want,totalSet,totalUsed,unbudgetedUsed,totalRem,totalPct,totalLevel,overCount,warnCount,dim,dayMode,daysLeft,dailyAllow};
+}
+
+// ตรวจสอบยอดจ่ายหนี้ในเดือน ym และแจ้งเตือนวันครบกำหนดชำระ
+function debtPaidInMonth(i,ym){
+  const cat=i<4?PAY[i]:JAR[i-4];
+  return sum(t=>txDate(t).startsWith(ym)&&t.cat===cat);
+}
+
+function getDebtSchedule(refToday=today()){
+  const realYm=refToday.slice(0,7);
+  const nextYm=addMonthsYm(realYm,1);
+  const todayDt=parseIsoLocal(refToday);
+  const items=[];
+  for(let i=0;i<DEBT.length;i++){
+    const d=cfg.debts[i]||{};
+    const bal=Math.max(0,+d.bal||0);
+    const late=Math.max(0,+d.late||0);
+    const jarObj=i>=4?jars().find(j=>j.key===JAR[i-4]):null;
+    const pay=i<4?Math.max(0,+d.pay||0):(jarObj?Math.max(0,round2(jarPlanned(jarObj,monthIncome(realYm)))):0);
+    const dueRaw=d.due===''||d.due==null?0:Math.floor(+d.due||0);
+    const hasDue=dueRaw>=1&&dueRaw<=31;
+    const paidThis=debtPaidInMonth(i,realYm);
+    const isPaidThis=pay>0?(paidThis+0.009>=pay):(paidThis>0);
+    const targetAmt=pay>0?pay:(late>0?late:0);
+    const remThis=pay>0?Math.max(0,round2(pay-paidThis)):0;
+    const cat=i<4?PAY[i]:JAR[i-4];
+
+    if(!hasDue&&late<=0&&bal<=0&&pay<=0)continue;
+
+    let statusCode='none',statusText='',daysDiff=999,targetYm=realYm,prefillAmt=remThis||pay||late||0;
+    if(late>0){
+      statusCode='late';
+      statusText=`มียอดค้างชำระ ${fmt(late)} ฿`;
+      daysDiff=-1000;
+      prefillAmt=late;
+    }else if(hasDue){
+      if(!isPaidThis){
+        const dueDate=parseIsoLocal(clampDateInMonth(realYm,dueRaw));
+        daysDiff=Math.round((dueDate-todayDt)/86400000);
+        if(daysDiff<0){statusCode='overdue';statusText=`เลยกำหนดแล้ว ${-daysDiff} วัน`}
+        else if(daysDiff===0){statusCode='today';statusText='ครบกำหนดวันนี้!'}
+        else if(daysDiff<=3){statusCode='soon3';statusText=`อีก ${daysDiff} วัน`}
+        else if(daysDiff<=7){statusCode='soon7';statusText=`อีก ${daysDiff} วัน`}
+        else{statusCode='upcoming';statusText=`ครบวันที่ ${dueRaw} (อีก ${daysDiff} วัน)`}
+      }else{
+        const nextPaid=debtPaidInMonth(i,nextYm);
+        const nextIsPaid=pay>0?(nextPaid+0.009>=pay):(nextPaid>0);
+        const nextDueDate=parseIsoLocal(clampDateInMonth(nextYm,dueRaw));
+        const nextDiff=Math.round((nextDueDate-todayDt)/86400000);
+        if(!nextIsPaid&&nextDiff<=7){
+          targetYm=nextYm;
+          daysDiff=nextDiff;
+          statusCode=nextDiff<=3?'soon3':'soon7';
+          statusText=`งวดหน้า ${ymToShortThai(nextYm)} อีก ${nextDiff} วัน`;
+          prefillAmt=pay>0?Math.max(0,round2(pay-nextPaid)):0;
+        }else{
+          statusCode='paid';
+          statusText=i<4?'จ่ายแล้วเดือนนี้':'กันเงินเข้ากระปุกแล้ว';
+          daysDiff=500+dueRaw;
+        }
+      }
+    }else if(isPaidThis){
+      statusCode='paid';
+      statusText=i<4?'จ่ายแล้วเดือนนี้':'กันเงินเข้ากระปุกแล้ว';
+      daysDiff=600;
+    }else{
+      statusCode='nodue';
+      statusText='ยังไม่ระบุวันครบกำหนด';
+      daysDiff=700;
+    }
+
+    const isAlert=['late','overdue','today','soon3','soon7'].includes(statusCode);
+    items.push({i,name:DEBT[i],isJar:i>=4,cat,bal,late,pay,dueRaw,hasDue,paidThis,isPaidThis,remThis,targetAmt,targetYm,prefillAmt,statusCode,statusText,daysDiff,isAlert});
+  }
+  return items.sort((a,b)=>a.daysDiff-b.daysDiff||a.i-b.i);
+}
+
+// ตรวจสอบและคัดกรองรายการจาก JSON Backup / Cloud กันข้อมูลเสียทำให้แอปพัง
+function sanitizeTxList(arr){
+  const out=[],seen=new Map();let skipped=0;
+  if(!Array.isArray(arr))return{list:[],skipped:0};
+  for(const r of arr){
+    if(!r||typeof r!=='object'){skipped++;continue}
+    const date=String(r.date||'').trim();
+    const cat=String(r.cat||'').trim();
+    const amt=round2(+r.amt);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!cat||!Number.isFinite(amt)||amt<=0){
+      skipped++;continue;
+    }
+    const id=String(r.id||'').trim()||genId('t');
+    const clean={
+      id,date,cat,amt,
+      way:String(r.way||WAY[0]),
+      note:String(r.note??'')
+    };
+    const jarVal=String(r.jar||'').trim();
+    if(jarVal&&!INC.includes(cat)&&!isTransferCat(cat))clean.jar=jarVal;
+    const recIdVal=String(r.recId||'').trim();
+    if(recIdVal)clean.recId=recIdVal;
+    const flIdVal=String(r.flId||'').trim();
+    if(flIdVal)clean.flId=flIdVal;
+    if(seen.has(id))out[seen.get(id)]=clean;
+    else{seen.set(id,out.length);out.push(clean)}
+  }
+  return{list:out,skipped};
+}
+
+function sanitizeAssetList(arr){
+  const out=[],seen=new Map();let skipped=0;
+  if(!Array.isArray(arr))return{list:[],skipped:0};
+  for(const r of arr){
+    if(!r||typeof r!=='object'){skipped++;continue}
+    const id=String(r.id||'').trim()||genId('a');
+    const costRaw=r.cost===''||r.cost==null?'':Math.max(0,+r.cost||0);
+    const valRaw=r.value===''||r.value==null?'':Math.max(0,+r.value||0);
+    const clean={
+      id,
+      name:String(r.name||'สินทรัพย์'),
+      type:String(r.type||ASSET_TYPES[0]),
+      cost:costRaw===''?'':(Number.isFinite(costRaw)?costRaw:''),
+      value:valRaw===''?'':(Number.isFinite(valRaw)?valRaw:''),
+      note:String(r.note??'')
+    };
+    if(seen.has(id))out[seen.get(id)]=clean;
+    else{seen.set(id,out.length);out.push(clean)}
+  }
+  return{list:out,skipped};
 }
 
 function initMonthPicker(){
@@ -327,20 +868,41 @@ function status(m,tone='mute'){
 function saveLocal(){
   if(!lsSet(STORE_DATA,JSON.stringify({tx,assets,cfg}))){
     status('พื้นที่จัดเก็บเต็ม บันทึกไม่สำเร็จ','bad');
+    return false;
   }
+  return true;
 }
 function saveQueue(){lsSet(STORE_QUEUE,JSON.stringify(queue))}
+function setCloudHold(on){cloudHold=!!on;lsSet(STORE_HOLD,cloudHold?'1':'0')}
 function loadCloudCfg(){try{const s=JSON.parse(lsGet(STORE_CLOUD,'null'));if(s)cloud=s}catch(e){}}
 function saveCloudCfg(){lsSet(STORE_CLOUD,JSON.stringify(cloud))}
 
+// Queue deduplication ที่ปลอดภัยต่อ concurrency (ไม่ลบงานที่กำลังส่งอยู่ _inFlight)
 function enqueue(job){
   if(!cloud.url)return;
-  if(job.action==='saveConfig'||job.action==='saveAssets'){
-    queue=queue.filter(q=>q.action!==job.action);
-  }else if(job.action==='deleteTx'){
-    queue=queue.filter(q=>!(q.action==='upsertTx'&&q.tx?.id===job.id));
+  const wrapped={...job,_qid:nextQid()};
+  if(wrapped.action==='pushAll'){
+    // หากยังมีงานที่ไม่กำลังส่ง ให้แทนที่ทั้งหมดด้วย pushAll ตัวเดียว (เก็บสถานะล่าสุดในเครื่องตอนส่งจริง)
+    queue=queue.filter(q=>q._inFlight);
+    queue.push({_qid:wrapped._qid,action:'pushAll'});
+    saveQueue();
+    return;
   }
-  queue.push(job);
+  // หากมี pushAll รอคิวอยู่แล้ว (ยังไม่ส่ง) งานเพิ่ม/แก้/ลบใหม่จะรวมอยู่ใน pushAll โดยอัตโนมัติ
+  if(queue.some(q=>q.action==='pushAll'&&!q._inFlight)){
+    return;
+  }
+  if(wrapped.action==='saveConfig'||wrapped.action==='saveAssets'){
+    queue=queue.filter(q=>q._inFlight||q.action!==wrapped.action);
+  }else if(wrapped.action==='deleteTx'){
+    queue=queue.filter(q=>q._inFlight||!(q.action==='upsertTx'&&q.tx?.id===wrapped.id));
+    queue=queue.filter(q=>q._inFlight||!(q.action==='deleteTx'&&q.id===wrapped.id));
+  }else if(wrapped.action==='upsertTx'){
+    const tid=wrapped.tx?.id;
+    queue=queue.filter(q=>q._inFlight||!(q.action==='upsertTx'&&q.tx?.id===tid));
+    queue=queue.filter(q=>q._inFlight||!(q.action==='deleteTx'&&q.id===tid));
+  }
+  queue.push(wrapped);
   saveQueue();
 }
 
@@ -362,31 +924,47 @@ async function gasCall(payload){
   }finally{clearTimeout(tid)}
 }
 
-// ล็อก isFlushing ป้องกัน Race Condition เวลากดซิงค์พร้อมบันทึก
-async function flushQueue(){
-  if(isFlushing||!cloud.url||!navigator.onLine||!queue.length)return true;
-  isFlushing=true;
-  try{
-    while(queue.length){
-      const job=queue[0];
-      try{
-        const r=await gasCall(job);
-        if(!r.ok){
-          status('ซิงค์ไม่สำเร็จ: '+(r.error||'ตรวจสอบการตั้งค่า'),'bad');
+// ใช้ flushPromise ร่วม + ลบงานตาม _qid ป้องกัน Race Condition เวลากดซิงค์หรือ Restore ชนกัน
+function flushQueue(){
+  if(!cloud.url||!navigator.onLine||!queue.length)return Promise.resolve(true);
+  if(flushPromise)return flushPromise;
+  flushPromise=(async()=>{
+    try{
+      while(queue.length){
+        if(!navigator.onLine){status('ออฟไลน์: เก็บในเครื่องแล้ว','warn');return false}
+        const job=queue[0];
+        job._inFlight=true;
+        const sendPayload=job.action==='pushAll'
+          ?{action:'pushAll',tx,assets,cfg}
+          :{...job};
+        delete sendPayload._qid;
+        delete sendPayload._inFlight;
+        try{
+          const r=await gasCall(sendPayload);
+          delete job._inFlight;
+          if(!r.ok){
+            status('ซิงค์ไม่สำเร็จ: '+(r.error||'ตรวจสอบการตั้งค่า'),'bad');
+            return false;
+          }
+          queue=queue.filter(q=>q._qid!==job._qid);
+          saveQueue();
+        }catch(e){
+          delete job._inFlight;
+          status('ออฟไลน์: เก็บในเครื่องแล้ว','warn');
           return false;
         }
-        queue.shift();
-        saveQueue();
-      }catch(e){
-        status('ออฟไลน์: เก็บในเครื่องแล้ว','warn');
-        return false;
       }
-    }
-    return true;
-  }finally{isFlushing=false}
+      return true;
+    }finally{flushPromise=null}
+  })();
+  return flushPromise;
 }
 
 function scheduleSync(name,job){
+  if(cloudHold){
+    status('พักซิงค์ Cloud (กู้คืนเฉพาะในเครื่อง · จัดการใน ⚙️)','warn');
+    return;
+  }
   enqueue(job);
   if(!cloud.url){status('บันทึกในเครื่องแล้ว (ออฟไลน์โหมด)');return}
   if(!navigator.onLine){status('ออฟไลน์: บันทึกในเครื่องแล้ว','warn');return}
@@ -398,43 +976,122 @@ function scheduleSync(name,job){
       lastSyncAt=Date.now();
       status('ซิงค์ Cloud แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
     }
-  },500);
+  },600);
 }
 
-async function syncNow(isInit=false){
-  if(isSyncing)return;
-  if(!cloud.url){status('โหมดออฟไลน์ในเครื่อง (แตะ ⚙️ เพื่อเชื่อม Cloud)');return}
-  if(!navigator.onLine){status('ออฟไลน์: ใช้งานจากข้อมูลในเครื่องได้ 100%','warn');return}
+async function syncNow(isInit=false,forceIgnoreHold=false){
+  if(isSyncing)return false;
+  if(!cloud.url){status('โหมดออฟไลน์ในเครื่อง (แตะ ⚙️ เพื่อเชื่อม Cloud)');return false}
+  if(cloudHold&&!forceIgnoreHold){
+    status('พักซิงค์ Cloud (กู้คืนไว้เฉพาะในเครื่อง · แตะ ⚙️ เพื่อเลือก)','warn');
+    return false;
+  }
+  if(!navigator.onLine){status('ออฟไลน์: ใช้งานจากข้อมูลในเครื่องได้ 100%','warn');return false}
 
   isSyncing=true;
   try{
-    if(queue.length){
+    if(queue.length&&!forceIgnoreHold){
       status('กำลังส่งรายการที่บันทึกตอนออฟไลน์ขึ้น Cloud…');
       const flushed=await flushQueue();
-      if(!flushed)return;
+      if(!flushed)return false;
     }
     status('กำลังซิงค์ข้อมูลจาก Cloud…');
     const r=await gasCall({action:'pull'});
-    if(!r.ok){status('เชื่อม Cloud ไม่สำเร็จ: '+(r.error||'ตรวจสอบ URL/รหัสลับ'),'bad');return}
+    if(!r.ok){status('เชื่อม Cloud ไม่สำเร็จ: '+(r.error||'ตรวจสอบ URL/รหัสลับ'),'bad');return false}
     lastSyncAt=Date.now();
     const cloudHasData=(Array.isArray(r.tx)&&r.tx.length)||(Array.isArray(r.assets)&&r.assets.length)||r.cfg;
-    const localHasData=tx.length||assets.length;
+    const localHasData=tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length;
     if(cloudHasData){
-      tx=Array.isArray(r.tx)?r.tx:[];
-      assets=Array.isArray(r.assets)?r.assets:[];
+      const sTx=sanitizeTxList(r.tx);
+      const sAs=sanitizeAssetList(r.assets);
+      tx=sTx.list;
+      assets=sAs.list;
       if(r.cfg)cfg=normalizeCfg(r.cfg);
+      if(forceIgnoreHold){setCloudHold(false);queue=[];saveQueue()}
+      clearUndo();
       saveLocal();render(1);
       status('ซิงค์ Cloud ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
+      return true;
     }else if(localHasData&&!isInit){
+      if(forceIgnoreHold)setCloudHold(false);
       status('Cloud ยังว่างอยู่ (กด "ส่งทั้งหมดขึ้น Cloud" ใน ⚙️)');
+      return true;
     }else{
+      if(forceIgnoreHold)setCloudHold(false);
       status('เชื่อมต่อ Cloud แล้ว');
+      return true;
     }
   }catch(e){
     status('ออฟไลน์: แสดงข้อมูลล่าสุดในเครื่อง','warn');
+    return false;
   }finally{
     isSyncing=false;
   }
+}
+
+// Undo Toast helpers
+function clearUndo(){
+  clearTimeout(undoTimer);
+  undoTimer=null;
+  undoItem=null;
+  const el=$('#undoToast');
+  if(el)el.classList.remove('show');
+}
+function showUndo(item,msg){
+  clearTimeout(undoTimer);
+  undoItem=item;
+  $('#undoMsg').textContent=msg;
+  $('#undoToast').classList.add('show');
+  undoTimer=setTimeout(()=>clearUndo(),7000);
+}
+function performUndo(){
+  if(!undoItem)return;
+  const item=undoItem;
+  clearUndo();
+  if(item.type==='freelance'&&window.FreelanceModule&&typeof window.FreelanceModule.applyUndo==='function'){
+    window.FreelanceModule.applyUndo(item);
+    return;
+  }
+  if(item.type==='delete'){
+    const prev={...item.prev};
+    if(item.recMeta){
+      tx=tx.filter(t=>t.id!==prev.id);
+      if(cfg.recPosted?.[item.recMeta.m]?.[item.recMeta.recId]===prev.id){
+        delete cfg.recPosted[item.recMeta.m][item.recMeta.recId];
+        if(!Object.keys(cfg.recPosted[item.recMeta.m]).length)delete cfg.recPosted[item.recMeta.m];
+      }
+      saveLocal();
+      scheduleSync('tx_'+prev.id,{action:'deleteTx',id:prev.id});
+      scheduleSync('cfg',{action:'saveConfig',cfg});
+      status(`ยกเลิกการลงรายการประจำ ${label(prev.cat)} แล้ว`,'good');
+      render(1);
+      return;
+    }
+    const existIdx=tx.findIndex(t=>t.id===prev.id);
+    if(existIdx>=0)tx[existIdx]=prev;
+    else tx.splice(Math.min(item.index,tx.length),0,prev);
+    saveLocal();
+    scheduleSync('tx_'+prev.id,{action:'upsertTx',tx:prev});
+    status(`กู้คืน ${label(prev.cat)} ${fmt(prev.amt)} บาทแล้ว`,'good');
+  }else if(item.type==='edit'){
+    const prev={...item.prev};
+    const idx=tx.findIndex(t=>t.id===prev.id);
+    if(idx>=0)tx[idx]=prev;
+    else tx.push(prev);
+    if(item.flMeta){
+      const flItem=(cfg.freelance?.items||[]).find(x=>x.id===item.flMeta.flId);
+      if(flItem){
+        if(item.flMeta.prevReceivedAmt!=null)flItem.receivedAmt=item.flMeta.prevReceivedAmt;
+        else delete flItem.receivedAmt;
+        flItem.receivedDate=item.flMeta.prevReceivedDate||'';
+        scheduleSync('cfg',{action:'saveConfig',cfg});
+      }
+    }
+    saveLocal();
+    scheduleSync('tx_'+prev.id,{action:'upsertTx',tx:prev});
+    status(`ย้อนกลับการแก้ไข ${label(prev.cat)} แล้ว`,'good');
+  }
+  render(1);
 }
 
 function setJars(fn){
@@ -444,11 +1101,12 @@ function setJars(fn){
   scheduleSync('cfg',{action:'saveConfig',cfg});
 }
 function saveAssetsSync(){
+  const snapChanged=captureNwSnapshot(today().slice(0,7),true);
   saveLocal();
   scheduleSync('assets',{action:'saveAssets',assets});
+  if(snapChanged)scheduleSync('cfg',{action:'saveConfig',cfg});
 }
 
-// คำนวณ PnL เฉพาะสินทรัพย์ที่มีการระบุต้นทุน (> 0)
 function wealthSummary(){
   const totalAssets=assets.reduce((a,x)=>a+Math.max(0,+x.value||0),0);
   const withCost=assets.filter(x=>x.cost!==''&&+x.cost>0);
@@ -462,7 +1120,7 @@ function wealthSummary(){
 }
 
 function plan(){
-  const m=curMonth,inM=t=>t.date.startsWith(m),before=t=>t.date<m;
+  const m=curMonth,inM=t=>txDate(t).startsWith(m),before=t=>txDate(t)<m;
   const is=(...c)=>t=>c.includes(t.cat),M=c=>sum(t=>inM(t)&&c.includes(t.cat)),B=c=>sum(t=>before(t)&&t.cat===c);
   const need=NEED.reduce((a,c)=>a+(+cfg.budget[c]||0),0),d=i=>cfg.debts[i]||{};
   const inc=M(INC.slice(0,-1)),have=M(INC);
@@ -487,43 +1145,435 @@ const row=(a,b,c='')=>`<div class="row"><span>${a}</span><b class="${c}">${b}</b
 const opts=(a,sel='')=>a.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(label(x))}</option>`).join('');
 const num=(path,v,l)=>`<label>${l}<input type="number" inputmode="decimal" min="0" data-cfg="${path}" value="${esc(v??'')}"></label>`;
 
+// กรองรายการตาม listFilter
+function getFilteredTx(){
+  const q=listFilter.q.trim().toLowerCase();
+  return tx.filter(t=>{
+    if(listFilter.scope==='month'&&!txDate(t).startsWith(curMonth))return false;
+    if(listFilter.kind==='i'&&!INC.includes(t.cat))return false;
+    if(listFilter.kind==='e'&&(INC.includes(t.cat)||isTransferCat(t.cat)))return false;
+    if(listFilter.kind==='xfer'&&!isTransferCat(t.cat))return false;
+    if(listFilter.way!=='all'&&t.way!==listFilter.way)return false;
+    if(listFilter.jar==='none'){if(t.jar||findJar(t.cat))return false}
+    else if(listFilter.jar!=='all'){if(t.jar!==listFilter.jar&&t.cat!==listFilter.jar)return false}
+    if(q){
+      const hay=[label(t.cat),t.cat,t.note,t.way,t.jar?jarShort(t.jar):'',t.date,String(t.amt)].join(' ').toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  }).sort(sortTxDesc);
+}
+
+function isFilterActive(){
+  return !!(listFilter.q.trim()||listFilter.scope!=='month'||listFilter.kind!=='all'||listFilter.way!=='all'||listFilter.jar!=='all');
+}
+
+function buildListResultsHtml(){
+  const a=getFilteredTx();
+  const sumIn=a.filter(t=>INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+  const sumOut=a.filter(t=>!INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+  const summaryHtml=a.length
+    ?`<div class="mute" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+        <span>พบ <b>${a.length}</b> รายการ${listFilter.scope==='all'?' (ทุกเดือน)':''}</span>
+        <span>${sumIn>0?`<b class="good">รับ +${fmt(sumIn)}</b> `:''}${sumOut>0?`<b class="bad">จ่าย/โอน -${fmt(sumOut)}</b>`:''}${sumIn>0&&sumOut>0?` · ต่าง <b class="${sumIn-sumOut>=0?'good':'bad'}">${fmt(sumIn-sumOut)}</b>`:''}</span>
+      </div>`
+    :'';
+
+  if(!a.length){
+    return summaryHtml+`<div class="card mute">${isFilterActive()?'ไม่พบรายการที่ตรงกับตัวกรอง ลองกดปุ่ม “ล้าง” เพื่อดูทั้งหมด':'ยังไม่มีรายการในเดือนนี้'}</div>`;
+  }
+
+  // จัดกลุ่มตามวัน
+  const groups=[];
+  let curDate=null,curArr=null;
+  for(const t of a){
+    const d=txDate(t);
+    if(d!==curDate){curDate=d;curArr=[];groups.push([d,curArr])}
+    curArr.push(t);
+  }
+
+  const body=groups.map(([d,items])=>{
+    const dIn=items.filter(t=>INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+    const dOut=items.filter(t=>!INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+    const dRight=[dIn>0?`<span class="good">+${fmt(dIn)}</span>`:'',dOut>0?`<span class="bad">-${fmt(dOut)}</span>`:''].filter(Boolean).join(' · ');
+    return`<div class="day-head"><span>${esc(fmtThaiDate(d))}</span><span>${dRight}</span></div>`
+      +items.map(t=>`<div class="row tx-row">
+        <div class="tx-main">
+          <div>${esc(label(t.cat))}${t.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(t.jar))}</span>`:''}</div>
+          <div class="mute">${esc(t.way)}${t.note?' · '+esc(t.note):''}</div>
+        </div>
+        <div class="tx-right">
+          <b class="${INC.includes(t.cat)?'good':'bad'}">${INC.includes(t.cat)?'+':'-'}${fmt(t.amt)}</b>
+          <div class="tx-actions">
+            <button type="button" data-edit="${esc(t.id)}">แก้ไข</button>
+            <button type="button" data-del="${esc(t.id)}" class="${armed===t.id?'danger':''}">${armed===t.id?'ยืนยันลบ':'ลบ'}</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }).join('');
+
+  return summaryHtml+`<div class="card">${body}</div>`;
+}
+
+function buildNwChartHtml(showManageLink=false){
+  const [Y,Mo]=curMonth.split('-').map(Number);
+  const months=[];
+  for(let n=nwRange-1;n>=0;n--){
+    const d=new Date(Y,Mo-1-n,1);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const snap=cfg.nwHistory?.[k]||null;
+    months.push({k,lbl:TH_MONTHS[d.getMonth()],fullLbl:ymToShortThai(k),snap});
+  }
+  const pts=months.map((m,i)=>({...m,i})).filter(m=>m.snap!=null);
+  const toggleBtns=`<div class="seg-btns">
+    <button type="button" data-nwrange="6" class="${nwRange===6?'on':''}">6 ด.</button>
+    <button type="button" data-nwrange="12" class="${nwRange===12?'on':''}">12 ด.</button>
+  </div>`;
+
+  if(!pts.length){
+    return`<div class="card span-all">
+      <div class="row" style="border:0;padding:0;margin-bottom:6px"><h2 style="margin:0">แนวโน้ม Net Worth รายเดือน</h2>${toggleBtns}</div>
+      <div class="mute">ยังไม่มีประวัติ Net Worth ในช่วง ${nwRange} เดือนนี้ — เพิ่มสินทรัพย์/หนี้สิน หรือกดบันทึก Snapshot เพื่อเริ่มแสดงกราฟ</div>
+      <p style="margin:10px 0 0"><button type="button" id="btnQuickSnap" class="sm on">📸 บันทึก Snapshot เดือน ${esc(ymToThai(today().slice(0,7)))}</button></p>
+    </div>`;
+  }
+
+  const latest=pts[pts.length-1];
+  const earlierKeys=Object.keys(cfg.nwHistory||{}).filter(k=>k<latest.k).sort();
+  const prevSnap=pts.length>=2?pts[pts.length-2].snap:(earlierKeys.length?cfg.nwHistory[earlierKeys[earlierKeys.length-1]]:null);
+  const prevLbl=pts.length>=2?pts[pts.length-2].fullLbl:(earlierKeys.length?ymToShortThai(earlierKeys[earlierKeys.length-1]):'');
+  let deltaHtml=`<span class="mute">จุดแรกที่บันทึก (${esc(latest.fullLbl)}): <b>${fmt(latest.snap.nw)} ฿</b></span>`;
+  if(prevSnap){
+    const diff=round2(latest.snap.nw-prevSnap.nw);
+    const pct=prevSnap.nw>0?` (${diff>=0?'+':''}${(diff/prevSnap.nw*100).toFixed(1)}%)`:'';
+    deltaHtml=`<b class="${diff>=0?'good':'bad'}">${diff>=0?'+':''}${fmt(diff)} ฿${pct}</b> <span class="mute">เทียบ ${esc(prevLbl)}</span>`;
+  }
+
+  const W=360,H=156,padL=48,padR=16,padT=16,padB=26;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const vals=pts.map(p=>p.snap.nw);
+  let minV=Math.min(...vals),maxV=Math.max(...vals);
+  if(minV===maxV){
+    const pad=Math.max(1000,Math.abs(minV)*0.1);
+    minV-=pad;maxV+=pad;
+  }else{
+    const span=maxV-minV;
+    minV-=span*0.14;maxV+=span*0.14;
+  }
+  const range=maxV-minV||1;
+  const xAt=i=>months.length<=1?(padL+plotW/2):(padL+(i/(months.length-1))*plotW);
+  const yAt=v=>padT+plotH-((v-minV)/range)*plotH;
+  const fmtAxis=v=>{
+    const av=Math.abs(v);
+    if(av>=1e6)return(v/1e6).toFixed(av>=1e7?0:1)+'M';
+    if(av>=1e3)return(v/1e3).toFixed(av>=1e4?0:1)+'k';
+    return String(Math.round(v));
+  };
+  const yTicks=[minV,(minV+maxV)/2,maxV];
+  const gridSvg=yTicks.map(tv=>{
+    const y=yAt(tv).toFixed(1);
+    return`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/>
+      <text x="${padL-6}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--mute)">${fmtAxis(tv)}</text>`;
+  }).join('');
+  const zeroSvg=(minV<0&&maxV>0)
+    ?`<line x1="${padL}" y1="${yAt(0).toFixed(1)}" x2="${W-padR}" y2="${yAt(0).toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"/>`:'';
+
+  const coords=pts.map(p=>[xAt(p.i),yAt(p.snap.nw)]);
+  const linePath=coords.map((c,idx)=>`${idx?'L':'M'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+  const baseV=(minV<0&&maxV>0)?0:minV;
+  const baseY=yAt(baseV).toFixed(1);
+  const areaPath=coords.length>=2?`${linePath} L${coords[coords.length-1][0].toFixed(1)},${baseY} L${coords[0][0].toFixed(1)},${baseY} Z`:'';
+  const dotsSvg=pts.map((p,idx)=>{
+    const cx=coords[idx][0].toFixed(1),cy=coords[idx][1].toFixed(1);
+    const isLast=idx===pts.length-1;
+    return`<circle cx="${cx}" cy="${cy}" r="${isLast?4.4:3.2}" fill="${isLast?'var(--nw-ac)':'var(--card)'}" stroke="var(--nw-ac)" stroke-width="2"><title>${esc(p.fullLbl)}: Net Worth ${fmt(p.snap.nw)} ฿ (สินทรัพย์ ${fmt(p.snap.assets)} / หนี้ ${fmt(p.snap.debt)})</title></circle>`;
+  }).join('');
+  const labelStep=nwRange===12?2:1;
+  const xLabelsSvg=months.map((m,i)=>{
+    if(i%labelStep!==0&&i!==months.length-1)return'';
+    return`<text x="${xAt(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="var(--mute)">${esc(m.lbl)}</text>`;
+  }).join('');
+
+  return`<div class="card span-all">
+    <div class="row" style="border:0;padding:0;margin-bottom:4px">
+      <h2 style="margin:0">แนวโน้ม Net Worth รายเดือน (${nwRange} เดือน)</h2>${toggleBtns}
+    </div>
+    <div style="margin-bottom:6px;font-size:.88rem">${deltaHtml}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:220px" role="img" aria-label="กราฟ Net Worth รายเดือน">
+      ${gridSvg}${zeroSvg}
+      ${areaPath?`<path d="${areaPath}" fill="var(--nw-fill)"/>`:''}
+      ${coords.length>=2?`<path d="${linePath}" fill="none" stroke="var(--nw-ac)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+      ${dotsSvg}${xLabelsSvg}
+    </svg>
+    <div class="mute" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px">
+      <span>บันทึกแล้ว ${pts.length}/${nwRange} เดือน · ล่าสุด ${fmt(latest.snap.nw)} ฿ · สูงสุด ${fmt(Math.max(...vals))} ฿</span>
+      ${showManageLink?`<button type="button" data-goto="wealth" class="sm" style="min-height:30px;padding:2px 9px;font-size:.78rem">จัดการ Snapshot</button>`:''}
+    </div>
+  </div>`;
+}
+
+function buildBudgetSummaryHtml(bs){
+  const barCls=bs.totalLevel==='over'?'r':(bs.totalLevel==='warn'?'w':'');
+  const pc=Math.min(100,bs.totalPct);
+  let dayLine='';
+  if(bs.totalSet<=0)dayLine='กรอกงบในแต่ละหมวดด้านล่างเพื่อคำนวณงบคงเหลือต่อวัน';
+  else if(bs.dayMode==='current')dayLine=bs.totalRem>0?`เหลือใช้ได้เฉลี่ย <b>${fmt(bs.dailyAllow)} ฿/วัน</b> (อีก ${bs.daysLeft} วันรวมวันนี้)`:`<b class="bad">เกินงบรวมแล้ว ${fmt(-bs.totalRem)} ฿</b> (เหลืออีก ${bs.daysLeft} วัน)`;
+  else if(bs.dayMode==='past')dayLine=`ปิดเดือนแล้ว · เฉลี่ยจ่ายจริง <b>${fmt(bs.dailyAllow)} ฿/วัน</b>`;
+  else dayLine=`เดือนล่วงหน้า · เฉลี่ยตั้งงบได้ <b>${fmt(bs.dailyAllow)} ฿/วัน</b> (${bs.dim} วัน)`;
+
+  const statusBadge=bs.totalLevel==='over'?`<span class="badge badge-bad">เกินงบ ${Math.round(bs.totalPct)}%</span>`
+    :(bs.totalLevel==='warn'?`<span class="badge badge-warn">ใกล้เต็มงบ ${Math.round(bs.totalPct)}%</span>`
+    :(bs.totalSet>0?`<span class="badge badge-good">ปกติ ${Math.round(bs.totalPct)}%</span>`:''));
+
+  const alertNote=(bs.overCount||bs.warnCount)
+    ?`<div style="margin-top:6px;font-size:.83rem">${bs.overCount?`<span class="badge badge-bad">เกินงบ ${bs.overCount} หมวด</span> `:''}${bs.warnCount?`<span class="badge badge-warn">ใกล้เต็ม ≥80% ${bs.warnCount} หมวด</span>`:''}</div>`:'';
+
+  const unbNote=bs.unbudgetedUsed>0?`<div class="mute" style="margin-top:4px">* มีรายจ่ายในหมวดที่ยังไม่ตั้งงบรวมอยู่ ${fmt(bs.unbudgetedUsed)} ฿</div>`:'';
+
+  return`<div class="card">
+    <div class="row" style="border:0;padding:0;margin-bottom:4px">
+      <h2 style="margin:0">สรุปงบประมาณ ${esc(ymToThai(curMonth))}</h2>${statusBadge}
+    </div>
+    <div class="three" style="margin:8px 0">
+      <div class="mini-box"><span class="mute">งบรวมที่ตั้งไว้</span><b>${fmt(bs.totalSet)}</b></div>
+      <div class="mini-box"><span class="mute">ใช้ไปจริง</span><b class="${bs.totalLevel==='over'?'bad':(bs.totalLevel==='warn'?'warn':'')}">${fmt(bs.totalUsed)}</b></div>
+      <div class="mini-box"><span class="mute">คงเหลือสุทธิ</span><b class="${bs.totalRem<0?'bad':'good'}">${fmt(bs.totalRem)}</b></div>
+    </div>
+    <div class="bar"><i class="${barCls}" style="width:${pc}%"></i></div>
+    <div style="font-size:.88rem;margin-top:6px">${dayLine}</div>
+    ${alertNote}
+    <div class="two" style="margin-top:10px">
+      <div class="mini-box"><span class="mute">จำเป็น (NEED)</span><b>${fmt(bs.need.used)} / ${fmt(bs.need.set)}</b><div class="bar"><i class="${bs.need.level==='over'?'r':(bs.need.level==='warn'?'w':'')}" style="width:${bs.need.set?Math.min(100,bs.need.pct):0}%"></i></div></div>
+      <div class="mini-box"><span class="mute">ไม่จำเป็น (WANT)</span><b>${fmt(bs.want.used)} / ${fmt(bs.want.set)}</b><div class="bar"><i class="${bs.want.level==='over'?'r':(bs.want.level==='warn'?'w':'')}" style="width:${bs.want.set?Math.min(100,bs.want.pct):0}%"></i></div></div>
+    </div>
+    ${unbNote}
+    <div class="mute" style="margin-top:6px">งบที่ตั้งไว้ใช้เป็นเกณฑ์กลางทุกเดือน</div>
+  </div>`;
+}
+
+function refreshBudgetUI(){
+  if(tab!=='budget')return;
+  const bs=budgetStats(curMonth);
+  const sumBox=$('#budgetSummaryBox');
+  if(sumBox)sumBox.innerHTML=buildBudgetSummaryHtml(bs);
+  [...bs.need.rows,...bs.want.rows].forEach(r=>{
+    const card=[...document.querySelectorAll('[data-bcat]')].find(el=>el.getAttribute('data-bcat')===r.cat);
+    if(!card)return;
+    const barEl=card.querySelector('.bar i');
+    const txtEl=card.querySelector('.bgt-meta');
+    if(barEl){
+      barEl.className=r.level==='over'?'r':(r.level==='warn'?'w':'');
+      barEl.style.width=(r.budget>0?Math.min(100,r.pct):0)+'%';
+    }
+    if(txtEl){
+      const badge=r.level==='over'?` <span class="badge badge-bad">เกิน +${fmt(-r.rem)}</span>`
+        :(r.level==='warn'?` <span class="badge badge-warn">ใกล้เต็ม ${Math.round(r.pct)}%</span>`:'');
+      txtEl.className='mute bgt-meta'+(r.level==='over'?' bad':(r.level==='warn'?' warn':''));
+      txtEl.innerHTML=`ใช้ไป ${fmt(r.used)}${r.budget?' จาก '+fmt(r.budget):''}${badge}`;
+    }
+  });
+}
+
+function buildDebtAlertsCard(items){
+  const urgent=items.filter(x=>x.isAlert);
+  if(!urgent.length)return'';
+  const hasBad=urgent.some(x=>['late','overdue','today'].includes(x.statusCode));
+  return`<div class="card span-all alert-card ${hasBad?'urgent':''}">
+    <div class="row" style="border:0;padding:0;margin-bottom:6px">
+      <h2 style="margin:0">${hasBad?'🚨':'⏰'} แจ้งเตือนกำหนดจ่ายหนี้ (${urgent.length})</h2>
+      <button type="button" data-goto="debt" class="sm" style="min-height:30px;padding:2px 9px;font-size:.78rem">ดูทั้งหมด</button>
+    </div>
+    ${urgent.map(x=>{
+      const bCls=['late','overdue','today'].includes(x.statusCode)?'badge-bad':'badge-warn';
+      const amtHint=x.prefillAmt>0?` · ${fmt(x.prefillAmt)} ฿`:'';
+      return`<div class="row">
+        <div style="min-width:0;flex:1">
+          <b>${esc(x.name)}</b> <span class="badge ${bCls}">${esc(x.statusText)}</span>
+          <div class="mute">${x.isJar?'กันเงินเข้ากระปุก':'ค่างวด'}${amtHint}${x.bal>0?` · คงค้าง ${fmt(x.bal)}`:''}</div>
+        </div>
+        <button type="button" class="sm on" data-paydebt="${x.i}" data-ym="${esc(x.targetYm)}" data-amt="${x.prefillAmt||''}">+ บันทึก${x.isJar?'เติม':'จ่าย'}</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function buildRecurringSectionHtml(){
+  const list=(cfg.recurring||[]).slice().sort((a,b)=>a.day-b.day||a.cat.localeCompare(b.cat));
+  const pending=list.filter(r=>!findPostedTxForRec(r,curMonth));
+  const body=list.length
+    ?list.map(r=>{
+      const posted=findPostedTxForRec(r,curMonth);
+      const isInc=r.kind==='i';
+      return`<div class="row rec-row">
+        <div class="tx-main">
+          <div>${esc(label(r.cat))} <span class="badge">ทุกวันที่ ${r.day}</span> ${posted?'<span class="badge badge-good">ลงแล้ว</span>':'<span class="badge badge-warn">ยังไม่ลง</span>'}${r.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(r.jar))}</span>`:''}</div>
+          <div class="mute">${esc(r.way)}${r.note?' · '+esc(r.note):''}${posted?` · ลงเมื่อ ${esc(posted.date)}`:''}</div>
+        </div>
+        <div class="tx-right">
+          <b class="${isInc?'good':'bad'}">${isInc?'+':'-'}${fmt(r.amt)}</b>
+          <div class="rec-actions">
+            ${posted?'':`<button type="button" class="on" data-recpost="${esc(r.id)}">ลงเลย</button>`}
+            <button type="button" data-recedit="${esc(r.id)}">แก้</button>
+            <button type="button" data-recdel="${esc(r.id)}" class="${armed===r.id?'danger':''}">${armed===r.id?'ยืนยันลบ':'ลบ'}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+    :'<div class="mute">ยังไม่มีเทมเพลตรายการประจำ เช่น เงินเดือน ค่าเน็ต ค่าบ้าน กดปุ่ม “+ เพิ่ม” เพื่อบันทึกไว้ใช้กดลงทีเดียวทุกเดือน</div>';
+
+  return`<div class="card">
+    <div class="row" style="border:0;padding:0;margin-bottom:8px;flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0">🔁 รายการประจำ (${esc(ymToThai(curMonth))})</h2>
+        <div class="mute">${list.length?`ลงแล้ว ${list.length-pending.length}/${list.length} รายการ`:'ช่วยลดการกรอกซ้ำทุกเดือน'}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${pending.length?`<button type="button" id="btnPostAllRec" class="sm on">⚡ ลงที่เหลือทั้งหมด (${pending.length})</button>`:''}
+        <button type="button" id="btnNewRec" class="sm">+ เพิ่มรายการประจำ</button>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function updateListResults(){
+  const res=$('#listResults');
+  if(!res)return;
+  res.innerHTML=buildListResultsHtml();
+  const clearBtn=$('#clearFilter');
+  if(clearBtn)clearBtn.style.display=isFilterActive()?'inline-block':'none';
+}
+
 const views={
 home(){
   const p=plan(),w=wealthSummary(),m=curMonth,[Y,Mo]=m.split('-').map(Number),SP=[...NEED,...WANT,...PAY];
-  const six=[5,4,3,2,1,0].map(n=>{const d=new Date(Y,Mo-1-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),f=c=>sum(t=>t.date.startsWith(k)&&c.includes(t.cat));return[TH_MONTHS[d.getMonth()],f(INC.slice(0,-1)),f(SP)]});
+  const six=[5,4,3,2,1,0].map(n=>{const d=new Date(Y,Mo-1-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),f=c=>sum(t=>txDate(t).startsWith(k)&&c.includes(t.cat));return[TH_MONTHS[d.getMonth()],f(INC.slice(0,-1)),f(SP)]});
   const rawMax=Math.max(0,...six.flatMap(x=>[x[1],x[2]]));
   const max=rawMax||1;
-  let cats=SP.map(c=>[c,sum(t=>t.date.startsWith(m)&&t.cat==c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  let cats=SP.map(c=>[c,sum(t=>txDate(t).startsWith(m)&&t.cat==c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   if(cats.length>6)cats=[...cats.slice(0,5),['อื่น ๆ รวมกัน',cats.slice(5).reduce((a,x)=>a+x[1],0)]];
   const C=['#0f766e','#e5684a','#e0a100','#4f79d9','#9b5fc0','#8a9a93'];let at=0;
   const pie=cats.map((x,i)=>{const from=at;at+=x[1]/p.exp*100;return`${C[i]} ${from}% ${at}%`}).join(',');
 
+  const bs=budgetStats(m);
+  const debtAlertsHtml=buildDebtAlertsCard(getDebtSchedule(today()));
+  const unpostedRec=unpostedRecurringCount(m);
+  const recBanner=unpostedRec>0
+    ?`<div class="card span-all" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <span>🔁 มีรายการประจำที่ยังไม่ลงใน ${esc(ymToThai(m))} จำนวน <b>${unpostedRec}</b> รายการ</span>
+        <button type="button" data-goto="add" class="sm on">ไปลงรายการ</button>
+      </div>`:'';
+  const pnlPctTxt=w.totalCost>0?` (${w.pnl>=0?'+':''}${w.pnlPct.toFixed(1)}%)`:'';
+  const budgetMini=bs.totalSet>0
+    ?`<div class="card span-all">
+        <div class="row" style="border:0;padding:0;margin-bottom:4px">
+          <h2 style="margin:0">สรุปงบประมาณ ${esc(ymToThai(m))}</h2>
+          <button type="button" data-goto="budget" class="sm" style="min-height:30px;padding:2px 9px;font-size:.78rem">ดูรายละเอียด</button>
+        </div>
+        <div class="row" style="border:0;padding:2px 0"><span>ใช้ไป ${fmt(bs.totalUsed)} / ตั้งไว้ ${fmt(bs.totalSet)} ฿</span><b class="${bs.totalLevel==='over'?'bad':(bs.totalLevel==='warn'?'warn':'good')}">${Math.round(bs.totalPct)}%</b></div>
+        <div class="bar"><i class="${bs.totalLevel==='over'?'r':(bs.totalLevel==='warn'?'w':'')}" style="width:${Math.min(100,bs.totalPct)}%"></i></div>
+        <div class="mute">${bs.dayMode==='current'?(bs.totalRem>0?`เหลือใช้เฉลี่ย ${fmt(bs.dailyAllow)} ฿/วัน (อีก ${bs.daysLeft} วัน)`:`เกินงบรวมแล้ว ${fmt(-bs.totalRem)} ฿`):(bs.totalRem>=0?`คงเหลือ ${fmt(bs.totalRem)} ฿`:`เกินงบ ${fmt(-bs.totalRem)} ฿`)}${(bs.overCount||bs.warnCount)?` · ${bs.overCount?`เกินงบ ${bs.overCount} หมวด`:''}${bs.overCount&&bs.warnCount?' ':''}${bs.warnCount?`ใกล้เต็ม ${bs.warnCount} หมวด`:''}`:''}</div>
+      </div>`:'';
+
   return`<div class="grid-cards">
     <div class="card hero">เหลือเดือนนี้ (รายรับ − รายจ่าย)<big>${fmt(p.inc-p.exp)} ฿</big><div class="two"><div>รายรับ<br><b>${fmt(p.inc)}</b></div><div>รายจ่าย<br><b>${fmt(p.exp)}</b></div></div><p style="margin:8px 0 0">เงินกันชนสะสม ${fmt(p.buf)} ฿</p></div>
-    <div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big><div class="two"><div>สินทรัพย์รวม<br><b>${fmt(w.totalAssets)} ฿</b></div><div>หนี้สินคงค้าง<br><b>${fmt(w.totalDebt)} ฿</b></div></div><p style="margin:8px 0 0">กำไร/ขาดทุนพอร์ต ${w.pnl>=0?'+':''}${fmt(w.pnl)} ฿</p></div>
+    <div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big><div class="two"><div>สินทรัพย์รวม<br><b>${fmt(w.totalAssets)} ฿</b></div><div>หนี้สินคงค้าง<br><b>${fmt(w.totalDebt)} ฿</b></div></div><p style="margin:8px 0 0">กำไร/ขาดทุนพอร์ต ${w.pnl>=0?'+':''}${fmt(w.pnl)} ฿${pnlPctTxt}</p></div>
+    ${debtAlertsHtml}
+    ${window.FreelanceModule&&typeof window.FreelanceModule.renderHomeSummary==='function'?window.FreelanceModule.renderHomeSummary():''}
+    ${recBanner}
+    ${buildNwChartHtml(true)}
     <div class="card"><h2>รายรับเทียบรายจ่าย 6 เดือน</h2><div class="chart">${six.map(x=>`<div><div class="cols"><i class="g" style="height:${x[1]/max*100}%" title="รายรับ ${fmt(x[1])}"></i><i class="r" style="height:${x[2]/max*100}%" title="รายจ่าย ${fmt(x[2])}"></i></div>${x[0]}</div>`).join('')}</div><div class="mute"><span class="dot g"></span>รายรับ &nbsp;<span class="dot r"></span>รายจ่าย · สูงสุด ${fmt(rawMax)}</div></div>
     <div class="card"><h2>เงินออกไปกับอะไร</h2>${cats.length?`<div class="donut" style="background:conic-gradient(${pie})"><div><span class="mute">รวม</span><b>${fmt(p.exp)}</b></div></div>${cats.map((x,i)=>row(`<span class="dot" style="background:${C[i]}"></span>${esc(x[0])}`,`${fmt(x[1])} · ${Math.round(x[1]/p.exp*100)}%`)).join('')}`:'<div class="mute">ยังไม่มีรายจ่ายในเดือนนี้ กด “บันทึก” เพื่อเริ่ม</div>'}</div>
+    ${budgetMini}
     <div class="card span-all"><h2>แผนแบ่งเงินเดือนนี้</h2>${p.steps.map((x,i)=>{const pc=x[1]?x[3]/x[1]*100:0;return`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${i+1}. ${esc(x[0])}</span><b>${fmt(x[3])} / ${fmt(x[1])}</b></div><div class="bar"><i class="${pc<100?'r':''}" style="width:${pc}%"></i></div>${x[2]==null?'':`<div class="mute">ทำจริงแล้ว ${fmt(x[2])}</div>`}</div>`}).join('')}${row('เหลือหลังจัดสรร',fmt(p.left),'good')}<div class="mute">แถบแสดงว่ารายรับเดือนนี้พอครอบคลุมแต่ละข้อแค่ไหน</div></div>
   </div>`;
 },
 add(){
-  const jarOpts=jars().map(j=>`<option value="${esc(j.key)}">${esc(j.icon+' '+j.name)}</option>`).join('');
-  return`<form id="addForm" class="card"><div class="two"><button type="button" data-kind="i" class="${kind=='i'?'on':''}">รายรับ</button><button type="button" data-kind="e" class="${kind=='e'?'on':''}">รายจ่าย</button></div>
-  <label>ประเภท<select id="cat">${opts(kind=='i'?INC:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'])}</select></label>
-  <label>จำนวนเงิน (บาท)<input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
-  <div class="two"><label>วันที่<input id="date" type="date" value="${today()}"></label><label>ช่องทาง<select id="way">${opts(WAY)}</select></label></div>
+  const pre=addDraft;
+  const selCat=pre?.cat||'';
+  const selAmt=pre?.amt?String(pre.amt):'';
+  const selDate=pre?.date||today();
+  const selWay=pre?.way||WAY[0];
+  const selNote=pre?.note||'';
+  const selJar=pre?.jar||'';
+  const jarOpts=jars().map(j=>`<option value="${esc(j.key)}" ${j.key===selJar?'selected':''}>${esc(j.icon+' '+j.name)}</option>`).join('');
+  const catList=kind=='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  if(selCat&&!catList.includes(selCat))catList.push(selCat);
+  const diffMonthWarn=curMonth!==today().slice(0,7)&&!pre
+    ?`<div class="callout" style="margin-bottom:10px">กำลังดูเดือน <b>${esc(ymToThai(curMonth))}</b> แต่วันที่ในฟอร์มตั้งไว้เป็นวันนี้ (${esc(fmtThaiDate(today()))}) ตรวจสอบวันที่ก่อนบันทึกนะครับ</div>`:'';
+  addDraft=null;
+
+  return`${diffMonthWarn}<form id="addForm" class="card"><div class="two"><button type="button" data-kind="i" class="${kind=='i'?'on':''}">รายรับ</button><button type="button" data-kind="e" class="${kind=='e'?'on':''}">รายจ่าย</button></div>
+  <label>ประเภท<select id="cat">${opts(catList,selCat||catList[0])}</select></label>
+  <label>จำนวนเงิน (บาท)<input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(selAmt)}"></label>
+  <div class="two"><label>วันที่<input id="date" type="date" value="${esc(selDate)}"></label><label>ช่องทาง<select id="way">${WAY.map(w=>`<option value="${esc(w)}" ${w===selWay?'selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
   ${kind==='e'?`<label id="jarOutWrap">ตัดเงินจากกระปุก (ไม่บังคับ · สำหรับกระทบยอด)<select id="jarOut"><option value="">— ไม่ตัดจากกระปุก —</option>${jarOpts}</select></label>`:''}
-  <label>รายละเอียด<input id="note" placeholder="ไม่บังคับ"></label>
-  <p><button type="submit" class="on" id="save" style="width:100%">บันทึก</button></p><div id="msg" role="status"></div></form>`;
+  <label>รายละเอียด<input id="note" placeholder="ไม่บังคับ" value="${esc(selNote)}"></label>
+  <p><button type="submit" class="on" id="save" style="width:100%">บันทึก</button></p><div id="msg" role="status"></div></form>
+  ${buildRecurringSectionHtml()}`;
 },
 list(){
-  const a=tx.filter(t=>t.date.startsWith(curMonth)).sort((x,y)=>y.date.localeCompare(x.date));
-  return`<div class="card">${a.map(t=>`<div class="row"><span>${esc(label(t.cat))}${t.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(t.jar))}</span>`:''}<div class="mute">${esc(t.date)} · ${esc(t.way)} ${esc(t.note)}</div></span><span style="white-space:nowrap"><b class="${INC.includes(t.cat)?'good':'bad'}">${fmt(t.amt)}</b> <button data-del="${esc(t.id)}" style="min-height:36px;padding:4px 10px">${armed==t.id?'ยืนยันลบ':'ลบ'}</button></span></div>`).join('')||'<div class="mute">ยังไม่มีรายการในเดือนนี้</div>'}</div>
-  <div class="two"><button id="csv">ดาวน์โหลด CSV</button><button id="backupJson">สำรองข้อมูล JSON</button></div><div id="msg" class="mute" style="margin-top:6px"></div>`;
+  const ways=[...new Set([...WAY,...tx.map(t=>t.way).filter(Boolean)])];
+  const jarKeys=new Set([...jars().map(j=>j.key),...tx.map(t=>t.jar).filter(Boolean)]);
+  const jarOpts=[...jarKeys].map(k=>`<option value="${esc(k)}" ${listFilter.jar===k?'selected':''}>${esc(jarShort(k))}</option>`).join('');
+  const wayOpts=ways.map(w=>`<option value="${esc(w)}" ${listFilter.way===w?'selected':''}>${esc(w)}</option>`).join('');
+
+  return`<div class="card">
+    <div class="search-row">
+      <input id="listSearch" type="search" placeholder="🔍 ค้นหาหมวด, รายละเอียด, ช่องทาง, ยอดเงิน…" value="${esc(listFilter.q)}" aria-label="ค้นหารายการ">
+      <button type="button" id="clearFilter" class="sm" style="display:${isFilterActive()?'inline-block':'none'}">ล้าง</button>
+    </div>
+    <div class="filter-grid">
+      <select id="fScope" aria-label="ขอบเขตเวลา">
+        <option value="month" ${listFilter.scope==='month'?'selected':''}>เฉพาะเดือนนี้</option>
+        <option value="all" ${listFilter.scope==='all'?'selected':''}>ทุกเดือน</option>
+      </select>
+      <select id="fKind" aria-label="ชนิดรายการ">
+        <option value="all" ${listFilter.kind==='all'?'selected':''}>ทุกชนิด</option>
+        <option value="i" ${listFilter.kind==='i'?'selected':''}>รายรับ</option>
+        <option value="e" ${listFilter.kind==='e'?'selected':''}>รายจ่าย</option>
+        <option value="xfer" ${listFilter.kind==='xfer'?'selected':''}>เติมกระปุก/กันชน</option>
+      </select>
+      <select id="fWay" aria-label="ช่องทาง">
+        <option value="all" ${listFilter.way==='all'?'selected':''}>ทุกช่องทาง</option>${wayOpts}
+      </select>
+      <select id="fJar" aria-label="กระปุก">
+        <option value="all" ${listFilter.jar==='all'?'selected':''}>ทุกกระปุก</option>
+        <option value="none" ${listFilter.jar==='none'?'selected':''}>ไม่ผูกกระปุก</option>${jarOpts}
+      </select>
+    </div>
+  </div>
+  <div id="listResults">${buildListResultsHtml()}</div>
+  <div class="two" style="margin-top:10px"><button type="button" id="csv">ดาวน์โหลด CSV (ทั้งหมด)</button><button type="button" id="backupJson">สำรองข้อมูล JSON</button></div>
+  <div id="msg" class="mute" style="margin-top:6px"></div>`;
 },
 budget(){
-  const m=curMonth;
-  return`<div class="grid-cards">${[...NEED,...WANT].map(c=>{const b=+cfg.budget[c]||0,u=sum(t=>t.date.startsWith(m)&&t.cat==c);return`<div class="card">${num('budget|'+c,cfg.budget[c],esc(c))}<div class="bar"><i style="width:${b?Math.min(100,u/b*100):0}%"></i></div><div class="mute ${b&&u>b?'bad':''}">ใช้ไป ${fmt(u)}${b?' จาก '+fmt(b):''}</div></div>`}).join('')}</div>`;
+  const bs=budgetStats(curMonth);
+  const renderCard=r=>{
+    const bCls=r.level==='over'?'r':(r.level==='warn'?'w':'');
+    const badge=r.level==='over'?` <span class="badge badge-bad">เกิน +${fmt(-r.rem)}</span>`
+      :(r.level==='warn'?` <span class="badge badge-warn">ใกล้เต็ม ${Math.round(r.pct)}%</span>`:'');
+    return`<div class="card" data-bcat="${esc(r.cat)}">${num('budget|'+r.cat,cfg.budget[r.cat],esc(r.cat))}<div class="bar"><i class="${bCls}" style="width:${r.budget>0?Math.min(100,r.pct):0}%"></i></div><div class="mute bgt-meta${r.level==='over'?' bad':(r.level==='warn'?' warn':'')}">ใช้ไป ${fmt(r.used)}${r.budget?' จาก '+fmt(r.budget):''}${badge}</div></div>`;
+  };
+  const filterRows=rows=>{
+    if(budgetFilter==='alert')return rows.filter(r=>r.level==='over'||r.level==='warn');
+    if(budgetFilter==='set')return rows.filter(r=>r.budget>0);
+    return rows;
+  };
+  const nRows=filterRows(bs.need.rows);
+  const wRows=filterRows(bs.want.rows);
+  const filterBtns=`<div class="bgt-filter">
+    <button type="button" data-bfilter="all" class="${budgetFilter==='all'?'on':''}">ทั้งหมด (${NEED.length+WANT.length})</button>
+    <button type="button" data-bfilter="alert" class="${budgetFilter==='alert'?'on':''}">ใกล้เต็ม/เกิน (${bs.overCount+bs.warnCount})</button>
+    <button type="button" data-bfilter="set" class="${budgetFilter==='set'?'on':''}">เฉพาะที่ตั้งงบไว้</button>
+  </div>`;
+
+  const body=(!nRows.length&&!wRows.length)
+    ?`<div class="card mute">ไม่มีหมวดที่ตรงกับตัวกรองในเดือนนี้</div>`
+    :`${nRows.length?`<div class="sec-title">จำเป็น (NEED)</div><div class="grid-cards">${nRows.map(renderCard).join('')}</div>`:''}
+      ${wRows.length?`<div class="sec-title">ไม่จำเป็น (WANT)</div><div class="grid-cards">${wRows.map(renderCard).join('')}</div>`:''}`;
+
+  return`<div id="budgetSummaryBox">${buildBudgetSummaryHtml(bs)}</div>${filterBtns}${body}`;
 },
 jars(){
   const a=jars(),m=curMonth,inc=monthIncome(m);
@@ -553,7 +1603,7 @@ jars(){
     const planText=st.planned>0
       ?(st.planDiff>=0?`<span class="good">เติมครบตามแผนแล้ว (+${fmt(st.planDiff)})</span>`:`<span class="warn">ยังขาดอีก ${fmt(-st.planDiff)} จากแผนเดือนนี้</span>`)
       :'ยังไม่ตั้งแผนจัดสรร/เดือน';
-    const txInJar=tx.filter(t=>t.date.startsWith(m)&&(t.cat===j.key||t.jar===j.key)).sort((x,y)=>y.date.localeCompare(x.date));
+    const txInJar=tx.filter(t=>txDate(t).startsWith(m)&&(t.cat===j.key||t.jar===j.key)).sort(sortTxDesc);
     const f=(k,l,type='number')=>`<label>${l}<input type="${type}" data-jar="${esc(j.key)}" data-f="${k}" value="${esc(j[k]??'')}" ${k=='type'?'list="types"':''}></label>`;
 
     return`<div class="card">
@@ -596,19 +1646,38 @@ jars(){
           ${f('monthly',j.allocType==='pct'?'สัดส่วนต่อเดือน (% ของรายรับ)':'จัดสรรต่อเดือน (บาท)')}
           ${f('icon','ไอคอน (พิมพ์อีโมจิเองได้)','text')}
         </div>
-        <p>${EMO.map(x=>`<button data-emo="${x}" data-key="${esc(j.key)}" style="min-height:38px;padding:4px 8px">${x}</button>`).join(' ')}</p>
-        <button data-up="${esc(j.key)}" ${i?'':'disabled'}>↑ เลื่อนขึ้น</button> <button data-off="${esc(j.key)}" class="bad">${armed==j.key?'ยืนยันลบ':'ลบกระปุก'}</button>
+        <p>${EMO.map(x=>`<button type="button" data-emo="${x}" data-key="${esc(j.key)}" style="min-height:38px;padding:4px 8px">${x}</button>`).join(' ')}</p>
+        <button type="button" data-up="${esc(j.key)}" ${i?'':'disabled'}>↑ เลื่อนขึ้น</button> <button type="button" data-off="${esc(j.key)}" class="bad">${armed==j.key?'ยืนยันลบ':'ลบกระปุก'}</button>
       </details>
     </div>`;
   }).join('');
 
-  return summaryCard+`<div class="grid-cards">${cards}</div><p><button id="newjar" class="on" style="width:100%">+ สร้างกระปุกใหม่</button></p><datalist id="types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
+  return summaryCard+`<div class="grid-cards">${cards}</div><p><button type="button" id="newjar" class="on" style="width:100%">+ สร้างกระปุกใหม่</button></p><datalist id="types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
 },
 wealth(){
   const w=wealthSummary();
+  const pnlPctLine=w.totalCost>0?` (${w.pnl>=0?'+':''}${w.pnlPct.toFixed(1)}%)`:'';
+  const histEntries=Object.entries(cfg.nwHistory||{}).sort((a,b)=>b[0].localeCompare(a[0]));
+  const snapManager=`<div class="card"><details>
+    <summary>📸 บันทึก/แก้ไข Snapshot Net Worth รายเดือน (${histEntries.length} เดือน)</summary>
+    <div class="mute" style="margin-bottom:8px">ระบบบันทึกเดือนปัจจุบันให้อัตโนมัติเมื่อแก้สินทรัพย์หรือหนี้สิน และคุณสามารถเพิ่ม/แก้ย้อนหลังเพื่อวาดกราฟได้ที่นี่</div>
+    <div class="two">
+      <label>เดือน (YYYY-MM)<input id="snapMonth" type="text" pattern="[0-9]{4}-[0-9]{2}" placeholder="2026-12" value="${esc(curMonth)}"></label>
+      <div style="display:flex;align-items:flex-end"><button type="button" id="btnSnapCurrent" class="on" style="width:100%">บันทึกค่าปัจจุบัน</button></div>
+    </div>
+    <div class="two">
+      <label>สินทรัพย์รวม (บาท)<input id="snapAssets" type="number" inputmode="decimal" min="0" value="${round2(w.totalAssets)}"></label>
+      <label>หนี้สินรวม (บาท)<input id="snapDebt" type="number" inputmode="decimal" min="0" value="${round2(w.totalDebt)}"></label>
+    </div>
+    <p style="margin:8px 0"><button type="button" id="btnSnapSave" style="width:100%">บันทึก/อัปเดต Snapshot เดือนที่ระบุ</button></p>
+    <div id="snapMsg" class="mute"></div>
+    ${histEntries.length?histEntries.map(([ym,v])=>`<div class="row"><span><b>${esc(ymToThai(ym))}</b><div class="mute">สินทรัพย์ ${fmt(v.assets)} · หนี้ ${fmt(v.debt)}</div></span><span style="white-space:nowrap"><b class="${v.nw>=0?'good':'bad'}">${fmt(v.nw)} ฿</b> <button type="button" class="sm" data-snapdel="${esc(ym)}" style="min-height:30px;padding:2px 8px">${armed==='snap:'+ym?'ยืนยันลบ':'ลบ'}</button></span></div>`).join(''):''}
+  </details></div>`;
+
   const header=`<div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big>
-    <div class="three"><div>สินทรัพย์<br><b>${fmt(w.totalAssets)}</b></div><div>หนี้สิน<br><b>${fmt(w.totalDebt)}</b></div><div>กำไร/ขาดทุน<br><b>${w.pnl>=0?'+':''}${fmt(w.pnl)}</b></div></div></div>
-    <div class="subtabs"><button data-wtab="assets" class="${wealthTab=='assets'?'on':''}">🏦 สินทรัพย์ (${assets.length})</button><button data-wtab="debt" class="${wealthTab=='debt'?'on':''}">💳 หนี้สิน & กันชน</button></div>`;
+    <div class="three"><div>สินทรัพย์<br><b>${fmt(w.totalAssets)}</b></div><div>หนี้สิน<br><b>${fmt(w.totalDebt)}</b></div><div>กำไร/ขาดทุน<br><b>${w.pnl>=0?'+':''}${fmt(w.pnl)}${pnlPctLine}</b></div></div></div>
+    ${buildNwChartHtml(false)}${snapManager}
+    <div class="subtabs"><button type="button" data-wtab="assets" class="${wealthTab=='assets'?'on':''}">🏦 สินทรัพย์ (${assets.length})</button><button type="button" data-wtab="debt" class="${wealthTab=='debt'?'on':''}">💳 หนี้สิน & กันชน</button></div>`;
 
   if(wealthTab==='assets'){
     const byType=ASSET_TYPES.map(t=>[t,assets.filter(a=>a.type===t).reduce((s,a)=>s+Math.max(0,+a.value||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
@@ -630,36 +1699,72 @@ wealth(){
             <label>มูลค่าปัจจุบัน (บาท)<input type="number" inputmode="decimal" min="0" data-asset="${esc(a.id)}" data-f="value" value="${esc(a.value)}"></label>
           </div>
           <label>หมายเหตุ (เช่น ธนาคาร/โบรกเกอร์)<input type="text" data-asset="${esc(a.id)}" data-f="note" value="${esc(a.note)}"></label>
-          <p><button data-delasset="${esc(a.id)}" class="bad">${armed==a.id?'ยืนยันลบ':'ลบสินทรัพย์'}</button></p>
+          <p><button type="button" data-delasset="${esc(a.id)}" class="bad">${armed==a.id?'ยืนยันลบ':'ลบสินทรัพย์'}</button></p>
         </details>
       </div>`;
     }).join('')||'<div class="card mute span-all">ยังไม่มีรายการสินทรัพย์ กดปุ่มด้านล่างเพื่อเพิ่ม เช่น บัญชีเงินฝาก หุ้น กองทุน ทองคำ</div>';
-    return header+summaryCard+`<div class="grid-cards">${listCards}</div><p><button id="newasset" class="on" style="width:100%">+ เพิ่มสินทรัพย์ใหม่</button></p>`;
+    return header+summaryCard+`<div class="grid-cards">${listCards}</div><p><button type="button" id="newasset" class="on" style="width:100%">+ เพิ่มสินทรัพย์ใหม่</button></p>`;
   }
 
-  return header+`<div class="card">${num('months',cfg.months,'เป้าเงินกันชน (กี่เดือนของค่าใช้จ่ายจำเป็น)')}</div><div class="grid-cards">`+DEBT.map((n,i)=>{
+  const sched=getDebtSchedule(today());
+  const byIdx=Object.fromEntries(sched.map(x=>[x.i,x]));
+  const schedCard=sched.length
+    ?`<div class="card"><h2>📅 ตารางกำหนดจ่ายหนี้ & สถานะเดือนนี้</h2>${sched.map(x=>{
+        const bCls=['late','overdue','today'].includes(x.statusCode)?'badge-bad'
+          :(['soon3','soon7'].includes(x.statusCode)?'badge-warn'
+          :(x.statusCode==='paid'?'badge-good':''));
+        return`<div class="row">
+          <div style="min-width:0;flex:1"><b>${esc(x.name)}</b> <span class="badge ${bCls}">${esc(x.statusText)}</span>
+            <div class="mute">${x.pay>0?`${x.isJar?'แผนเก็บ/เดือน':'ค่างวด'} ${fmt(x.pay)} · `:''}${x.isJar?'เติมเดือนนี้':'จ่ายเดือนนี้'} ${fmt(x.paidThis)} ฿</div>
+          </div>
+          ${x.statusCode==='paid'?'':`<button type="button" class="sm on" data-paydebt="${x.i}" data-ym="${esc(x.targetYm)}" data-amt="${x.prefillAmt||''}">+ ${x.isJar?'เติม':'จ่าย'}</button>`}
+        </div>`;
+      }).join('')}</div>`:'';
+
+  const realYm=today().slice(0,7);
+  return header+schedCard+`<div class="card">${num('months',cfg.months,'เป้าเงินกันชน (กี่เดือนของค่าใช้จ่ายจำเป็น)')}</div><div class="grid-cards">`+DEBT.map((n,i)=>{
     const d=cfg.debts[i]||{},p=`debts|${i}|`,got=sum(t=>t.cat==(i<4?PAY[i]:JAR[i-4]));
-    return`<div class="card"><h2>${n}</h2><div class="two">${num(p+'bal',d.bal,'ยอดคงค้าง')}${num(p+'rate',d.rate,'ดอกเบี้ย %/ปี')}${i<4?num(p+'pay',d.pay,'ค่างวด/เดือน'):''}${num(p+'late',d.late,'ยอดค้างชำระ')}${num(p+'due',d.due,'ครบกำหนดวันที่')}</div><div class="mute">${i<4?'จ่ายสะสม':'เก็บสะสม'} ${fmt(got)}</div></div>`;
+    const paidM=debtPaidInMonth(i,realYm);
+    const s=byIdx[i];
+    const bCls=s?(['late','overdue','today'].includes(s.statusCode)?'badge-bad':(['soon3','soon7'].includes(s.statusCode)?'badge-warn':(s.statusCode==='paid'?'badge-good':''))):'';
+    return`<div class="card">
+      <div class="row" style="border:0;padding:0;margin-bottom:4px"><h2 style="margin:0">${n}</h2>${s&&s.statusCode!=='nodue'?`<span class="badge ${bCls}">${esc(s.statusText)}</span>`:''}</div>
+      <div class="two">${num(p+'bal',d.bal,'ยอดคงค้าง')}<label>ดอกเบี้ย %/ปี<input type="number" inputmode="decimal" min="0" step="0.01" data-cfg="${p}rate" value="${esc(d.rate??'')}"></label>${i<4?num(p+'pay',d.pay,'ค่างวด/เดือน'):''}${num(p+'late',d.late,'ยอดค้างชำระ')}<label>ครบกำหนดวันที่ (1–31)<input type="number" inputmode="numeric" min="1" max="31" step="1" data-cfg="${p}due" value="${esc(d.due??'')}"></label></div>
+      <div class="mute" style="margin-top:6px">${i<4?'จ่ายเดือนนี้':'เติมเดือนนี้'} ${fmt(paidM)} · ${i<4?'จ่ายสะสม':'เก็บสะสม'} ${fmt(got)} ฿</div>
+    </div>`;
   }).join('')+'</div>';
 },
+freelance(){
+  if(window.FreelanceModule&&typeof window.FreelanceModule.renderView==='function'){
+    return window.FreelanceModule.renderView();
+  }
+  return`<div class="card"><h2>📅 โมดูลงานฟรีแลนซ์ยังไม่ถูกโหลด</h2><div class="mute">กรุณาตรวจสอบว่าอัปโหลดไฟล์ <b>freelance.js</b> วางไว้ในโฟลเดอร์เดียวกับ <b>index.html</b> และอัปเดตเลข <b>CACHE_NAME</b> ใน <b>sw.js</b> แล้วรีเฟรชหน้าเว็บครับ</div></div>`;
+},
 cloud(){
+  const hasPushPending=queue.some(q=>q.action==='pushAll');
+  const holdBox=cloudHold&&cloud.url
+    ?`<div class="callout"><b>พักการซิงค์ Cloud ชั่วคราว</b> เนื่องจากคุณกู้คืนข้อมูลจาก JSON ไว้เฉพาะในเครื่อง เพื่อป้องกันข้อมูลเก่าบน Cloud มาทับ กด <b>⬆️ ส่งทั้งหมดขึ้น Cloud</b> หากต้องการใช้ชุดนี้เป็นหลัก หรือ <b>⬇️ ดึงจาก Cloud</b> เพื่อกลับไปใช้ข้อมูลบน Cloud</div>`:'';
+  const pendingBox=hasPushPending&&cloud.url
+    ?`<div class="callout">มีข้อมูลที่กู้คืนไว้รอส่งขึ้น Cloud (${navigator.onLine?'กดปุ่ม 🔄 ซิงค์ เพื่อส่ง':'จะส่งทันทีเมื่อกลับมาออนไลน์ โดยไม่ดึงข้อมูลเก่ามาทับก่อน'})</div>`:'';
   return`<div class="grid-cards">
     <div class="card"><h2>⚙️ เชื่อมต่อ Google Apps Script Cloud</h2>
       <div class="mute">ใส่ Web App URL จาก Google Apps Script เพื่อซิงค์ข้ามทุกอุปกรณ์ (iPhone, iPad, Android, Windows, Mac)</div>
+      <div class="mini-box" style="margin-top:8px">ข้อมูลในเครื่องตอนนี้: <b>${tx.length} รายการ · ${assets.length} สินทรัพย์ · ${(cfg.recurring||[]).length} รายการประจำ · ${Object.keys(cfg.nwHistory||{}).length} Snapshot · ${(cfg.freelance?.items||[]).length} งานฟรีแลนซ์ · ${(cfg.freelance?.appointments||[]).length} นัดพบ · คิวรอซิงค์ ${queue.length}</b></div>
+      ${holdBox}${pendingBox}
       <label>Web App URL (ลงท้ายด้วย /exec)<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cloud.url)}"></label>
       <label>รหัสลับส่วนตัว (SECRET_KEY)<input id="gasKey" type="password" placeholder="ต้องตรงกับใน Code.gs" value="${esc(cloud.key)}"></label>
-      <p><button id="saveCloud" class="on" style="width:100%">บันทึกและทดสอบการเชื่อมต่อ</button></p>
+      <p><button type="button" id="saveCloud" class="on" style="width:100%">บันทึกและทดสอบการเชื่อมต่อ</button></p>
       <div class="two">
-        <button id="pullCloud">⬇️ ดึงจาก Cloud</button>
-        <button id="pushCloud">⬆️ ส่งทั้งหมดขึ้น Cloud</button>
+        <button type="button" id="pullCloud">⬇️ ดึงจาก Cloud</button>
+        <button type="button" id="pushCloud">⬆️ ส่งทั้งหมดขึ้น Cloud</button>
       </div>
       <div id="cloudMsg" class="mute" style="margin-top:10px"></div>
     </div>
     <div class="card"><h2>💾 สำรองและกู้คืนข้อมูล (Offline Backup)</h2>
-      <div class="mute">เก็บไฟล์ JSON ไว้ใน iCloud / Google Drive / เครื่องคอมฯ เพื่อย้ายอุปกรณ์หรือกู้คืนได้ทุกเมื่อ</div>
+      <div class="mute">เก็บไฟล์ JSON ไว้ใน iCloud / Google Drive / เครื่องคอมฯ เพื่อย้ายอุปกรณ์หรือกู้คืนได้ทุกเมื่อ (รองรับตรวจสอบไฟล์และกันชน Cloud อัตโนมัติ)</div>
       <div class="two" style="margin-top:10px">
-        <button id="backupJson">⬇️ สำรองไฟล์ JSON</button>
-        <button id="btnRestore">⬆️ นำเข้าไฟล์ JSON</button>
+        <button type="button" id="backupJson">⬇️ สำรองไฟล์ JSON</button>
+        <button type="button" id="btnRestore">⬆️ นำเข้าไฟล์ JSON</button>
       </div>
       <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
       <div id="backupMsg" class="mute" style="margin-top:8px"></div>
@@ -677,8 +1782,8 @@ cloud(){
 
 function render(force){
   const a=document.activeElement;if(!force&&a&&$('#view').contains(a)&&a.tagName!='BUTTON')return;
-  const navItems=[['home','📊','ภาพรวม'],['list','🧾','รายการ'],['add','➕','บันทึก'],['jars','🫙','กระปุก'],['budget','🎯','งบ'],['wealth','🏦','พอร์ต/หนี้']];
-  $('#nav').innerHTML=`<div class="brand-side">💼 กระเป๋าเงิน</div>`+navItems.map(([k,i,v])=>`<button data-tab="${k}" class="${tab==k?'on':''}"><span>${i}</span>${v}</button>`).join('');
+  const navItems=[['home','📊','ภาพรวม'],['list','🧾','รายการ'],['add','➕','บันทึก'],['jars','🫙','กระปุก'],['budget','🎯','งบ'],['wealth','🏦','พอร์ต<i class="desk-only">/หนี้</i>'],['freelance','📅','งาน/เป้า']];
+  $('#nav').innerHTML=`<div class="brand-side">💼 กระเป๋าเงิน</div>`+navItems.map(([k,i,v])=>`<button type="button" data-tab="${k}" class="${tab==k?'on':''}"><span>${i}</span>${v}</button>`).join('');
   $('#view').innerHTML=ready?views[tab]():'';
   syncJarOutVisibility();
 }
@@ -687,9 +1792,259 @@ function syncJarOutVisibility(){
   const wrap=$('#jarOutWrap'),catEl=$('#cat');
   if(!wrap||!catEl)return;
   const v=catEl.value;
-  const isTransfer=!!findJar(v)||v==='ฝากเข้ากันชน';
+  const isTransfer=isTransferCat(v);
   wrap.style.display=isTransfer?'none':'block';
   if(isTransfer&&$('#jarOut'))$('#jarOut').value='';
+}
+
+// Edit Modal Helpers
+function populateEditSelects(selectedCat='',selectedWay='',selectedJar=''){
+  $('#ekindI').className=editKind==='i'?'on':'';
+  $('#ekindE').className=editKind==='e'?'on':'';
+  const baseCats=editKind==='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  if(selectedCat&&!baseCats.includes(selectedCat))baseCats.push(selectedCat);
+  $('#editCat').innerHTML=opts(baseCats,selectedCat||baseCats[0]);
+  const baseWays=[...WAY];
+  if(selectedWay&&!baseWays.includes(selectedWay))baseWays.push(selectedWay);
+  $('#editWay').innerHTML=baseWays.map(w=>`<option value="${esc(w)}" ${w===selectedWay?'selected':''}>${esc(w)}</option>`).join('');
+  const jarList=jars().map(j=>({key:j.key,txt:j.icon+' '+j.name}));
+  if(selectedJar&&!jarList.some(j=>j.key===selectedJar))jarList.push({key:selectedJar,txt:jarShort(selectedJar)+' (เดิม)'});
+  $('#editJar').innerHTML=`<option value="">— ไม่ตัดจากกระปุก —</option>`+jarList.map(j=>`<option value="${esc(j.key)}" ${j.key===selectedJar?'selected':''}>${esc(j.txt)}</option>`).join('');
+  syncEditJarVisibility();
+}
+
+function syncEditJarVisibility(){
+  const wrap=$('#editJarWrap'),cat=$('#editCat').value;
+  const hide=editKind!=='e'||isTransferCat(cat);
+  wrap.style.display=hide?'none':'block';
+  if(hide)$('#editJar').value='';
+}
+
+function openEditModal(id){
+  const t=tx.find(x=>x.id===id);
+  if(!t)return;
+  armed=null;
+  editingId=t.id;
+  editOrig={...t};
+  editKind=INC.includes(t.cat)?'i':'e';
+  populateEditSelects(t.cat,t.way,t.jar||'');
+  $('#editAmt').value=t.amt;
+  $('#editDate').value=t.date;
+  $('#editNote').value=t.note||'';
+  $('#editMsg').textContent='';
+  $('#editModal').classList.add('show');
+  setTimeout(()=>{try{$('#editAmt').focus()}catch(e){}},50);
+}
+
+function closeEditModal(){
+  $('#editModal').classList.remove('show');
+  editingId=null;
+  editOrig=null;
+}
+
+function submitEdit(){
+  if(!editingId||!editOrig)return;
+  const amt=round2(+$('#editAmt').value),date=$('#editDate').value,cat=$('#editCat').value;
+  if(!(Number.isFinite(amt)&&amt>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    $('#editMsg').textContent='กรอกจำนวนเงินมากกว่า 0 และเลือกวันที่ให้ถูกต้อง';
+    $('#editMsg').className='bad';
+    return;
+  }
+  const idx=tx.findIndex(t=>t.id===editingId);
+  if(idx<0){closeEditModal();return}
+  const prev={...tx[idx]};
+  const jar=(editKind==='e'&&!isTransferCat(cat))?$('#editJar').value:'';
+  const updated={id:prev.id,date,cat,amt,way:$('#editWay').value,note:$('#editNote').value};
+  if(jar)updated.jar=jar;
+  if(prev.recId)updated.recId=prev.recId;
+  let flMeta=null;
+  if(prev.flId){
+    updated.flId=prev.flId;
+    const flItem=(cfg.freelance?.items||[]).find(x=>x.id===prev.flId&&x.txId===prev.id);
+    if(flItem&&flItem.status==='received'){
+      flMeta={flId:flItem.id,prevReceivedAmt:flItem.receivedAmt,prevReceivedDate:flItem.receivedDate};
+      flItem.receivedAmt=updated.amt;
+      flItem.receivedDate=updated.date;
+      scheduleSync('cfg',{action:'saveConfig',cfg});
+    }
+  }
+  tx[idx]=updated;
+  saveLocal();
+  closeEditModal();
+  render(1);
+  scheduleSync('tx_'+updated.id,{action:'upsertTx',tx:updated});
+  showUndo({type:'edit',prev,flMeta},`แก้ไข ${label(updated.cat)} ${fmt(updated.amt)} ฿ แล้ว`);
+}
+
+// Recurring Template Modal Helpers
+function populateRecSelects(selectedCat='',selectedWay='',selectedJar=''){
+  $('#rkindI').className=recKind==='i'?'on':'';
+  $('#rkindE').className=recKind==='e'?'on':'';
+  const baseCats=recKind==='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  if(selectedCat&&!baseCats.includes(selectedCat))baseCats.push(selectedCat);
+  $('#recCat').innerHTML=opts(baseCats,selectedCat||baseCats[0]);
+  const baseWays=[...WAY];
+  if(selectedWay&&!baseWays.includes(selectedWay))baseWays.push(selectedWay);
+  $('#recWay').innerHTML=baseWays.map(w=>`<option value="${esc(w)}" ${w===selectedWay?'selected':''}>${esc(w)}</option>`).join('');
+  const jarList=jars().map(j=>({key:j.key,txt:j.icon+' '+j.name}));
+  if(selectedJar&&!jarList.some(j=>j.key===selectedJar))jarList.push({key:selectedJar,txt:jarShort(selectedJar)+' (เดิม)'});
+  $('#recJar').innerHTML=`<option value="">— ไม่ตัดจากกระปุก —</option>`+jarList.map(j=>`<option value="${esc(j.key)}" ${j.key===selectedJar?'selected':''}>${esc(j.txt)}</option>`).join('');
+  syncRecJarVisibility();
+}
+
+function syncRecJarVisibility(){
+  const wrap=$('#recJarWrap'),cat=$('#recCat').value;
+  const hide=recKind!=='e'||isTransferCat(cat);
+  wrap.style.display=hide?'none':'block';
+  if(hide)$('#recJar').value='';
+}
+
+function openRecModal(id=null){
+  armed=null;
+  const existing=id?(cfg.recurring||[]).find(r=>r.id===id):null;
+  recEditingId=existing?existing.id:null;
+  recKind=existing?existing.kind:'e';
+  $('#recTitle').textContent=existing?'แก้ไขรายการประจำ':'เพิ่มรายการประจำ';
+  populateRecSelects(existing?.cat||'',existing?.way||WAY[0],existing?.jar||'');
+  $('#recAmt').value=existing?existing.amt:'';
+  $('#recDay').value=existing?existing.day:1;
+  $('#recNote').value=existing?(existing.note||''):'';
+  $('#recMsg').textContent='';
+  $('#recModal').classList.add('show');
+  setTimeout(()=>{try{$('#recAmt').focus()}catch(e){}},50);
+}
+
+function closeRecModal(){
+  $('#recModal').classList.remove('show');
+  recEditingId=null;
+}
+
+function submitRec(){
+  const amt=round2(+$('#recAmt').value);
+  const day=Math.floor(+$('#recDay').value);
+  const cat=$('#recCat').value;
+  if(!(Number.isFinite(amt)&&amt>0)||!(day>=1&&day<=31)){
+    $('#recMsg').textContent='กรอกจำนวนเงินมากกว่า 0 และระบุวันที่ 1–31';
+    $('#recMsg').className='bad';
+    return;
+  }
+  const jar=(recKind==='e'&&!isTransferCat(cat))?$('#recJar').value:'';
+  const entry={id:recEditingId||genId('rec'),kind:recKind,cat,amt,day,way:$('#recWay').value,note:$('#recNote').value.trim()};
+  if(jar)entry.jar=jar;
+  cfg.recurring=Array.isArray(cfg.recurring)?cfg.recurring:[];
+  const idx=cfg.recurring.findIndex(r=>r.id===entry.id);
+  if(idx>=0)cfg.recurring[idx]=entry;
+  else cfg.recurring.push(entry);
+  saveLocal();
+  scheduleSync('cfg',{action:'saveConfig',cfg});
+  closeRecModal();
+  render(1);
+  status(idx>=0?'แก้ไขรายการประจำแล้ว':'เพิ่มรายการประจำแล้ว','good');
+}
+
+// Restore JSON Modal Helpers
+function openRestoreModal(data){
+  const sTx=sanitizeTxList(data.tx);
+  const sAs=sanitizeAssetList(data.assets);
+  const nextCfg=data.cfg?normalizeCfg(data.cfg):normalizeCfg(null);
+  const dates=sTx.list.map(t=>t.date).sort();
+  const rangeTxt=dates.length?`${dates[0]} ถึง ${dates[dates.length-1]}`:'ไม่มีรายการ';
+  pendingRestore={tx:sTx.list,assets:sAs.list,cfg:nextCfg,skippedTx:sTx.skipped,skippedAs:sAs.skipped};
+
+  const nextFl=nextCfg.freelance||{};
+  const curFl=cfg.freelance||{};
+  $('#restoreSummary').innerHTML=`
+    <div class="mini-box" style="margin-bottom:8px">
+      <span class="mute">ข้อมูลในไฟล์ที่จะนำเข้า</span>
+      <b>${sTx.list.length} รายการ · ${sAs.list.length} สินทรัพย์</b>
+      <div class="mute">ประจำ ${(nextCfg.recurring||[]).length} · Snapshot ${Object.keys(nextCfg.nwHistory||{}).length} · งานประกัน ${(nextFl.items||[]).length} · นัดพบ ${(nextFl.appointments||[]).length}</div>
+      <div class="mute">ช่วงวันที่: ${esc(rangeTxt)}</div>
+      ${(sTx.skipped||sAs.skipped)?`<div class="warn" style="margin-top:4px">ข้ามข้อมูลไม่สมบูรณ์อัตโนมัติ: ${sTx.skipped} รายการ, ${sAs.skipped} สินทรัพย์</div>`:''}
+    </div>
+    <div class="mini-box">
+      <span class="mute">ข้อมูลปัจจุบันในเครื่อง (จะถูกแทนที่)</span>
+      <b>${tx.length} รายการ · ${assets.length} สินทรัพย์</b>
+      <div class="mute">ประจำ ${(cfg.recurring||[]).length} · Snapshot ${Object.keys(cfg.nwHistory||{}).length} · งานประกัน ${(curFl.items||[]).length} · นัดพบ ${(curFl.appointments||[]).length}</div>
+    </div>`;
+
+  $('#restoreCloudBox').innerHTML=cloud.url
+    ?`<label class="check"><input type="checkbox" id="restorePushCloud" checked>
+      <span><b>ส่งข้อมูลที่กู้คืนขึ้น Cloud ทับข้อมูลเดิมด้วย (แนะนำ)</b><br>
+      <span class="mute">${navigator.onLine
+        ?'ระบบจะล้างคิวเก่าและส่งชุดนี้ขึ้น Google Sheets ทันที กันข้อมูลเก่ามาทับ'
+        :'ขณะนี้ออฟไลน์ ระบบจะเข้าคิวส่งชุดนี้ขึ้น Cloud ก่อนเสมอเมื่อกลับมาออนไลน์'
+      } · หากไม่ติ๊กจะพักซิงค์ Cloud ไว้ชั่วคราว</span></span></label>`
+    :`<div class="mute" style="margin-top:8px">ยังไม่ได้เชื่อม Cloud ข้อมูลจะถูกกู้คืนลงเครื่องนี้โดยตรง</div>`;
+
+  $('#restoreModal').classList.add('show');
+}
+
+function closeRestoreModal(){
+  $('#restoreModal').classList.remove('show');
+  pendingRestore=null;
+}
+
+async function applyRestore(){
+  if(!pendingRestore)return;
+  const r=pendingRestore;
+  const pushEl=$('#restorePushCloud');
+  const shouldPushCloud=!!(cloud.url&&pushEl&&pushEl.checked);
+  closeRestoreModal();
+
+  // สำรองค่าเก่าในหน่วยความจำ เผื่อ localStorage เต็มจะได้ย้อนกลับได้
+  const oldState={tx,assets,cfg,queue:[...queue],cloudHold};
+  tx=r.tx;assets=r.assets;cfg=r.cfg;
+  if(!saveLocal()){
+    tx=oldState.tx;assets=oldState.assets;cfg=oldState.cfg;
+    const msg='❌ พื้นที่จัดเก็บในเครื่องไม่พอ กู้คืนไม่สำเร็จ (ข้อมูลเดิมยังอยู่ครบ)';
+    if($('#backupMsg'))$('#backupMsg').textContent=msg;
+    status('พื้นที่เต็ม กู้คืนไม่สำเร็จ','bad');
+    return;
+  }
+
+  // ล้างตัวจับเวลาซิงค์เดิม & Undo Toast เพื่อกันข้อมูลเก่าแทรก
+  Object.values(timers).forEach(t=>clearTimeout(t));
+  timers={};
+  clearUndo();
+  armed=null;
+
+  if(!cloud.url){
+    queue=[];saveQueue();setCloudHold(false);
+    render(1);
+    if($('#backupMsg'))$('#backupMsg').textContent=`✅ นำเข้าสำเร็จ (${tx.length} รายการ, ${assets.length} สินทรัพย์)`;
+    status('กู้คืนข้อมูลจากไฟล์แล้ว','good');
+    return;
+  }
+
+  if(shouldPushCloud){
+    setCloudHold(false);
+    // แทนที่คิวทั้งหมดด้วย pushAll ตัวเดียว (เก็บเฉพาะ sentinel กันเปลืองพื้นที่ localStorage)
+    enqueue({action:'pushAll'});
+    render(1);
+    if(navigator.onLine){
+      if($('#backupMsg'))$('#backupMsg').textContent='กำลังส่งข้อมูลที่กู้คืนขึ้น Cloud…';
+      status('กำลังส่งข้อมูลที่กู้คืนขึ้น Cloud…');
+      const ok=await flushQueue();
+      if(ok){
+        lastSyncAt=Date.now();
+        if($('#backupMsg'))$('#backupMsg').textContent=`✅ นำเข้าและซิงค์ขึ้น Cloud สำเร็จ (${tx.length} รายการ, ${assets.length} สินทรัพย์)`;
+        status('กู้คืนและซิงค์ Cloud แล้ว','good');
+      }else{
+        if($('#backupMsg'))$('#backupMsg').textContent=`⚠️ นำเข้าลงเครื่องแล้ว (${tx.length} รายการ) แต่ยังส่งขึ้น Cloud ไม่สำเร็จ — เข้าคิวรอส่งทับก่อนดึงข้อมูลเก่า`;
+      }
+      render(1);
+    }else{
+      if($('#backupMsg'))$('#backupMsg').textContent=`✅ นำเข้าลงเครื่องแล้ว (${tx.length} รายการ) · จะส่งขึ้น Cloud ก่อนเมื่อกลับมาออนไลน์`;
+      status('ออฟไลน์: รอส่งข้อมูลกู้คืนขึ้น Cloud','warn');
+    }
+  }else{
+    // กู้เฉพาะในเครื่อง -> ล้างคิวเก่าและพัก Auto-Pull กัน Cloud มาทับ!
+    queue=[];saveQueue();
+    setCloudHold(true);
+    render(1);
+    if($('#backupMsg'))$('#backupMsg').textContent=`✅ นำเข้าเฉพาะในเครื่องแล้ว (${tx.length} รายการ) · พักซิงค์ Cloud ชั่วคราวกันโดนทับ`;
+    status('พักซิงค์ Cloud (กู้คืนเฉพาะในเครื่อง)','warn');
+  }
 }
 
 function openDetails(attr,id){document.querySelectorAll(`[${attr}]`).forEach(b=>{if(b.getAttribute(attr)==id)b.closest('details').open=true})}
@@ -705,11 +2060,13 @@ function downloadFile(filename,content,mime){
 }
 
 function submitAdd(){
-  const amt=+$('#amt').value,date=$('#date').value,cat=$('#cat').value;
-  if(!(amt>0)||!date){$('#msg').textContent='กรอกจำนวนเงินและวันที่ก่อน';$('#msg').className='bad';return}
-  const isTransfer=!!findJar(cat)||cat==='ฝากเข้ากันชน';
+  const amt=round2(+$('#amt').value),date=$('#date').value,cat=$('#cat').value;
+  if(!(Number.isFinite(amt)&&amt>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    $('#msg').textContent='กรอกจำนวนเงินมากกว่า 0 และเลือกวันที่ก่อน';$('#msg').className='bad';return;
+  }
+  const isTransfer=isTransferCat(cat);
   const jar=(kind==='e'&&!isTransfer&&$('#jarOut'))?$('#jarOut').value:'';
-  const t={id:'t'+Date.now()+Math.random().toString(36).slice(2,6),date,cat,amt,way:$('#way').value,note:$('#note').value};
+  const t={id:genId('t'),date,cat,amt,way:$('#way').value,note:$('#note').value};
   if(jar)t.jar=jar;
   tx.push(t);saveLocal();
   $('#amt').value=$('#note').value='';
@@ -721,13 +2078,121 @@ function submitAdd(){
 
 document.addEventListener('submit',e=>{
   if(e.target.id==='addForm'){e.preventDefault();submitAdd()}
+  else if(e.target.id==='editForm'){e.preventDefault();submitEdit()}
+  else if(e.target.id==='recForm'){e.preventDefault();submitRec()}
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('#editModal').classList.contains('show'))closeEditModal();
+    if($('#recModal').classList.contains('show'))closeRecModal();
+    if($('#restoreModal').classList.contains('show'))closeRestoreModal();
+  }
+});
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='listSearch'){
+    listFilter.q=e.target.value;
+    armed=null;
+    updateListResults();
+  }
 });
 
 document.addEventListener('click',async e=>{
+  // Close modals when clicking backdrop
+  if(e.target.id==='editModal'){closeEditModal();return}
+  if(e.target.id==='recModal'){closeRecModal();return}
+  if(e.target.id==='restoreModal'){closeRestoreModal();return}
+
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){tab=d.tab;armed=null;render(1)}
   else if(d.wtab){wealthTab=d.wtab;armed=null;render(1)}
   else if(d.kind){kind=d.kind;render(1)}
+  else if(d.ekind){
+    editKind=d.ekind;
+    const origKind=editOrig&&INC.includes(editOrig.cat)?'i':'e';
+    populateEditSelects(editKind===origKind?editOrig.cat:'', $('#editWay').value, editKind===origKind?(editOrig.jar||''):'');
+  }
+  else if(b.id=='closeEdit'||b.id=='cancelEdit'){closeEditModal()}
+  else if(d.rkind){
+    recKind=d.rkind;
+    populateRecSelects('',$('#recWay').value,'');
+  }
+  else if(b.id=='closeRec'||b.id=='cancelRec'){closeRecModal()}
+  else if(b.id=='btnNewRec'){openRecModal(null)}
+  else if(d.recedit){openRecModal(d.recedit)}
+  else if(d.recpost){
+    const posted=postRecurring(d.recpost,curMonth,false);
+    if(posted)render(1);
+  }
+  else if(b.id=='btnPostAllRec'){
+    const cnt=postAllRecurringForMonth(curMonth);
+    if(cnt>0){status(`ลงรายการประจำครบ ${cnt} รายการใน ${ymToThai(curMonth)} แล้ว`,'good');render(1)}
+  }
+  else if(d.recdel){
+    if(armed!=d.recdel){armed=d.recdel;render(1);return}
+    cfg.recurring=(cfg.recurring||[]).filter(r=>r.id!==d.recdel);
+    if(cfg.recPosted){for(const m of Object.keys(cfg.recPosted)){delete cfg.recPosted[m][d.recdel];if(!Object.keys(cfg.recPosted[m]).length)delete cfg.recPosted[m]}}
+    armed=null;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);
+    status('ลบเทมเพลตรายการประจำแล้ว');
+  }
+  else if(d.nwrange){nwRange=+d.nwrange===12?12:6;render(1)}
+  else if(d.bfilter){budgetFilter=d.bfilter;render(1)}
+  else if(d.goto){
+    if(d.goto==='debt'){tab='wealth';wealthTab='debt'}
+    else if(d.goto==='wealth'){tab='wealth';wealthTab='assets'}
+    else tab=d.goto;
+    armed=null;render(1);window.scrollTo({top:0,behavior:'smooth'});
+  }
+  else if(d.paydebt!==undefined){
+    const idx=+d.paydebt;
+    if(idx>=0&&idx<DEBT.length){
+      kind='e';
+      const cat=idx<4?PAY[idx]:JAR[idx-4];
+      const prefAmt=d.amt?round2(+d.amt):'';
+      addDraft={kind:'e',cat,amt:prefAmt,date:today(),way:WAY[0],note:(idx<4?'ชำระ':'กันเงิน')+DEBT[idx]+(d.ym&&d.ym!==today().slice(0,7)?' (งวด '+ymToShortThai(d.ym)+')':'')};
+      tab='add';armed=null;render(1);window.scrollTo({top:0,behavior:'smooth'});
+    }
+  }
+  else if(b.id=='btnQuickSnap'||b.id=='btnSnapCurrent'){
+    const ym=today().slice(0,7);
+    captureNwSnapshot(ym,true);
+    saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});
+    render(1);
+    status(`บันทึก Snapshot ${ymToThai(ym)} แล้ว`,'good');
+  }
+  else if(b.id=='btnSnapSave'){
+    const ym=($('#snapMonth').value||'').trim();
+    const asV=round2(Math.max(0,+$('#snapAssets').value||0));
+    const dbV=round2(Math.max(0,+$('#snapDebt').value||0));
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)){
+      if($('#snapMsg')){$('#snapMsg').textContent='รูปแบบเดือนต้องเป็น YYYY-MM เช่น 2026-12';$('#snapMsg').className='bad'}
+      return;
+    }
+    cfg.nwHistory=cfg.nwHistory||{};
+    cfg.nwHistory[ym]={assets:asV,debt:dbV,nw:round2(asV-dbV),cost:ym===today().slice(0,7)?round2(wealthSummary().totalCost):0,at:new Date().toISOString()};
+    saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});
+    render(1);
+    status(`บันทึก Snapshot ${ymToThai(ym)} เรียบร้อย`,'good');
+  }
+  else if(d.snapdel){
+    const key='snap:'+d.snapdel;
+    if(armed!==key){armed=key;render(1);return}
+    if(cfg.nwHistory)delete cfg.nwHistory[d.snapdel];
+    armed=null;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);
+    status(`ลบ Snapshot ${ymToThai(d.snapdel)} แล้ว`);
+  }
+  else if(b.id=='closeRestore'||b.id=='cancelRestore'){closeRestoreModal()}
+  else if(b.id=='confirmRestore'){await applyRestore()}
+  else if(b.id=='btnSafetyBackup'){
+    downloadFile('money-backup-before-restore-'+today()+'.json',JSON.stringify({tx,assets,cfg},null,2),'application/json');
+  }
+  else if(b.id=='btnUndo'){performUndo()}
+  else if(b.id=='btnUndoClose'){clearUndo()}
+  else if(b.id=='clearFilter'){
+    listFilter={q:'',scope:'month',kind:'all',way:'all',jar:'all'};
+    armed=null;render(1);
+  }
   else if(b.id=='prevMonth'){shiftMonth(-1)}
   else if(b.id=='nextMonth'){shiftMonth(1)}
   else if(b.id=='nowMonth'){curMonth=today().slice(0,7);initMonthPicker();render(1)}
@@ -742,22 +2207,33 @@ document.addEventListener('click',async e=>{
     if(res.outcome==='accepted')$('#btnInstall').style.display='none';
     deferredInstall=null;
   }
-  else if(b.id=='btnSync'){syncNow(false)}
+  else if(b.id=='btnSync'){
+    if(cloudHold&&cloud.url){tab='cloud';render(1);status('กรุณาเลือกส่งขึ้น Cloud หรือดึงจาก Cloud','warn')}
+    else await syncNow(false);
+  }
   else if(b.id=='btnCloud'){tab=(tab=='cloud'?'home':'cloud');render(1)}
   else if(b.id=='btnUpdate'){if(swReg&&swReg.waiting)swReg.waiting.postMessage({type:'SKIP_WAITING'})}
+  else if(d.edit){openEditModal(d.edit)}
   else if(d.del){
-    if(armed!=d.del){armed=d.del;return render(1)}
-    tx=tx.filter(t=>t.id!=d.del);armed=null;saveLocal();render(1);
-    scheduleSync('del_'+d.del,{action:'deleteTx',id:d.del});
+    if(armed!=d.del){armed=d.del;if(tab==='list')updateListResults();else render(1);return}
+    const idx=tx.findIndex(t=>t.id==d.del);
+    if(idx<0){armed=null;return}
+    const removed={...tx[idx]};
+    tx.splice(idx,1);
+    armed=null;
+    saveLocal();
+    if(tab==='list')updateListResults();else render(1);
+    scheduleSync('tx_'+removed.id,{action:'deleteTx',id:removed.id});
+    showUndo({type:'delete',prev:removed,index:idx},`ลบ ${label(removed.cat)} ${fmt(removed.amt)} ฿ แล้ว`);
   }
   else if(b.id=='newjar'){setJars(a=>a.push({key:'jar:'+Date.now(),name:'กระปุกใหม่',icon:'🫙',type:'ออมเงิน',target:'',monthly:'',allocType:'thb'}));render(1);openDetails('data-off',jars().at(-1).key)}
   else if(d.emo){setJars(a=>a.find(j=>j.key==d.key).icon=d.emo);render(1);openDetails('data-off',d.key)}
   else if(d.up){setJars(a=>{const v=a.filter(j=>!j.off),i=v.findIndex(j=>j.key==d.up),x=a.indexOf(v[i]),y=a.indexOf(v[i-1]);[a[x],a[y]]=[a[y],a[x]]});render(1);openDetails('data-off',d.up)}
   else if(d.off){if(armed!=d.off){armed=d.off;render(1);return openDetails('data-off',d.off)}setJars(a=>a.find(j=>j.key==d.off).off=true);armed=null;render(1)}
-  else if(b.id=='newasset'){const id='a'+Date.now();assets.push({id,name:'สินทรัพย์ใหม่',type:ASSET_TYPES[0],cost:'',value:'',note:''});saveAssetsSync();render(1);openDetails('data-delasset',id)}
+  else if(b.id=='newasset'){const id=genId('a');assets.push({id,name:'สินทรัพย์ใหม่',type:ASSET_TYPES[0],cost:'',value:'',note:''});saveAssetsSync();render(1);openDetails('data-delasset',id)}
   else if(d.delasset){if(armed!=d.delasset){armed=d.delasset;render(1);return openDetails('data-delasset',d.delasset)}assets=assets.filter(a=>a.id!=d.delasset);armed=null;saveAssetsSync();render(1)}
   else if(b.id=='csv'){
-    const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
     const csv='\ufeffวันที่,ชนิด,ประเภท,จำนวนเงิน,ช่องทาง,ตัดจากกระปุก,รายละเอียด\n'+tx.map(t=>[t.date,INC.includes(t.cat)?'รายรับ':'รายจ่าย',label(t.cat),t.amt,t.way,t.jar?jarShort(t.jar):'',t.note].map(q).join(',')).join('\n');
     downloadFile('money-'+today()+'.csv',csv,'text/csv;charset=utf-8');
     if($('#msg'))$('#msg').textContent='ดาวน์โหลด CSV แล้ว';
@@ -769,26 +2245,71 @@ document.addEventListener('click',async e=>{
   }
   else if(b.id=='btnRestore'){$('#restoreFile').click()}
   else if(b.id=='saveCloud'){
-    cloud.url=$('#gasUrl').value.trim();cloud.key=$('#gasKey').value.trim();saveCloudCfg();
+    const nextUrl=$('#gasUrl').value.trim(),nextKey=$('#gasKey').value.trim();
     const m=$('#cloudMsg');
-    if(!cloud.url){m.textContent='ล้างค่า Cloud แล้ว (ใช้งานแบบออฟไลน์ 100%)';status('โหมดออฟไลน์ในเครื่อง');return}
+    if(!nextUrl){
+      cloud={url:'',key:''};saveCloudCfg();
+      setCloudHold(false);queue=[];saveQueue();
+      m.textContent='ล้างค่า Cloud แล้ว (ใช้งานแบบออฟไลน์ 100%)';status('โหมดออฟไลน์ในเครื่อง');render(1);return;
+    }
+    if(!/^https:\/\/script\.google\.com\//.test(nextUrl)){
+      m.textContent='❌ URL ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec';return;
+    }
+    const prevCloud={...cloud};
+    cloud={url:nextUrl,key:nextKey};
     m.textContent='กำลังทดสอบการเชื่อมต่อ…';
-    try{const r=await gasCall({action:'ping'});m.textContent=r.ok?'✅ เชื่อมต่อสำเร็จ! กำลังซิงค์…':'❌ '+(r.error||'เชื่อมต่อไม่สำเร็จ');if(r.ok)await syncNow(false)}
-    catch(x){m.textContent='❌ ติดต่อ URL ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Deploy (Anyone)'}
+    try{
+      const r=await gasCall({action:'ping'});
+      if(!r.ok){cloud=prevCloud;m.textContent='❌ '+(r.error||'เชื่อมต่อไม่สำเร็จ');return}
+      saveCloudCfg();
+      const hasLocal=(tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length)&&!prevCloud.url;
+      if(hasLocal){
+        setCloudHold(true);
+        m.textContent='✅ เชื่อมต่อสำเร็จ! (พักซิงค์อัตโนมัติกันทับข้อมูลในเครื่อง — กด ⬆️ ส่งทั้งหมดขึ้น Cloud หรือ ⬇️ ดึงจาก Cloud)';
+        render(1);
+      }else if(!cloudHold){m.textContent='✅ เชื่อมต่อสำเร็จ! กำลังซิงค์…';await syncNow(false)}
+      else{m.textContent='✅ เชื่อมต่อสำเร็จ (กำลังพักซิงค์เพราะข้อมูลกู้คืนไว้เฉพาะในเครื่อง กดส่ง/ดึงด้านล่างได้เลย)'}
+    }
+    catch(x){cloud=prevCloud;m.textContent='❌ ติดต่อ URL ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Deploy (Anyone)'}
   }
-  else if(b.id=='pullCloud'){await syncNow(false);$('#cloudMsg').textContent='ซิงค์ข้อมูลจาก Cloud เสร็จสิ้น'}
+  else if(b.id=='pullCloud'){
+    if(cloudHold&&!confirm('ข้อมูลในเครื่องที่กู้คืนไว้ยังไม่ถูกส่งขึ้น Cloud\nต้องการดึงข้อมูลจาก Cloud มาทับจริงหรือไม่?'))return;
+    const ok=await syncNow(false,true);
+    if($('#cloudMsg'))$('#cloudMsg').textContent=ok?'✅ ซิงค์ข้อมูลจาก Cloud เสร็จสิ้น':'❌ ดึงข้อมูลจาก Cloud ไม่สำเร็จ';
+  }
   else if(b.id=='pushCloud'){
-    const m=$('#cloudMsg');m.textContent='กำลังส่งข้อมูลทั้งหมดขึ้น Cloud…';
-    try{const r=await gasCall({action:'pushAll',tx,assets,cfg});if(r.ok){queue=[];saveQueue();m.textContent='✅ ส่งข้อมูลทั้งหมดขึ้น Google Sheets แล้ว';status('ซิงค์ Cloud แล้ว')}else m.textContent='❌ '+(r.error||'ไม่สำเร็จ')}
-    catch(x){m.textContent='❌ ส่งข้อมูลไม่สำเร็จ'}
+    if(!cloud.url){if($('#cloudMsg'))$('#cloudMsg').textContent='❌ กรุณาใส่ Web App URL ก่อน';return}
+    if(!confirm('ยืนยันส่งข้อมูลทั้งหมดในเครื่องขึ้นไปแทนที่ข้อมูลบน Google Sheets หรือไม่?'))return;
+    const m=$('#cloudMsg');if(m)m.textContent='กำลังส่งข้อมูลทั้งหมดขึ้น Cloud…';
+    setCloudHold(false);
+    enqueue({action:'pushAll'});
+    const ok=await flushQueue();
+    if(ok){
+      lastSyncAt=Date.now();
+      render(1);
+      if($('#cloudMsg'))$('#cloudMsg').textContent='✅ ส่งข้อมูลทั้งหมดขึ้น Google Sheets แล้ว';
+      status('ซิงค์ Cloud แล้ว','good');
+    }else{
+      render(1);
+      if($('#cloudMsg'))$('#cloudMsg').textContent='❌ ส่งข้อมูลไม่สำเร็จ (ค้างอยู่ในคิวรอส่งซ้ำ)';
+    }
   }
 });
 
 document.addEventListener('change',e=>{
   if(e.target.id==='cat'){syncJarOutVisibility();return}
+  if(e.target.id==='editCat'){syncEditJarVisibility();return}
+  if(e.target.id==='recCat'){syncRecJarVisibility();return}
+  if(e.target.id==='fScope'||e.target.id==='fKind'||e.target.id==='fWay'||e.target.id==='fJar'){
+    if(e.target.id==='fScope')listFilter.scope=e.target.value;
+    else if(e.target.id==='fKind')listFilter.kind=e.target.value;
+    else if(e.target.id==='fWay')listFilter.way=e.target.value;
+    else listFilter.jar=e.target.value;
+    armed=null;updateListResults();return;
+  }
   if(e.target.id=='selMonth'||e.target.id=='selYear'){
     curMonth=$('#selYear').value+'-'+$('#selMonth').value;
-    render(1);
+    armed=null;render(1);
     return;
   }
   if(e.target.id=='restoreFile'){
@@ -797,12 +2318,14 @@ document.addEventListener('change',e=>{
     reader.onload=()=>{
       try{
         const data=JSON.parse(reader.result);
-        if(!Array.isArray(data.tx))throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
-        tx=data.tx;assets=Array.isArray(data.assets)?data.assets:[];if(data.cfg)cfg=normalizeCfg(data.cfg);
-        saveLocal();render(1);
-        $('#backupMsg').textContent=`✅ นำเข้าสำเร็จ (${tx.length} รายการ, ${assets.length} สินทรัพย์)`;
-        status('กู้คืนข้อมูลจากไฟล์แล้ว');
-      }catch(err){$('#backupMsg').textContent='❌ ไฟล์ JSON ไม่ถูกต้อง'}
+        if(!data||!Array.isArray(data.tx))throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+        openRestoreModal(data);
+      }catch(err){
+        if($('#backupMsg'))$('#backupMsg').textContent='❌ ไฟล์ JSON ไม่ถูกต้อง (ต้องเป็นไฟล์ที่สำรองจากแอปนี้)';
+      }
+    };
+    reader.onerror=()=>{
+      if($('#backupMsg'))$('#backupMsg').textContent='❌ อ่านไฟล์ไม่สำเร็จ';
     };
     reader.readAsText(file);
     e.target.value='';
@@ -824,16 +2347,23 @@ document.addEventListener('change',e=>{
   }
   if(asset){const v=e.target.value;const item=assets.find(a=>a.id==asset);if(item){item[f]=(f=='cost'||f=='value')?(v===''?'':Math.max(0,+v||0)):v;saveAssetsSync();render(0)}return}
   const k=e.target.dataset.cfg;
-  if(k){const p=k.split('|'),v=e.target.value===''?'':Math.max(0,+e.target.value||0);
-    if(p[0]=='budget')cfg.budget[p[1]]=v;else if(p[0]=='months')cfg.months=v||0;else(cfg.debts[p[1]]??={})[p[2]]=v;
-    saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});return}
+  if(k){const p=k.split('|'),raw=e.target.value;
+    let v=raw===''?'':Math.max(0,+raw||0);
+    if(p[0]=='budget'){cfg.budget[p[1]]=v;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});refreshBudgetUI();return}
+    if(p[0]=='months'){cfg.months=v||0;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});return}
+    if(p[2]=='due'&&v!=='')v=Math.min(31,Math.max(1,Math.floor(v)));
+    (cfg.debts[p[1]]??={})[p[2]]=v;
+    if(p[2]=='bal')captureNwSnapshot(today().slice(0,7),true);
+    saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});
+    if(p[2]=='bal'||p[2]=='due'||p[2]=='late'||p[2]=='pay')render(0);
+    return}
 });
 
-window.addEventListener('online',()=>{updateNetPill();syncNow(false)});
+window.addEventListener('online',()=>{updateNetPill();if(!cloudHold)syncNow(false)});
 window.addEventListener('offline',()=>{updateNetPill();status('ออฟไลน์: บันทึกได้ปกติ จะซิงค์เมื่อมีเน็ต','warn')});
 
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&cloud.url&&navigator.onLine&&Date.now()-lastSyncAt>15000){
+  if(document.visibilityState==='visible'&&cloud.url&&!cloudHold&&navigator.onLine&&Date.now()-lastSyncAt>15000){
     syncNow(false);
   }
 });
@@ -866,23 +2396,92 @@ if('serviceWorker' in navigator){
   });
 }
 
+const WalletBridge={
+  getCfg:()=>cfg,
+  getMonth:()=>curMonth,
+  getWays:()=>[...WAY],
+  getIncomeCats:()=>[...INC],
+  getSwReg:()=>swReg,
+  saveLocal,
+  scheduleSync,
+  render,
+  showUndo,
+  status,
+  esc,
+  fmt,
+  round2,
+  today,
+  genId,
+  downloadFile,
+  lsGet,
+  lsSet,
+  ymToThai,
+  ymToShortThai,
+  fmtThaiDate,
+  openEditTxModal:id=>openEditModal(id),
+  findTxById:id=>tx.find(t=>t.id===id)||null,
+  addIncomeTx({date,cat,amt,way,note,flId}){
+    const t={id:genId('t'),date,cat,amt:round2(amt),way:way||WAY[0],note:note||''};
+    if(flId)t.flId=flId;
+    tx.push(t);
+    saveLocal();
+    scheduleSync('tx_'+t.id,{action:'upsertTx',tx:t});
+    return t;
+  },
+  deleteTxById(id){
+    const idx=tx.findIndex(t=>t.id===id);
+    if(idx<0)return null;
+    const removed={...tx[idx]};
+    tx.splice(idx,1);
+    saveLocal();
+    scheduleSync('tx_'+removed.id,{action:'deleteTx',id:removed.id});
+    return removed;
+  },
+  restoreTxObj(obj){
+    if(!obj||!obj.id)return;
+    const idx=tx.findIndex(t=>t.id===obj.id);
+    if(idx>=0)tx[idx]={...obj};
+    else tx.push({...obj});
+    saveLocal();
+    scheduleSync('tx_'+obj.id,{action:'upsertTx',tx:{...obj}});
+  }
+};
+window.WalletBridge=WalletBridge;
+
 (async()=>{
+  if(window.FreelanceModule&&typeof window.FreelanceModule.init==='function'){
+    window.FreelanceModule.init(WalletBridge);
+  }
   applyTheme(lsGet(STORE_THEME,'auto'));
   initMonthPicker();
   updateNetPill();
   loadCloudCfg();
+  cloudHold=lsGet(STORE_HOLD,'0')==='1';
   if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
   try{
     const raw=lsGet(STORE_DATA)||lsGet('money');
     if(raw){
       const s=JSON.parse(raw);
-      if(s){tx=Array.isArray(s.tx)?s.tx:[];assets=Array.isArray(s.assets)?s.assets:[];if(s.cfg)cfg=normalizeCfg(s.cfg)}
+      if(s){
+        tx=sanitizeTxList(s.tx).list;
+        assets=sanitizeAssetList(s.assets).list;
+        if(s.cfg)cfg=normalizeCfg(s.cfg);
+      }
     }
     const q=JSON.parse(lsGet(STORE_QUEUE,'[]'));
-    if(Array.isArray(q))queue=q;
+    if(Array.isArray(q))queue=q.map(j=>({...j,_qid:j._qid||nextQid(),_inFlight:false}));
   }catch(e){}
+  if(assets.length||DEBT.some((_,i)=>(+(cfg.debts[i]?.bal)||0)>0)){
+    if(captureNwSnapshot(today().slice(0,7),true))saveLocal();
+  }
   ready=true;render(1);
   await syncNow(true);
+  if(assets.length||DEBT.some((_,i)=>(+(cfg.debts[i]?.bal)||0)>0)){
+    if(captureNwSnapshot(today().slice(0,7),true)){saveLocal();render(1)}
+  }
+  if(window.FreelanceModule&&typeof window.FreelanceModule.checkBrowserNotify==='function'){
+    window.FreelanceModule.checkBrowserNotify(false);
+  }
 })();
 </script>
 </body>
