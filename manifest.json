@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "กระเป๋าเงินของฉัน",
+  "short_name": "กระเป๋าเงิน",
+  "description": "แอปรายรับรายจ่าย งบประมาณ กระปุก หนี้สิน และสินทรัพย์ส่วนตัว รองรับทุกอุปกรณ์และออฟไลน์ 100%",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0f766e",
+  "lang": "th",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

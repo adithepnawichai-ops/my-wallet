@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1614" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="กระเป๋าเงิน">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>กระเป๋าเงินของฉัน</title>
+<style>
+:root{
+  --bg:#f3f6f4;--card:#fff;--fg:#17241f;--mute:#62736c;--line:#dbe4df;
+  --ac:#0f766e;--ac-soft:#0f766e14;--bad:#b42318;--good:#15803d;--warn:#b45309;
+  --sidebar-w:220px;
+  color-scheme:light;box-sizing:border-box;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
+    --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
+  --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
+
+.shell{min-height:100dvh;display:flex;flex-direction:column}
+main{
+  width:100%;max-width:720px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(104px + env(safe-area-inset-bottom,0px));
+}
+h1{font-size:1.3rem;margin:0;line-height:1.25}
+h2{font-size:1rem;margin:0 0 8px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.topbar-btns{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.topbar-btns button{min-height:38px;padding:6px 10px;font-size:.85rem}
+
+button,input,select{
+  font:inherit;font-size:16px;color:var(--fg);background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;min-height:46px;
+  touch-action:manipulation;transition:background .15s,border-color .15s,opacity .15s;
+}
+input,select{width:100%}
+button{cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+@media(hover:hover){
+  button:not(.on):not(:disabled):hover{background:var(--ac-soft);border-color:var(--ac)}
+  button.on:not(:disabled):hover{opacity:.92}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #0000000d}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.row:last-child{border:0}
+.mute{color:var(--mute);font-size:.85rem}.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.four{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+@media(min-width:480px){.four{grid-template-columns:repeat(4,1fr)}}
+.mini-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:.8rem}
+.mini-box b{display:block;font-size:.95rem;margin-top:2px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--ac)}.bar i.r{background:#e5684a}
+
+.monthbar{
+  display:grid;grid-template-columns:46px 1fr 46px auto;gap:6px;align-items:center;
+  margin-bottom:12px;
+}
+.monthbar button{min-height:44px;padding:6px 10px;font-weight:600}
+.month-label{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  min-height:44px;padding:4px 8px;
+}
+.month-label select{border:0;background:transparent;min-height:36px;padding:4px;width:auto;font-weight:600;text-align:center}
+
+nav{
+  position:fixed;left:0;right:0;bottom:0;margin:0;display:flex;gap:4px;
+  background:var(--card);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  justify-content:center;z-index:20;
+}
+nav .brand-side{display:none}
+nav button{
+  flex:1;border:0;background:none;font-size:.72rem;max-width:115px;
+  line-height:1.25;padding:6px 2px;min-height:52px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+nav button span{display:block;font-size:1.3rem;line-height:1.1}
+nav button.on{background:var(--ac);color:var(--bg)}
+
+.hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0}
+.hero big{display:block;font-size:2rem;font-weight:700;margin:2px 0 6px}
+.hero .two div,.hero .three div{background:#ffffff1f;border-radius:12px;padding:8px 10px}
+.hero-nw{background:linear-gradient(135deg,#1e3a5f,#0f4c5c)}
+
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px}
+.chart>div{flex:1;text-align:center;font-size:.75rem;height:100%;display:flex;flex-direction:column}
+.cols{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.cols i{width:40%;max-width:22px;border-radius:5px 5px 0 0}
+.g{background:#22a06b}.r{background:#e5684a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.donut{width:160px;height:160px;border-radius:50%;margin:6px auto 12px;display:grid;place-items:center}
+.donut div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+summary{cursor:pointer;padding:8px 0;color:var(--ac);font-size:.9rem}
+button:disabled{opacity:.4;cursor:not-allowed}
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;background:var(--line);color:var(--fg)}
+.badge-ac{background:var(--ac-soft);color:var(--ac);font-weight:600}
+
+.banner{
+  display:none;background:var(--ac);color:var(--bg);padding:10px 14px;border-radius:14px;
+  margin-bottom:12px;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;
+}
+.banner.show{display:flex}
+.banner button{min-height:36px;padding:4px 12px;background:var(--bg);color:var(--fg);border:0;font-size:.85rem;font-weight:600}
+
+.status-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:.72rem;font-weight:600}
+.pill.off{background:#fef3c7;color:#92400e}
+.pill.on{background:#dcfce7;color:#166534}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .pill.off{background:#451a03;color:#fde68a}
+  :root:not([data-theme=light]) .pill.on{background:#052e16;color:#86efac}
+}
+:root[data-theme=dark] .pill.off{background:#451a03;color:#fde68a}
+:root[data-theme=dark] .pill.on{background:#052e16;color:#86efac}
+
+.grid-cards{display:grid;grid-template-columns:1fr;gap:12px}
+.grid-cards>.card{margin-bottom:0}
+.span-all{grid-column:1 / -1}
+
+@media(min-width:840px){
+  nav{
+    top:0;bottom:0;right:auto;width:var(--sidebar-w);
+    flex-direction:column;justify-content:flex-start;align-items:stretch;
+    border-top:0;border-right:1px solid var(--line);
+    padding:calc(18px + env(safe-area-inset-top,0px)) 12px 18px;gap:6px;
+  }
+  nav .brand-side{
+    display:block;font-weight:700;font-size:1.1rem;padding:4px 10px 14px;
+    border-bottom:1px solid var(--line);margin-bottom:6px;
+  }
+  nav button{
+    flex:0 0 auto;max-width:none;min-height:46px;font-size:.95rem;
+    flex-direction:row;justify-content:flex-start;padding:10px 12px;gap:10px;
+  }
+  nav button span{font-size:1.2rem}
+  main{
+    margin-left:var(--sidebar-w);
+    max-width:min(1080px, calc(100% - var(--sidebar-w)));
+    padding:22px 26px 40px;
+  }
+  .grid-cards{grid-template-columns:1fr 1fr;align-items:start}
+  .monthbar{max-width:460px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav id="nav" aria-label="เมนูหลัก"></nav>
+  <main>
+    <div id="updateBanner" class="banner">
+      <span>มีเวอร์ชันใหม่พร้อมใช้งาน</span>
+      <button id="btnUpdate">อัปเดตทันที</button>
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h1>กระเป๋าเงินของฉัน</h1>
+        <div class="status-line">
+          <span id="netPill" class="pill on">ออนไลน์</span>
+          <span id="status" class="mute">กำลังโหลด…</span>
+        </div>
+      </div>
+      <div class="topbar-btns">
+        <button id="btnInstall" style="display:none" title="ติดตั้งแอปลงเครื่อง">📲 ติดตั้ง</button>
+        <button id="btnTheme" title="สลับโหมดสว่าง/มืด">🌓</button>
+        <button id="btnSync" title="ซิงค์ข้อมูลกับ Cloud">🔄 ซิงค์</button>
+        <button id="btnCloud" title="ตั้งค่า & สำรองข้อมูล">⚙️</button>
+      </div>
+    </div>
+
+    <div class="monthbar" aria-label="เลือกเดือนที่ดู">
+      <button id="prevMonth" aria-label="เดือนก่อนหน้า">◀</button>
+      <div class="month-label">
+        <select id="selMonth" aria-label="เดือน"></select>
+        <select id="selYear" aria-label="ปี"></select>
+      </div>
+      <button id="nextMonth" aria-label="เดือนถัดไป">▶</button>
+      <button id="nowMonth" title="กลับเดือนปัจจุบัน">เดือนนี้</button>
+    </div>
+
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+const INC=['เงินเดือน','ค่าล่วงเวลา/เบี้ยเลี้ยง','โบนัส','งานเสริม/ฟรีแลนซ์','ค้าขาย','เงินคืน/ดอกเบี้ย','รายรับอื่น ๆ','ถอนจากกันชน'];
+const NEED=['ค่าน้ำและค่าไฟ','อินเทอร์เน็ตและมือถือ','อาหารและของใช้จำเป็น','น้ำมันและเดินทาง','เบี้ยประกันเฉลี่ย/เดือน','สุขภาพและยา','ครอบครัว/การศึกษา','จำเป็นอื่น ๆ'];
+const WANT=['กาแฟ/กินนอกบ้าน','ช้อปปิ้ง','บันเทิง/ท่องเที่ยว','ไม่จำเป็นอื่น ๆ'];
+const DEBT=['หนี้บ้าน','งวดรถ','บัตรเครดิต','หนี้อื่น ๆ','Shopee','Grab Finance'];
+const PAY=DEBT.slice(0,4).map(d=>'จ่าย: '+d),JAR=['เติมกระปุก: Shopee','เติมกระปุก: Grab Finance'];
+const WAY=['โอน/พร้อมเพย์','เงินสด','บัตรเครดิต','บัตรเดบิต','วอลเล็ต','อื่น ๆ'];
+const ASSET_TYPES=['เงินสด/เงินฝาก','หุ้น/กองทุนรวม','ทองคำ','อสังหาริมทรัพย์','คริปโต/สินทรัพย์ดิจิทัล','ประกันสะสมทรัพย์','อื่น ๆ'];
+const EMO=['🫙','🎯','🛍️','🛵','✈️','🏠','🚗','📱','🎓','🏥','🎁','💰'];
+const TYPES=['ปิดหนี้','ออมเงิน','รายจ่ายรายปี','ท่องเที่ยว','ซื้อของ','ครอบครัว'];
+const TH_MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+
+const STORE_DATA='money_v2';
+const STORE_CLOUD='money_cloud';
+const STORE_QUEUE='money_queue_v2';
+const STORE_THEME='money_theme';
+
+// Safe localStorage helpers (กันแอปค้างบน Safari Private Mode หรือเมื่อเบราว์เซอร์บล็อก Storage)
+const lsGet=(k,fb=null)=>{try{const v=localStorage.getItem(k);return v===null?fb:v}catch(e){return fb}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+
+let tx=[],assets=[],cfg={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1};
+let cloud={url:'',key:''};
+let queue=[];
+let curMonth=today().slice(0,7);
+let tab='home',wealthTab='assets',kind='e',ready=false,armed=null,timers={},swReg=null,isSyncing=false,isFlushing=false,lastSyncAt=0,deferredInstall=null;
+
+const sum=f=>tx.filter(f).reduce((a,t)=>a+(+t.amt||0),0);
+const allJars=()=>cfg.jars??[0,1].map(i=>({key:JAR[i],name:DEBT[i+4],icon:i?'🛵':'🛍️',type:'ปิดหนี้',target:cfg.debts[i+4]?.target??'',monthly:'',allocType:'thb'}));
+const jars=()=>allJars().filter(j=>!j.off);
+const findJar=k=>allJars().find(j=>j.key===k);
+const label=c=>{const j=findJar(c);return j?'เติมกระปุก: '+j.name:c};
+const jarShort=k=>{const j=findJar(k);return j?(j.icon+' '+j.name):k};
+
+// คำนวณการกระทบยอดกระปุก (Envelope Reconciliation)
+function monthIncome(m=curMonth){
+  return sum(t=>t.date.startsWith(m)&&INC.slice(0,-1).includes(t.cat));
+}
+function jarPlanned(j,inc=monthIncome()){
+  const v=Math.max(0,+j.monthly||0);
+  return j.allocType==='pct'?(inc*v/100):v;
+}
+function jarStats(j,m=curMonth,inc=monthIncome()){
+  const inBefore=sum(t=>t.date<m&&t.cat===j.key);
+  const outBefore=sum(t=>t.date<m&&t.jar===j.key&&t.cat!==j.key);
+  const carried=inBefore-outBefore;
+  const inM=sum(t=>t.date.startsWith(m)&&t.cat===j.key);
+  const outM=sum(t=>t.date.startsWith(m)&&t.jar===j.key&&t.cat!==j.key);
+  const net=carried+inM-outM;
+  const planned=jarPlanned(j,inc);
+  const planDiff=inM-planned;
+  return{carried,inM,outM,net,planned,planDiff};
+}
+
+function normalizeCfg(c){
+  const base={budget:{},debts:{4:{target:10000},5:{target:20000}},months:1};
+  if(!c||typeof c!=='object')return base;
+  return{
+    ...base,...c,
+    budget:(c.budget&&typeof c.budget==='object')?c.budget:{},
+    debts:(c.debts&&typeof c.debts==='object')?c.debts:base.debts,
+    months:Number.isFinite(+c.months)&&+c.months>=0?+c.months:1
+  };
+}
+
+function initMonthPicker(){
+  const [y,m]=curMonth.split('-').map(Number);
+  const nowY=Number(today().slice(0,4));
+  const minY=Math.min(nowY-4,y-1),maxY=Math.max(nowY+2,y+1);
+  $('#selMonth').innerHTML=TH_MONTHS.map((name,idx)=>{
+    const v=String(idx+1).padStart(2,'0');
+    return`<option value="${v}" ${idx+1===m?'selected':''}>${name}</option>`;
+  }).join('');
+  let yOpts='';
+  for(let yr=minY;yr<=maxY;yr++){
+    yOpts+=`<option value="${yr}" ${yr===y?'selected':''}>${yr+543}</option>`;
+  }
+  $('#selYear').innerHTML=yOpts;
+}
+
+function shiftMonth(delta){
+  const [y,m]=curMonth.split('-').map(Number);
+  const d=new Date(y,m-1+delta,1);
+  curMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  initMonthPicker();
+  render(1);
+}
+
+function applyTheme(mode){
+  const root=document.documentElement;
+  if(mode==='dark')root.setAttribute('data-theme','dark');
+  else if(mode==='light')root.setAttribute('data-theme','light');
+  else root.removeAttribute('data-theme');
+  lsSet(STORE_THEME,mode);
+  const icons={auto:'🌓',light:'☀️',dark:'🌙'};
+  const titles={auto:'ธีม: ตามระบบ',light:'ธีม: สว่าง',dark:'ธีม: มืด'};
+  $('#btnTheme').textContent=icons[mode]||'🌓';
+  $('#btnTheme').title=titles[mode]||'สลับธีม';
+}
+
+function updateNetPill(){
+  const p=$('#netPill');
+  const online=navigator.onLine;
+  p.textContent=online?'ออนไลน์':'ออฟไลน์';
+  p.className='pill '+(online?'on':'off');
+}
+
+function status(m,tone='mute'){
+  const s=$('#status');
+  const qNote=queue.length?` (รอซิงค์ ${queue.length})`:'';
+  s.textContent=m+qNote;
+  s.className=tone;
+}
+
+function saveLocal(){
+  if(!lsSet(STORE_DATA,JSON.stringify({tx,assets,cfg}))){
+    status('พื้นที่จัดเก็บเต็ม บันทึกไม่สำเร็จ','bad');
+  }
+}
+function saveQueue(){lsSet(STORE_QUEUE,JSON.stringify(queue))}
+function loadCloudCfg(){try{const s=JSON.parse(lsGet(STORE_CLOUD,'null'));if(s)cloud=s}catch(e){}}
+function saveCloudCfg(){lsSet(STORE_CLOUD,JSON.stringify(cloud))}
+
+function enqueue(job){
+  if(!cloud.url)return;
+  if(job.action==='saveConfig'||job.action==='saveAssets'){
+    queue=queue.filter(q=>q.action!==job.action);
+  }else if(job.action==='deleteTx'){
+    queue=queue.filter(q=>!(q.action==='upsertTx'&&q.tx?.id===job.id));
+  }
+  queue.push(job);
+  saveQueue();
+}
+
+// Timeout 15s + Safe JSON parse (ดักจับกรณี Apps Script ส่งหน้า HTML error)
+async function gasCall(payload){
+  if(!cloud.url)return{ok:false,offline:true};
+  const ctrl=new AbortController();
+  const tid=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(cloud.url,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({...payload,key:cloud.key}),
+      signal:ctrl.signal
+    });
+    const text=await res.text();
+    try{return JSON.parse(text)}
+    catch(e){return{ok:false,error:'ปลายทางไม่ตอบกลับเป็น JSON (ตรวจสอบสิทธิ์ Deploy: Anyone)'}}
+  }finally{clearTimeout(tid)}
+}
+
+// ล็อก isFlushing ป้องกัน Race Condition เวลากดซิงค์พร้อมบันทึก
+async function flushQueue(){
+  if(isFlushing||!cloud.url||!navigator.onLine||!queue.length)return true;
+  isFlushing=true;
+  try{
+    while(queue.length){
+      const job=queue[0];
+      try{
+        const r=await gasCall(job);
+        if(!r.ok){
+          status('ซิงค์ไม่สำเร็จ: '+(r.error||'ตรวจสอบการตั้งค่า'),'bad');
+          return false;
+        }
+        queue.shift();
+        saveQueue();
+      }catch(e){
+        status('ออฟไลน์: เก็บในเครื่องแล้ว','warn');
+        return false;
+      }
+    }
+    return true;
+  }finally{isFlushing=false}
+}
+
+function scheduleSync(name,job){
+  enqueue(job);
+  if(!cloud.url){status('บันทึกในเครื่องแล้ว (ออฟไลน์โหมด)');return}
+  if(!navigator.onLine){status('ออฟไลน์: บันทึกในเครื่องแล้ว','warn');return}
+  clearTimeout(timers[name]);
+  timers[name]=setTimeout(async()=>{
+    status('กำลังซิงค์ Cloud…');
+    const ok=await flushQueue();
+    if(ok){
+      lastSyncAt=Date.now();
+      status('ซิงค์ Cloud แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
+    }
+  },500);
+}
+
+async function syncNow(isInit=false){
+  if(isSyncing)return;
+  if(!cloud.url){status('โหมดออฟไลน์ในเครื่อง (แตะ ⚙️ เพื่อเชื่อม Cloud)');return}
+  if(!navigator.onLine){status('ออฟไลน์: ใช้งานจากข้อมูลในเครื่องได้ 100%','warn');return}
+
+  isSyncing=true;
+  try{
+    if(queue.length){
+      status('กำลังส่งรายการที่บันทึกตอนออฟไลน์ขึ้น Cloud…');
+      const flushed=await flushQueue();
+      if(!flushed)return;
+    }
+    status('กำลังซิงค์ข้อมูลจาก Cloud…');
+    const r=await gasCall({action:'pull'});
+    if(!r.ok){status('เชื่อม Cloud ไม่สำเร็จ: '+(r.error||'ตรวจสอบ URL/รหัสลับ'),'bad');return}
+    lastSyncAt=Date.now();
+    const cloudHasData=(Array.isArray(r.tx)&&r.tx.length)||(Array.isArray(r.assets)&&r.assets.length)||r.cfg;
+    const localHasData=tx.length||assets.length;
+    if(cloudHasData){
+      tx=Array.isArray(r.tx)?r.tx:[];
+      assets=Array.isArray(r.assets)?r.assets:[];
+      if(r.cfg)cfg=normalizeCfg(r.cfg);
+      saveLocal();render(1);
+      status('ซิงค์ Cloud ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
+    }else if(localHasData&&!isInit){
+      status('Cloud ยังว่างอยู่ (กด "ส่งทั้งหมดขึ้น Cloud" ใน ⚙️)');
+    }else{
+      status('เชื่อมต่อ Cloud แล้ว');
+    }
+  }catch(e){
+    status('ออฟไลน์: แสดงข้อมูลล่าสุดในเครื่อง','warn');
+  }finally{
+    isSyncing=false;
+  }
+}
+
+function setJars(fn){
+  cfg.jars=allJars().map(j=>({...j}));
+  fn(cfg.jars);
+  saveLocal();
+  scheduleSync('cfg',{action:'saveConfig',cfg});
+}
+function saveAssetsSync(){
+  saveLocal();
+  scheduleSync('assets',{action:'saveAssets',assets});
+}
+
+// คำนวณ PnL เฉพาะสินทรัพย์ที่มีการระบุต้นทุน (> 0)
+function wealthSummary(){
+  const totalAssets=assets.reduce((a,x)=>a+Math.max(0,+x.value||0),0);
+  const withCost=assets.filter(x=>x.cost!==''&&+x.cost>0);
+  const totalCost=withCost.reduce((a,x)=>a+(+x.cost||0),0);
+  const valWithCost=withCost.reduce((a,x)=>a+Math.max(0,+x.value||0),0);
+  const totalDebt=DEBT.reduce((a,_,i)=>a+Math.max(0,+(cfg.debts[i]?.bal)||0),0);
+  const netWorth=totalAssets-totalDebt;
+  const pnl=valWithCost-totalCost;
+  const pnlPct=totalCost>0?(pnl/totalCost*100):0;
+  return{totalAssets,totalCost,totalDebt,netWorth,pnl,pnlPct};
+}
+
+function plan(){
+  const m=curMonth,inM=t=>t.date.startsWith(m),before=t=>t.date<m;
+  const is=(...c)=>t=>c.includes(t.cat),M=c=>sum(t=>inM(t)&&c.includes(t.cat)),B=c=>sum(t=>before(t)&&t.cat===c);
+  const need=NEED.reduce((a,c)=>a+(+cfg.budget[c]||0),0),d=i=>cfg.debts[i]||{};
+  const inc=M(INC.slice(0,-1)),have=M(INC);
+  const steps=[
+    ['ค่าใช้จ่ายจำเป็น',need,M(NEED)],
+    ['ยอดค้างชำระ',[0,1,2,3,4,5].reduce((a,i)=>a+(+d(i).late||0),0),null],
+    ['ค่างวดบ้าน รถ บัตร อื่น ๆ',[0,1,2,3].reduce((a,i)=>a+(+d(i).pay||0),0),M(PAY)],
+    ['เติมเงินกันชน',Math.max(0,need*cfg.months-(B('ฝากเข้ากันชน')-B('ถอนจากกันชน'))),M(['ฝากเข้ากันชน'])],
+    ...jars().map(j=>{
+      const st=jarStats(j,m,inc);
+      const rem=+j.target?Math.max(0,j.target-st.carried):st.planned;
+      const targetThisMonth=st.planned?Math.min(st.planned,rem):rem;
+      return[j.icon+' '+j.name,targetThisMonth,st.inM];
+    })
+  ];
+  let left=have;steps.forEach(s=>{s[3]=Math.min(s[1],Math.max(0,left));left-=s[3]});
+  const exp=M([...NEED,...WANT,...PAY]);
+  return{steps,left,inc,exp,buf:sum(is('ฝากเข้ากันชน'))-sum(is('ถอนจากกันชน'))};
+}
+
+const row=(a,b,c='')=>`<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`;
+const opts=(a,sel='')=>a.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(label(x))}</option>`).join('');
+const num=(path,v,l)=>`<label>${l}<input type="number" inputmode="decimal" min="0" data-cfg="${path}" value="${esc(v??'')}"></label>`;
+
+const views={
+home(){
+  const p=plan(),w=wealthSummary(),m=curMonth,[Y,Mo]=m.split('-').map(Number),SP=[...NEED,...WANT,...PAY];
+  const six=[5,4,3,2,1,0].map(n=>{const d=new Date(Y,Mo-1-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),f=c=>sum(t=>t.date.startsWith(k)&&c.includes(t.cat));return[TH_MONTHS[d.getMonth()],f(INC.slice(0,-1)),f(SP)]});
+  const rawMax=Math.max(0,...six.flatMap(x=>[x[1],x[2]]));
+  const max=rawMax||1;
+  let cats=SP.map(c=>[c,sum(t=>t.date.startsWith(m)&&t.cat==c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(cats.length>6)cats=[...cats.slice(0,5),['อื่น ๆ รวมกัน',cats.slice(5).reduce((a,x)=>a+x[1],0)]];
+  const C=['#0f766e','#e5684a','#e0a100','#4f79d9','#9b5fc0','#8a9a93'];let at=0;
+  const pie=cats.map((x,i)=>{const from=at;at+=x[1]/p.exp*100;return`${C[i]} ${from}% ${at}%`}).join(',');
+
+  return`<div class="grid-cards">
+    <div class="card hero">เหลือเดือนนี้ (รายรับ − รายจ่าย)<big>${fmt(p.inc-p.exp)} ฿</big><div class="two"><div>รายรับ<br><b>${fmt(p.inc)}</b></div><div>รายจ่าย<br><b>${fmt(p.exp)}</b></div></div><p style="margin:8px 0 0">เงินกันชนสะสม ${fmt(p.buf)} ฿</p></div>
+    <div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big><div class="two"><div>สินทรัพย์รวม<br><b>${fmt(w.totalAssets)} ฿</b></div><div>หนี้สินคงค้าง<br><b>${fmt(w.totalDebt)} ฿</b></div></div><p style="margin:8px 0 0">กำไร/ขาดทุนพอร์ต ${w.pnl>=0?'+':''}${fmt(w.pnl)} ฿</p></div>
+    <div class="card"><h2>รายรับเทียบรายจ่าย 6 เดือน</h2><div class="chart">${six.map(x=>`<div><div class="cols"><i class="g" style="height:${x[1]/max*100}%" title="รายรับ ${fmt(x[1])}"></i><i class="r" style="height:${x[2]/max*100}%" title="รายจ่าย ${fmt(x[2])}"></i></div>${x[0]}</div>`).join('')}</div><div class="mute"><span class="dot g"></span>รายรับ &nbsp;<span class="dot r"></span>รายจ่าย · สูงสุด ${fmt(rawMax)}</div></div>
+    <div class="card"><h2>เงินออกไปกับอะไร</h2>${cats.length?`<div class="donut" style="background:conic-gradient(${pie})"><div><span class="mute">รวม</span><b>${fmt(p.exp)}</b></div></div>${cats.map((x,i)=>row(`<span class="dot" style="background:${C[i]}"></span>${esc(x[0])}`,`${fmt(x[1])} · ${Math.round(x[1]/p.exp*100)}%`)).join('')}`:'<div class="mute">ยังไม่มีรายจ่ายในเดือนนี้ กด “บันทึก” เพื่อเริ่ม</div>'}</div>
+    <div class="card span-all"><h2>แผนแบ่งเงินเดือนนี้</h2>${p.steps.map((x,i)=>{const pc=x[1]?x[3]/x[1]*100:0;return`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${i+1}. ${esc(x[0])}</span><b>${fmt(x[3])} / ${fmt(x[1])}</b></div><div class="bar"><i class="${pc<100?'r':''}" style="width:${pc}%"></i></div>${x[2]==null?'':`<div class="mute">ทำจริงแล้ว ${fmt(x[2])}</div>`}</div>`}).join('')}${row('เหลือหลังจัดสรร',fmt(p.left),'good')}<div class="mute">แถบแสดงว่ารายรับเดือนนี้พอครอบคลุมแต่ละข้อแค่ไหน</div></div>
+  </div>`;
+},
+add(){
+  const jarOpts=jars().map(j=>`<option value="${esc(j.key)}">${esc(j.icon+' '+j.name)}</option>`).join('');
+  return`<form id="addForm" class="card"><div class="two"><button type="button" data-kind="i" class="${kind=='i'?'on':''}">รายรับ</button><button type="button" data-kind="e" class="${kind=='e'?'on':''}">รายจ่าย</button></div>
+  <label>ประเภท<select id="cat">${opts(kind=='i'?INC:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'])}</select></label>
+  <label>จำนวนเงิน (บาท)<input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+  <div class="two"><label>วันที่<input id="date" type="date" value="${today()}"></label><label>ช่องทาง<select id="way">${opts(WAY)}</select></label></div>
+  ${kind==='e'?`<label id="jarOutWrap">ตัดเงินจากกระปุก (ไม่บังคับ · สำหรับกระทบยอด)<select id="jarOut"><option value="">— ไม่ตัดจากกระปุก —</option>${jarOpts}</select></label>`:''}
+  <label>รายละเอียด<input id="note" placeholder="ไม่บังคับ"></label>
+  <p><button type="submit" class="on" id="save" style="width:100%">บันทึก</button></p><div id="msg" role="status"></div></form>`;
+},
+list(){
+  const a=tx.filter(t=>t.date.startsWith(curMonth)).sort((x,y)=>y.date.localeCompare(x.date));
+  return`<div class="card">${a.map(t=>`<div class="row"><span>${esc(label(t.cat))}${t.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(t.jar))}</span>`:''}<div class="mute">${esc(t.date)} · ${esc(t.way)} ${esc(t.note)}</div></span><span style="white-space:nowrap"><b class="${INC.includes(t.cat)?'good':'bad'}">${fmt(t.amt)}</b> <button data-del="${esc(t.id)}" style="min-height:36px;padding:4px 10px">${armed==t.id?'ยืนยันลบ':'ลบ'}</button></span></div>`).join('')||'<div class="mute">ยังไม่มีรายการในเดือนนี้</div>'}</div>
+  <div class="two"><button id="csv">ดาวน์โหลด CSV</button><button id="backupJson">สำรองข้อมูล JSON</button></div><div id="msg" class="mute" style="margin-top:6px"></div>`;
+},
+budget(){
+  const m=curMonth;
+  return`<div class="grid-cards">${[...NEED,...WANT].map(c=>{const b=+cfg.budget[c]||0,u=sum(t=>t.date.startsWith(m)&&t.cat==c);return`<div class="card">${num('budget|'+c,cfg.budget[c],esc(c))}<div class="bar"><i style="width:${b?Math.min(100,u/b*100):0}%"></i></div><div class="mute ${b&&u>b?'bad':''}">ใช้ไป ${fmt(u)}${b?' จาก '+fmt(b):''}</div></div>`}).join('')}</div>`;
+},
+jars(){
+  const a=jars(),m=curMonth,inc=monthIncome(m);
+  const statsList=a.map(j=>({j,st:jarStats(j,m,inc)}));
+  const totalPlanned=statsList.reduce((s,x)=>s+x.st.planned,0);
+  const totalIn=statsList.reduce((s,x)=>s+x.st.inM,0);
+  const totalOut=statsList.reduce((s,x)=>s+x.st.outM,0);
+  const unalloc=inc-totalPlanned;
+  const allocPc=inc>0?Math.min(100,totalPlanned/inc*100):0;
+
+  const summaryCard=`<div class="card hero">
+    จัดสรรรายได้เข้ากระปุกเดือนนี้
+    <big>${fmt(totalPlanned)} ฿ <span style="font-size:.95rem;font-weight:400;opacity:.9">(${inc>0?Math.round(totalPlanned/inc*100):0}% ของรายรับ)</span></big>
+    <div class="three">
+      <div>รายรับเดือนนี้<br><b>${fmt(inc)}</b></div>
+      <div>เติมเข้าจริง<br><b>${fmt(totalIn)}</b></div>
+      <div>ยังไม่จัดสรร<br><b style="color:${unalloc<0?'#fecaca':'#fff'}">${fmt(unalloc)}</b></div>
+    </div>
+    <div class="bar" style="margin-top:10px;background:#ffffff33"><i class="${unalloc<0?'r':''}" style="width:${allocPc}%;background:#fff"></i></div>
+    <div style="font-size:.82rem;opacity:.9;margin-top:4px">ใช้จ่ายจากกระปุกรวมเดือนนี้ ${fmt(totalOut)} ฿ · ลำดับบนได้เงินก่อนถัดจากเงินกันชน</div>
+  </div>`;
+
+  const cards=statsList.map(({j,st},i)=>{
+    const hasTarget=+j.target>0;
+    const pc=hasTarget?Math.max(0,Math.min(100,st.net/j.target*100)):(st.planned>0?Math.max(0,Math.min(100,st.inM/st.planned*100)):0);
+    const netClass=st.net<0?'bad':'good';
+    const planText=st.planned>0
+      ?(st.planDiff>=0?`<span class="good">เติมครบตามแผนแล้ว (+${fmt(st.planDiff)})</span>`:`<span class="warn">ยังขาดอีก ${fmt(-st.planDiff)} จากแผนเดือนนี้</span>`)
+      :'ยังไม่ตั้งแผนจัดสรร/เดือน';
+    const txInJar=tx.filter(t=>t.date.startsWith(m)&&(t.cat===j.key||t.jar===j.key)).sort((x,y)=>y.date.localeCompare(x.date));
+    const f=(k,l,type='number')=>`<label>${l}<input type="${type}" data-jar="${esc(j.key)}" data-f="${k}" value="${esc(j[k]??'')}" ${k=='type'?'list="types"':''}></label>`;
+
+    return`<div class="card">
+      <div class="row" style="border:0;padding:0;align-items:flex-start">
+        <div>
+          <h2 style="margin:0">${esc(j.icon)} ${esc(j.name)} <span class="badge">${esc(j.type)}</span></h2>
+          <div class="mute">${planText}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="mute" style="font-size:.75rem">คงเหลือสุทธิ</div>
+          <b class="${netClass}" style="font-size:1.15rem">${fmt(st.net)} ฿</b>
+        </div>
+      </div>
+
+      <div class="bar" style="margin:8px 0 4px"><i class="${st.net<0?'r':''}" style="width:${pc}%"></i></div>
+      <div class="mute" style="margin-bottom:8px">${hasTarget?`เป้าหมาย ${fmt(j.target)} ฿ (${Math.round(pc)}%)`:(st.planned>0?`แผนเดือนนี้ ${fmt(st.planned)} ฿ ${j.allocType==='pct'?'('+j.monthly+'% ของรายรับ)':''}`:'ตั้งเป้าหมายหรือแผนจัดสรรได้ที่ “แก้ไขกระปุก”')}</div>
+
+      <div class="four">
+        <div class="mini-box"><span class="mute">ยกมา</span><b>${fmt(st.carried)}</b></div>
+        <div class="mini-box"><span class="mute">เติมจริง/แผน</span><b class="good">${fmt(st.inM)} / ${fmt(st.planned)}</b></div>
+        <div class="mini-box"><span class="mute">จ่ายออก</span><b class="${st.outM>0?'bad':''}">${fmt(st.outM)}</b></div>
+        <div class="mini-box"><span class="mute">สุทธิ</span><b class="${netClass}">${fmt(st.net)}</b></div>
+      </div>
+
+      <details style="margin-top:6px">
+        <summary>รายการกระทบยอดเดือนนี้ (${txInJar.length})</summary>
+        ${txInJar.length?txInJar.map(t=>{
+          const isIn=t.cat===j.key;
+          return`<div class="row"><span>${isIn?'เติมเข้ากระปุก':esc(label(t.cat))}<div class="mute">${esc(t.date)} · ${esc(t.way)} ${esc(t.note)}</div></span><b class="${isIn?'good':'bad'}">${isIn?'+':'-'}${fmt(t.amt)}</b></div>`;
+        }).join(''):'<div class="mute">ยังไม่มีรายการเข้า-ออกกระปุกนี้ในเดือนนี้</div>'}
+      </details>
+
+      <details>
+        <summary>แก้ไขกระปุก & แผนจัดสรร</summary>
+        <div class="two">
+          ${f('name','ชื่อ','text')}
+          ${f('type','ประเภท (เลือกหรือพิมพ์เอง)','text')}
+          ${f('target','เป้าหมายสะสม (บาท)')}
+          <label>รูปแบบจัดสรร/เดือน<select data-jar="${esc(j.key)}" data-f="allocType"><option value="thb" ${j.allocType!=='pct'?'selected':''}>จำนวนเงิน (บาท/เดือน)</option><option value="pct" ${j.allocType==='pct'?'selected':''}>สัดส่วน (% ของรายรับ)</option></select></label>
+          ${f('monthly',j.allocType==='pct'?'สัดส่วนต่อเดือน (% ของรายรับ)':'จัดสรรต่อเดือน (บาท)')}
+          ${f('icon','ไอคอน (พิมพ์อีโมจิเองได้)','text')}
+        </div>
+        <p>${EMO.map(x=>`<button data-emo="${x}" data-key="${esc(j.key)}" style="min-height:38px;padding:4px 8px">${x}</button>`).join(' ')}</p>
+        <button data-up="${esc(j.key)}" ${i?'':'disabled'}>↑ เลื่อนขึ้น</button> <button data-off="${esc(j.key)}" class="bad">${armed==j.key?'ยืนยันลบ':'ลบกระปุก'}</button>
+      </details>
+    </div>`;
+  }).join('');
+
+  return summaryCard+`<div class="grid-cards">${cards}</div><p><button id="newjar" class="on" style="width:100%">+ สร้างกระปุกใหม่</button></p><datalist id="types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
+},
+wealth(){
+  const w=wealthSummary();
+  const header=`<div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big>
+    <div class="three"><div>สินทรัพย์<br><b>${fmt(w.totalAssets)}</b></div><div>หนี้สิน<br><b>${fmt(w.totalDebt)}</b></div><div>กำไร/ขาดทุน<br><b>${w.pnl>=0?'+':''}${fmt(w.pnl)}</b></div></div></div>
+    <div class="subtabs"><button data-wtab="assets" class="${wealthTab=='assets'?'on':''}">🏦 สินทรัพย์ (${assets.length})</button><button data-wtab="debt" class="${wealthTab=='debt'?'on':''}">💳 หนี้สิน & กันชน</button></div>`;
+
+  if(wealthTab==='assets'){
+    const byType=ASSET_TYPES.map(t=>[t,assets.filter(a=>a.type===t).reduce((s,a)=>s+Math.max(0,+a.value||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    const summaryCard=byType.length?`<div class="card"><h2>สัดส่วนสินทรัพย์</h2>${byType.map(([t,v])=>{const pc=w.totalAssets?v/w.totalAssets*100:0;return`<div style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><span>${esc(t)}</span><b>${fmt(v)} ฿ (${Math.round(pc)}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')}</div>`:'';
+    const listCards=assets.map(a=>{
+      const val=Math.max(0,+a.value||0),cost=Math.max(0,+a.cost||0),diff=val-cost,hasCost=a.cost!==''&&cost>0;
+      const pct=hasCost?(diff/cost*100).toFixed(1):null;
+      return`<div class="card">
+        <div class="row" style="border:0;padding:0">
+          <div><b>${esc(a.name||'สินทรัพย์ใหม่')}</b> <span class="badge">${esc(a.type)}</span></div>
+          <b>${fmt(val)} ฿</b>
+        </div>
+        <div class="mute" style="margin-top:4px">${hasCost?`ต้นทุน ${fmt(cost)} · <span class="${diff>=0?'good':'bad'}">${diff>=0?'+':''}${fmt(diff)} (${diff>=0?'+':''}${pct}%)</span>`:'ยังไม่ระบุต้นทุน'}${a.note?' · '+esc(a.note):''}</div>
+        <details><summary>แก้ไขสินทรัพย์</summary>
+          <div class="two">
+            <label>ชื่อสินทรัพย์<input type="text" data-asset="${esc(a.id)}" data-f="name" value="${esc(a.name)}"></label>
+            <label>ประเภท<select data-asset="${esc(a.id)}" data-f="type">${opts(ASSET_TYPES,a.type)}</select></label>
+            <label>ต้นทุน (บาท)<input type="number" inputmode="decimal" min="0" data-asset="${esc(a.id)}" data-f="cost" value="${esc(a.cost)}"></label>
+            <label>มูลค่าปัจจุบัน (บาท)<input type="number" inputmode="decimal" min="0" data-asset="${esc(a.id)}" data-f="value" value="${esc(a.value)}"></label>
+          </div>
+          <label>หมายเหตุ (เช่น ธนาคาร/โบรกเกอร์)<input type="text" data-asset="${esc(a.id)}" data-f="note" value="${esc(a.note)}"></label>
+          <p><button data-delasset="${esc(a.id)}" class="bad">${armed==a.id?'ยืนยันลบ':'ลบสินทรัพย์'}</button></p>
+        </details>
+      </div>`;
+    }).join('')||'<div class="card mute span-all">ยังไม่มีรายการสินทรัพย์ กดปุ่มด้านล่างเพื่อเพิ่ม เช่น บัญชีเงินฝาก หุ้น กองทุน ทองคำ</div>';
+    return header+summaryCard+`<div class="grid-cards">${listCards}</div><p><button id="newasset" class="on" style="width:100%">+ เพิ่มสินทรัพย์ใหม่</button></p>`;
+  }
+
+  return header+`<div class="card">${num('months',cfg.months,'เป้าเงินกันชน (กี่เดือนของค่าใช้จ่ายจำเป็น)')}</div><div class="grid-cards">`+DEBT.map((n,i)=>{
+    const d=cfg.debts[i]||{},p=`debts|${i}|`,got=sum(t=>t.cat==(i<4?PAY[i]:JAR[i-4]));
+    return`<div class="card"><h2>${n}</h2><div class="two">${num(p+'bal',d.bal,'ยอดคงค้าง')}${num(p+'rate',d.rate,'ดอกเบี้ย %/ปี')}${i<4?num(p+'pay',d.pay,'ค่างวด/เดือน'):''}${num(p+'late',d.late,'ยอดค้างชำระ')}${num(p+'due',d.due,'ครบกำหนดวันที่')}</div><div class="mute">${i<4?'จ่ายสะสม':'เก็บสะสม'} ${fmt(got)}</div></div>`;
+  }).join('')+'</div>';
+},
+cloud(){
+  return`<div class="grid-cards">
+    <div class="card"><h2>⚙️ เชื่อมต่อ Google Apps Script Cloud</h2>
+      <div class="mute">ใส่ Web App URL จาก Google Apps Script เพื่อซิงค์ข้ามทุกอุปกรณ์ (iPhone, iPad, Android, Windows, Mac)</div>
+      <label>Web App URL (ลงท้ายด้วย /exec)<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cloud.url)}"></label>
+      <label>รหัสลับส่วนตัว (SECRET_KEY)<input id="gasKey" type="password" placeholder="ต้องตรงกับใน Code.gs" value="${esc(cloud.key)}"></label>
+      <p><button id="saveCloud" class="on" style="width:100%">บันทึกและทดสอบการเชื่อมต่อ</button></p>
+      <div class="two">
+        <button id="pullCloud">⬇️ ดึงจาก Cloud</button>
+        <button id="pushCloud">⬆️ ส่งทั้งหมดขึ้น Cloud</button>
+      </div>
+      <div id="cloudMsg" class="mute" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><h2>💾 สำรองและกู้คืนข้อมูล (Offline Backup)</h2>
+      <div class="mute">เก็บไฟล์ JSON ไว้ใน iCloud / Google Drive / เครื่องคอมฯ เพื่อย้ายอุปกรณ์หรือกู้คืนได้ทุกเมื่อ</div>
+      <div class="two" style="margin-top:10px">
+        <button id="backupJson">⬇️ สำรองไฟล์ JSON</button>
+        <button id="btnRestore">⬆️ นำเข้าไฟล์ JSON</button>
+      </div>
+      <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
+      <div id="backupMsg" class="mute" style="margin-top:8px"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h2>📲 ติดตั้งเป็นแอปบนทุกอุปกรณ์</h2>
+      <div class="mute">
+        • <b>iPhone / iPad (Safari):</b> แตะปุ่ม แชร์ (Share) → เพิ่มไปยังหน้าจอโฮม<br>
+        • <b>Android (Chrome):</b> แตะปุ่ม 📲 ติดตั้ง ด้านบน หรือเมนู ⋮ → ติดตั้งแอป<br>
+        • <b>Windows / Mac (Chrome / Edge):</b> กดปุ่ม 📲 ติดตั้ง ด้านบน หรือไอคอนติดตั้งที่แถบ URL
+      </div>
+    </div>
+  </div>`;
+}
+};
+
+function render(force){
+  const a=document.activeElement;if(!force&&a&&$('#view').contains(a)&&a.tagName!='BUTTON')return;
+  const navItems=[['home','📊','ภาพรวม'],['list','🧾','รายการ'],['add','➕','บันทึก'],['jars','🫙','กระปุก'],['budget','🎯','งบ'],['wealth','🏦','พอร์ต/หนี้']];
+  $('#nav').innerHTML=`<div class="brand-side">💼 กระเป๋าเงิน</div>`+navItems.map(([k,i,v])=>`<button data-tab="${k}" class="${tab==k?'on':''}"><span>${i}</span>${v}</button>`).join('');
+  $('#view').innerHTML=ready?views[tab]():'';
+  syncJarOutVisibility();
+}
+
+function syncJarOutVisibility(){
+  const wrap=$('#jarOutWrap'),catEl=$('#cat');
+  if(!wrap||!catEl)return;
+  const v=catEl.value;
+  const isTransfer=!!findJar(v)||v==='ฝากเข้ากันชน';
+  wrap.style.display=isTransfer?'none':'block';
+  if(isTransfer&&$('#jarOut'))$('#jarOut').value='';
+}
+
+function openDetails(attr,id){document.querySelectorAll(`[${attr}]`).forEach(b=>{if(b.getAttribute(attr)==id)b.closest('details').open=true})}
+
+// iOS Safari Standalone PWA friendly download
+function downloadFile(filename,content,mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},5000);
+}
+
+function submitAdd(){
+  const amt=+$('#amt').value,date=$('#date').value,cat=$('#cat').value;
+  if(!(amt>0)||!date){$('#msg').textContent='กรอกจำนวนเงินและวันที่ก่อน';$('#msg').className='bad';return}
+  const isTransfer=!!findJar(cat)||cat==='ฝากเข้ากันชน';
+  const jar=(kind==='e'&&!isTransfer&&$('#jarOut'))?$('#jarOut').value:'';
+  const t={id:'t'+Date.now()+Math.random().toString(36).slice(2,6),date,cat,amt,way:$('#way').value,note:$('#note').value};
+  if(jar)t.jar=jar;
+  tx.push(t);saveLocal();
+  $('#amt').value=$('#note').value='';
+  if($('#jarOut'))$('#jarOut').value='';
+  $('#msg').textContent=`บันทึก ${label(t.cat)} ${fmt(amt)} บาท${jar?' (ตัดจาก '+jarShort(jar)+')':''} แล้ว`;
+  $('#msg').className='good';
+  scheduleSync('tx_'+t.id,{action:'upsertTx',tx:t});
+}
+
+document.addEventListener('submit',e=>{
+  if(e.target.id==='addForm'){e.preventDefault();submitAdd()}
+});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;armed=null;render(1)}
+  else if(d.wtab){wealthTab=d.wtab;armed=null;render(1)}
+  else if(d.kind){kind=d.kind;render(1)}
+  else if(b.id=='prevMonth'){shiftMonth(-1)}
+  else if(b.id=='nextMonth'){shiftMonth(1)}
+  else if(b.id=='nowMonth'){curMonth=today().slice(0,7);initMonthPicker();render(1)}
+  else if(b.id=='btnTheme'){
+    const order=['auto','light','dark'];
+    const cur=lsGet(STORE_THEME,'auto');
+    applyTheme(order[(order.indexOf(cur)+1)%order.length]);
+  }
+  else if(b.id=='btnInstall'&&deferredInstall){
+    deferredInstall.prompt();
+    const res=await deferredInstall.userChoice;
+    if(res.outcome==='accepted')$('#btnInstall').style.display='none';
+    deferredInstall=null;
+  }
+  else if(b.id=='btnSync'){syncNow(false)}
+  else if(b.id=='btnCloud'){tab=(tab=='cloud'?'home':'cloud');render(1)}
+  else if(b.id=='btnUpdate'){if(swReg&&swReg.waiting)swReg.waiting.postMessage({type:'SKIP_WAITING'})}
+  else if(d.del){
+    if(armed!=d.del){armed=d.del;return render(1)}
+    tx=tx.filter(t=>t.id!=d.del);armed=null;saveLocal();render(1);
+    scheduleSync('del_'+d.del,{action:'deleteTx',id:d.del});
+  }
+  else if(b.id=='newjar'){setJars(a=>a.push({key:'jar:'+Date.now(),name:'กระปุกใหม่',icon:'🫙',type:'ออมเงิน',target:'',monthly:'',allocType:'thb'}));render(1);openDetails('data-off',jars().at(-1).key)}
+  else if(d.emo){setJars(a=>a.find(j=>j.key==d.key).icon=d.emo);render(1);openDetails('data-off',d.key)}
+  else if(d.up){setJars(a=>{const v=a.filter(j=>!j.off),i=v.findIndex(j=>j.key==d.up),x=a.indexOf(v[i]),y=a.indexOf(v[i-1]);[a[x],a[y]]=[a[y],a[x]]});render(1);openDetails('data-off',d.up)}
+  else if(d.off){if(armed!=d.off){armed=d.off;render(1);return openDetails('data-off',d.off)}setJars(a=>a.find(j=>j.key==d.off).off=true);armed=null;render(1)}
+  else if(b.id=='newasset'){const id='a'+Date.now();assets.push({id,name:'สินทรัพย์ใหม่',type:ASSET_TYPES[0],cost:'',value:'',note:''});saveAssetsSync();render(1);openDetails('data-delasset',id)}
+  else if(d.delasset){if(armed!=d.delasset){armed=d.delasset;render(1);return openDetails('data-delasset',d.delasset)}assets=assets.filter(a=>a.id!=d.delasset);armed=null;saveAssetsSync();render(1)}
+  else if(b.id=='csv'){
+    const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    const csv='\ufeffวันที่,ชนิด,ประเภท,จำนวนเงิน,ช่องทาง,ตัดจากกระปุก,รายละเอียด\n'+tx.map(t=>[t.date,INC.includes(t.cat)?'รายรับ':'รายจ่าย',label(t.cat),t.amt,t.way,t.jar?jarShort(t.jar):'',t.note].map(q).join(',')).join('\n');
+    downloadFile('money-'+today()+'.csv',csv,'text/csv;charset=utf-8');
+    if($('#msg'))$('#msg').textContent='ดาวน์โหลด CSV แล้ว';
+  }
+  else if(b.id=='backupJson'){
+    downloadFile('money-backup-'+today()+'.json',JSON.stringify({tx,assets,cfg},null,2),'application/json');
+    if($('#msg'))$('#msg').textContent='สำรองไฟล์ JSON แล้ว';
+    if($('#backupMsg'))$('#backupMsg').textContent='✅ ดาวน์โหลดไฟล์สำรอง JSON แล้ว';
+  }
+  else if(b.id=='btnRestore'){$('#restoreFile').click()}
+  else if(b.id=='saveCloud'){
+    cloud.url=$('#gasUrl').value.trim();cloud.key=$('#gasKey').value.trim();saveCloudCfg();
+    const m=$('#cloudMsg');
+    if(!cloud.url){m.textContent='ล้างค่า Cloud แล้ว (ใช้งานแบบออฟไลน์ 100%)';status('โหมดออฟไลน์ในเครื่อง');return}
+    m.textContent='กำลังทดสอบการเชื่อมต่อ…';
+    try{const r=await gasCall({action:'ping'});m.textContent=r.ok?'✅ เชื่อมต่อสำเร็จ! กำลังซิงค์…':'❌ '+(r.error||'เชื่อมต่อไม่สำเร็จ');if(r.ok)await syncNow(false)}
+    catch(x){m.textContent='❌ ติดต่อ URL ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Deploy (Anyone)'}
+  }
+  else if(b.id=='pullCloud'){await syncNow(false);$('#cloudMsg').textContent='ซิงค์ข้อมูลจาก Cloud เสร็จสิ้น'}
+  else if(b.id=='pushCloud'){
+    const m=$('#cloudMsg');m.textContent='กำลังส่งข้อมูลทั้งหมดขึ้น Cloud…';
+    try{const r=await gasCall({action:'pushAll',tx,assets,cfg});if(r.ok){queue=[];saveQueue();m.textContent='✅ ส่งข้อมูลทั้งหมดขึ้น Google Sheets แล้ว';status('ซิงค์ Cloud แล้ว')}else m.textContent='❌ '+(r.error||'ไม่สำเร็จ')}
+    catch(x){m.textContent='❌ ส่งข้อมูลไม่สำเร็จ'}
+  }
+});
+
+document.addEventListener('change',e=>{
+  if(e.target.id==='cat'){syncJarOutVisibility();return}
+  if(e.target.id=='selMonth'||e.target.id=='selYear'){
+    curMonth=$('#selYear').value+'-'+$('#selMonth').value;
+    render(1);
+    return;
+  }
+  if(e.target.id=='restoreFile'){
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const data=JSON.parse(reader.result);
+        if(!Array.isArray(data.tx))throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+        tx=data.tx;assets=Array.isArray(data.assets)?data.assets:[];if(data.cfg)cfg=normalizeCfg(data.cfg);
+        saveLocal();render(1);
+        $('#backupMsg').textContent=`✅ นำเข้าสำเร็จ (${tx.length} รายการ, ${assets.length} สินทรัพย์)`;
+        status('กู้คืนข้อมูลจากไฟล์แล้ว');
+      }catch(err){$('#backupMsg').textContent='❌ ไฟล์ JSON ไม่ถูกต้อง'}
+    };
+    reader.readAsText(file);
+    e.target.value='';
+    return;
+  }
+  const {jar,asset,f}=e.target.dataset;
+  if(jar){
+    const v=e.target.value;
+    setJars(a=>{
+      const item=a.find(j=>j.key==jar);
+      if(!item)return;
+      if(f==='target'||f==='monthly')item[f]=(v===''?'':Math.max(0,+v||0));
+      else if(f==='allocType')item[f]=(v==='pct'?'pct':'thb');
+      else item[f]=v.trim()||(f==='icon'?'🫙':'กระปุก');
+    });
+    if(f==='allocType'){render(1);openDetails('data-off',jar)}
+    else render(0);
+    return;
+  }
+  if(asset){const v=e.target.value;const item=assets.find(a=>a.id==asset);if(item){item[f]=(f=='cost'||f=='value')?(v===''?'':Math.max(0,+v||0)):v;saveAssetsSync();render(0)}return}
+  const k=e.target.dataset.cfg;
+  if(k){const p=k.split('|'),v=e.target.value===''?'':Math.max(0,+e.target.value||0);
+    if(p[0]=='budget')cfg.budget[p[1]]=v;else if(p[0]=='months')cfg.months=v||0;else(cfg.debts[p[1]]??={})[p[2]]=v;
+    saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});return}
+});
+
+window.addEventListener('online',()=>{updateNetPill();syncNow(false)});
+window.addEventListener('offline',()=>{updateNetPill();status('ออฟไลน์: บันทึกได้ปกติ จะซิงค์เมื่อมีเน็ต','warn')});
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&cloud.url&&navigator.onLine&&Date.now()-lastSyncAt>15000){
+    syncNow(false);
+  }
+});
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstall=e;
+  $('#btnInstall').style.display='inline-block';
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstall=null;
+  $('#btnInstall').style.display='none';
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',async()=>{
+    try{
+      swReg=await navigator.serviceWorker.register('./sw.js');
+      if(swReg.waiting)$('#updateBanner').classList.add('show');
+      swReg.addEventListener('updatefound',()=>{
+        const nw=swReg.installing;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){
+            $('#updateBanner').classList.add('show');
+          }
+        });
+      });
+      navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
+    }catch(e){}
+  });
+}
+
+(async()=>{
+  applyTheme(lsGet(STORE_THEME,'auto'));
+  initMonthPicker();
+  updateNetPill();
+  loadCloudCfg();
+  if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+  try{
+    const raw=lsGet(STORE_DATA)||lsGet('money');
+    if(raw){
+      const s=JSON.parse(raw);
+      if(s){tx=Array.isArray(s.tx)?s.tx:[];assets=Array.isArray(s.assets)?s.assets:[];if(s.cfg)cfg=normalizeCfg(s.cfg)}
+    }
+    const q=JSON.parse(lsGet(STORE_QUEUE,'[]'));
+    if(Array.isArray(q))queue=q;
+  }catch(e){}
+  ready=true;render(1);
+  await syncNow(true);
+})();
+</script>
+</body>
+</html>
