@@ -14,30 +14,55 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <title>กระเป๋าเงินของฉัน</title>
 <style>
+
 :root{
-  --bg:#f3f6f4;--card:#fff;--fg:#17241f;--mute:#62736c;--line:#dbe4df;
-  --ac:#0f766e;--ac-soft:#0f766e14;--bad:#b42318;--good:#15803d;--warn:#b45309;
+  --bg:#f6f5f0;--card:#ffffff;--fg:#1c2420;--mute:#66736c;--line:#e4e1d6;
+  --ac:#0f766e;--ac-soft:#0f766e14;--hero-a:#0f766e;--hero-b:#115e59;
+  --bad:#c23b2b;--good:#15803d;--warn:#b45309;
   --warn-bg:#fef3c7;--warn-fg:#92400e;--bad-bg:#fee4e2;
-  --nw-ac:#2563eb;--nw-fill:#2563eb20;--warn-bar:#d97706;
+  --nw-ac:#2563eb;--nw-fill:#2563eb1c;--warn-bar:#d97706;
   --sidebar-w:220px;
   color-scheme:light;box-sizing:border-box;
 }
+:root[data-palette=ocean]{--bg:#f2f5f9;--line:#dce3ec;--ac:#1d4ed8;--ac-soft:#1d4ed814;--hero-a:#1e3a8a;--hero-b:#1d4ed8}
+:root[data-palette=latte]{--bg:#f7f3ed;--line:#e6ddd0;--ac:#9a5b2c;--ac-soft:#9a5b2c16;--hero-a:#7c4722;--hero-b:#9a5b2c}
+:root[data-palette=rose]{--bg:#faf4f5;--line:#ebdadd;--ac:#be4b68;--ac-soft:#be4b6814;--hero-a:#9f3250;--hero-b:#be4b68}
+:root[data-palette=indigo]{--bg:#f4f3fa;--line:#e0ddf0;--ac:#4f46e5;--ac-soft:#4f46e514;--hero-a:#3730a3;--hero-b:#4f46e5}
+:root[data-palette=mono]{--bg:#f5f5f4;--line:#e2e2e0;--ac:#18181b;--ac-soft:#18181b12;--hero-a:#18181b;--hero-b:#3f3f46}
+
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]){
-    --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
-    --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;
+    --bg:#121614;--card:#1a211e;--fg:#eaefec;--mute:#98a8a0;--line:#2b3631;
+    --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--hero-a:#0f766e;--hero-b:#115e59;
+    --bad:#f97066;--good:#4ade80;--warn:#fbbf24;
     --warn-bg:#451a03;--warn-fg:#fde68a;--bad-bg:#451a1a;
-    --nw-ac:#60a5fa;--nw-fill:#60a5fa28;--warn-bar:#f59e0b;color-scheme:dark;
+    --nw-ac:#60a5fa;--nw-fill:#60a5fa24;--warn-bar:#f59e0b;color-scheme:dark;
   }
+  :root:not([data-theme=light])[data-palette=ocean]{--bg:#0f141c;--card:#161e2a;--line:#273447;--ac:#60a5fa;--ac-soft:#60a5fa1a;--hero-a:#1e3a8a;--hero-b:#1d4ed8}
+  :root:not([data-theme=light])[data-palette=latte]{--bg:#171310;--card:#211c17;--line:#362d24;--ac:#e09f6d;--ac-soft:#e09f6d1a;--hero-a:#6b3c1b;--hero-b:#8c5126}
+  :root:not([data-theme=light])[data-palette=rose]{--bg:#181214;--card:#231a1d;--line:#3a2a30;--ac:#f47292;--ac-soft:#f472921a;--hero-a:#882641;--hero-b:#ad3958}
+  :root:not([data-theme=light])[data-palette=indigo]{--bg:#12121b;--card:#1b1a29;--line:#2f2d45;--ac:#818cf8;--ac-soft:#818cf81a;--hero-a:#312e81;--hero-b:#4338ca}
+  :root:not([data-theme=light])[data-palette=mono]{--bg:#111111;--card:#1c1c1c;--line:#2e2e2e;--ac:#e4e4e7;--ac-soft:#e4e4e718;--hero-a:#27272a;--hero-b:#3f3f46}
 }
 :root[data-theme=dark]{
-  --bg:#0f1614;--card:#18221f;--fg:#e7efeb;--mute:#9aaba4;--line:#2d3b36;
-  --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--bad:#f97066;--good:#4ade80;--warn:#fbbf24;
+  --bg:#121614;--card:#1a211e;--fg:#eaefec;--mute:#98a8a0;--line:#2b3631;
+  --ac:#2dd4bf;--ac-soft:#2dd4bf1a;--hero-a:#0f766e;--hero-b:#115e59;
+  --bad:#f97066;--good:#4ade80;--warn:#fbbf24;
   --warn-bg:#451a03;--warn-fg:#fde68a;--bad-bg:#451a1a;
-  --nw-ac:#60a5fa;--nw-fill:#60a5fa28;--warn-bar:#f59e0b;color-scheme:dark;
+  --nw-ac:#60a5fa;--nw-fill:#60a5fa24;--warn-bar:#f59e0b;color-scheme:dark;
 }
+:root[data-theme=dark][data-palette=ocean]{--bg:#0f141c;--card:#161e2a;--line:#273447;--ac:#60a5fa;--ac-soft:#60a5fa1a;--hero-a:#1e3a8a;--hero-b:#1d4ed8}
+:root[data-theme=dark][data-palette=latte]{--bg:#171310;--card:#211c17;--line:#362d24;--ac:#e09f6d;--ac-soft:#e09f6d1a;--hero-a:#6b3c1b;--hero-b:#8c5126}
+:root[data-theme=dark][data-palette=rose]{--bg:#181214;--card:#231a1d;--line:#3a2a30;--ac:#f47292;--ac-soft:#f472921a;--hero-a:#882641;--hero-b:#ad3958}
+:root[data-theme=dark][data-palette=indigo]{--bg:#12121b;--card:#1b1a29;--line:#2f2d45;--ac:#818cf8;--ac-soft:#818cf81a;--hero-a:#312e81;--hero-b:#4338ca}
+:root[data-theme=dark][data-palette=mono]{--bg:#111111;--card:#1c1c1c;--line:#2e2e2e;--ac:#e4e4e7;--ac-soft:#e4e4e718;--hero-a:#27272a;--hero-b:#3f3f46}
+
+:root[data-density=compact]{font-size:14.5px}
+:root[data-density=large]{font-size:17.5px}
+:root[data-density=compact] .card{padding:12px;margin-bottom:9px}
+:root[data-density=large] .card{padding:18px;margin-bottom:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
 
 .shell{min-height:100dvh;display:flex;flex-direction:column}
 main{
@@ -118,15 +143,15 @@ nav{
 nav .brand-side{display:none}
 nav .desk-only{display:none;font-style:normal}
 nav button{
-  flex:1;border:0;background:none;font-size:.64rem;max-width:115px;
-  line-height:1.15;padding:5px 1px;min-height:50px;border-radius:10px;
+  flex:1;border:0;background:none;font-size:.74rem;max-width:120px;
+  line-height:1.15;padding:6px 2px;min-height:54px;border-radius:12px;
   white-space:nowrap;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 }
-nav button span{display:block;font-size:1.22rem;line-height:1.1}
+nav button span{display:block;font-size:1.25rem;line-height:1.1}
 nav button.on{background:var(--ac);color:var(--bg)}
 
-.hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0}
+.hero{background:linear-gradient(135deg,var(--hero-a,#0f766e),var(--hero-b,#115e59));color:#fff;border:0}
 .hero big{display:block;font-size:2rem;font-weight:700;margin:2px 0 6px}
 .hero .two div,.hero .three div{background:#ffffff1f;border-radius:12px;padding:8px 10px}
 .hero-nw{background:linear-gradient(135deg,#1e3a5f,#0f4c5c)}
@@ -141,7 +166,50 @@ nav button.on{background:var(--ac);color:var(--bg)}
 .donut div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
 summary{cursor:pointer;padding:8px 0;color:var(--ac);font-size:.9rem}
 button:disabled{opacity:.4;cursor:not-allowed}
-.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.subtabs.three-col{grid-template-columns:repeat(3,1fr)}
+.subtabs button{border:0;background:transparent;min-height:40px;padding:6px 8px;font-size:.88rem;border-radius:10px}
+.subtabs button.on{background:var(--ac);color:var(--bg)}
+.advisor-card{border:1px solid var(--line);border-left:4px solid var(--ac);background:var(--card)}
+.advisor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.score-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+.score-pill.good{background:#dcfce7;color:#166534}
+.score-pill.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.score-pill.bad{background:var(--bad-bg);color:var(--bad)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score-pill.good{background:#052e16;color:#86efac}}
+:root[data-theme=dark] .score-pill.good{background:#052e16;color:#86efac}
+.adv-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:12px;background:var(--bg);margin-bottom:6px;border-left:3px solid var(--ac)}
+.adv-item:last-child{margin-bottom:0}
+.adv-item.bad{border-left-color:var(--bad)}
+.adv-item.warn{border-left-color:var(--warn-bar)}
+.adv-item.good{border-left-color:var(--good)}
+.adv-body{min-width:0;flex:1;font-size:.88rem;line-height:1.4}
+.adv-body b{display:block;font-size:.9rem;margin-bottom:1px}
+.quick-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.quick-chips button{min-height:34px;padding:4px 11px;font-size:.82rem;border-radius:99px;background:var(--bg)}
+.fab{
+  position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:25;
+  background:var(--ac);color:var(--bg);border:0;border-radius:99px;
+  padding:11px 16px;min-height:46px;font-weight:700;font-size:.9rem;
+  box-shadow:0 6px 20px #0f766e44;display:none;align-items:center;gap:6px;
+}
+.fab.show{display:inline-flex}
+.sheet-backdrop{align-items:flex-end;padding:0}
+@media(min-width:600px){.sheet-backdrop{align-items:center;padding:16px}}
+.sheet-box{border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:520px}
+@media(min-width:600px){.sheet-box{border-radius:20px}}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag-row button{min-height:34px;padding:4px 10px;font-size:.8rem;border-radius:99px}
+.chip-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip-item{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:.82rem}
+.chip-item button{min-height:22px;padding:0 5px;border:0;background:transparent;font-size:.8rem;color:var(--bad)}
+.cycle-pill{font-size:.76rem;color:var(--mute);text-align:center;margin:-6px 0 10px}
+.palette-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(min-width:480px){.palette-grid{grid-template-columns:repeat(3,1fr)}}
+.palette-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;font-size:.86rem;min-height:44px;text-align:left}
+.palette-btn.on{border-color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac);background:var(--ac-soft);color:var(--fg)}
+.swatch{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid #ffffff80;box-shadow:0 1px 3px #00000024}
+@media(min-width:840px){.fab{right:26px;bottom:26px}}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;background:var(--line);color:var(--fg)}
 .badge-ac{background:var(--ac-soft);color:var(--ac);font-weight:600}
 
@@ -255,10 +323,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
       <span>มีเวอร์ชันใหม่พร้อมใช้งาน</span>
       <button id="btnUpdate">อัปเดตทันที</button>
     </div>
+    <div id="backupReminderBanner" class="bkp-banner" role="status">
+      <span id="bkpRemindText">💾 ถึงรอบสำรองข้อมูล JSON แล้ว</span>
+      <div class="bkp-banner-btns">
+        <button type="button" id="bkpRemindSnooze">เลื่อน 3 วัน</button>
+        <button type="button" id="bkpRemindNow" class="on">⬇️ สำรองทันที</button>
+      </div>
+    </div>
 
     <div class="topbar">
       <div>
-        <h1>กระเป๋าเงินของฉัน</h1>
+        <h1>📒 สมุดบันทึกการเงิน</h1>
         <div class="status-line">
           <span id="netPill" class="pill on">ออนไลน์</span>
           <span id="status" class="mute">กำลังโหลด…</span>
@@ -266,13 +341,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
       </div>
       <div class="topbar-btns">
         <button id="btnInstall" style="display:none" title="ติดตั้งแอปลงเครื่อง">📲 ติดตั้ง</button>
-        <button id="btnTheme" title="สลับโหมดสว่าง/มืด">🌓</button>
-        <button id="btnSync" title="ซิงค์ข้อมูลกับ Cloud">🔄 ซิงค์</button>
-        <button id="btnCloud" title="ตั้งค่า & สำรองข้อมูล">⚙️</button>
+        <button id="btnGlobalSearch" style="display:none" title="ค้นหารวมทั้งแอป (Ctrl+K)">🔍</button>
+        <button id="btnPrivacy" title="ซ่อน/แสดงตัวเลขเงิน">👁️</button>
+        <button id="btnCloud" title="ตั้งค่าสมุด & ธีม">⚙️</button>
       </div>
     </div>
 
-    <div class="monthbar" aria-label="เลือกเดือนที่ดู">
+    <div id="monthbar" class="monthbar" aria-label="เลือกเดือนที่ดู">
       <button id="prevMonth" aria-label="เดือนก่อนหน้า">◀</button>
       <div class="month-label">
         <select id="selMonth" aria-label="เดือน"></select>
@@ -282,9 +357,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
       <button id="nowMonth" title="กลับเดือนปัจจุบัน">เดือนนี้</button>
     </div>
 
+    <div id="cycleHint" class="cycle-pill" style="display:none"></div>
     <div id="view"></div>
   </main>
 </div>
+
+<!-- Floating Quick-Add Button -->
+<button type="button" id="fabAdd" class="fab" aria-label="จดบันทึกด่วน">✍️ จดด่วน</button>
 
 <!-- Undo Toast -->
 <div id="undoToast" class="toast" role="status" aria-live="polite">
@@ -292,6 +371,38 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="toast-btns">
     <button id="btnUndo" class="undo-btn" type="button">เลิกทำ</button>
     <button id="btnUndoClose" class="close-btn" type="button" aria-label="ปิด">✕</button>
+  </div>
+</div>
+
+<!-- Quick-Add Bottom Sheet -->
+<div id="quickModal" class="modal-backdrop sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+  <div class="modal-box sheet-box">
+    <div class="modal-head">
+      <h2 id="quickTitle">✍️ จดบันทึกด่วน</h2>
+      <button type="button" id="closeQuick" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="quickForm">
+      <div id="qQuickChips" class="quick-chips" style="margin:0 0 8px"></div>
+      <div class="two">
+        <button type="button" data-qkind="e" id="qkindE" class="on">รายจ่าย</button>
+        <button type="button" data-qkind="i" id="qkindI">รายรับ</button>
+      </div>
+      <label>จำนวนเงิน (บาท)<input id="qAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required></label>
+      <div class="two">
+        <label>หมวดหมู่<select id="qCat"></select></label>
+        <label>ช่องทาง<select id="qWay"></select></label>
+      </div>
+      <div id="qTagWrap" style="margin-top:8px">
+        <span class="mute" style="font-size:.82rem">แท็กพฤติกรรม (ไม่บังคับ)</span>
+        <div class="tag-row" id="qTagBtns"></div>
+      </div>
+      <label>โน้ตสั้น ๆ<input id="qNote" placeholder="เช่น ข้าวมันไก่, กาแฟเย็น"></label>
+      <div id="qMsg" class="mute" style="margin-top:6px" role="status"></div>
+      <div class="two" style="margin-top:12px">
+        <button type="button" id="qGoFull">กรอกแบบละเอียด</button>
+        <button type="submit" class="on">บันทึกเลย</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -314,6 +425,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
         <label>ช่องทาง<select id="editWay"></select></label>
       </div>
       <label id="editJarWrap">ตัดเงินจากกระปุก (ไม่บังคับ)<select id="editJar"></select></label>
+      <label id="editTagWrap">แท็กพฤติกรรม (ไม่บังคับ)<select id="editTag"><option value="">— ไม่ระบุ —</option><option value="need">✅ จำเป็น</option><option value="reward">🎁 ให้รางวัลตัวเอง</option><option value="impulse">⚡ ซื้อตามอารมณ์</option></select></label>
       <label>รายละเอียด<input id="editNote" placeholder="ไม่บังคับ"></label>
       <div id="editMsg" class="mute" style="margin-top:8px" role="status"></div>
       <div class="two" style="margin-top:12px">
@@ -370,7 +482,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
 </div>
 
+<script src="./storage.js"></script>
 <script src="./freelance.js"></script>
+<script src="./finance-pro.js"></script>
+<script src="./search-crm.js"></script>
+<script src="./routine.js"></script>
 <script>
 const INC=['เงินเดือน','ค่าล่วงเวลา/เบี้ยเลี้ยง','โบนัส','งานเสริม/ฟรีแลนซ์','ค้าขาย','เงินคืน/ดอกเบี้ย','รายรับอื่น ๆ','ถอนจากกันชน'];
 const NEED=['ค่าน้ำและค่าไฟ','อินเทอร์เน็ตและมือถือ','อาหารและของใช้จำเป็น','น้ำมันและเดินทาง','เบี้ยประกันเฉลี่ย/เดือน','สุขภาพและยา','ครอบครัว/การศึกษา','จำเป็นอื่น ๆ'];
@@ -385,7 +501,11 @@ const TH_MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','�
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fmt=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const TAG_MAP={need:'✅ จำเป็น',reward:'🎁 ให้รางวัลตัวเอง',impulse:'⚡ ซื้อตามอารมณ์'};
+const STORE_PRIVACY='money_privacy';
+let privacyOn=false;
+const fmtRaw=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const fmt=n=>privacyOn?'••••':fmtRaw(n);
 const round2=n=>Math.round((+n||0)*100)/100;
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const genId=(prefix='t')=>prefix+Date.now()+Math.random().toString(36).slice(2,6);
@@ -395,6 +515,8 @@ const STORE_DATA='money_v2';
 const STORE_CLOUD='money_cloud';
 const STORE_QUEUE='money_queue_v2';
 const STORE_THEME='money_theme';
+const STORE_PALETTE='money_palette';
+const STORE_DENSITY='money_density';
 const STORE_HOLD='money_cloud_hold_v2';
 
 // Safe localStorage helpers (กันแอปค้างบน Safari Private Mode หรือเมื่อเบราว์เซอร์บล็อก Storage)
@@ -406,7 +528,8 @@ let cloud={url:'',key:''};
 let queue=[];
 let cloudHold=false;
 let curMonth=today().slice(0,7);
-let tab='home',wealthTab='assets',kind='e',ready=false,armed=null,timers={},swReg=null,isSyncing=false,flushPromise=null,lastSyncAt=0,deferredInstall=null;
+let tab='home',homeTab='today',journalTab='list',planTab='budget',wealthTab='assets',settingsTab='theme',kind='e',ready=false,armed=null,timers={},swReg=null,isSyncing=false,flushPromise=null,lastSyncAt=0,deferredInstall=null;
+let qKind='e',qTag='',addTag='';
 
 // List filter, Undo, Edit modal & Restore modal states
 let listFilter={q:'',scope:'month',kind:'all',way:'all',jar:'all'};
@@ -437,20 +560,123 @@ function sortTxDesc(a,b){
   return String(b.id||'').localeCompare(String(a.id||''));
 }
 
+
+// การตั้งค่าส่วนตัวที่ผู้ใช้ปรับแต่งเองได้ (cfg.prefs)
+const PALETTES=[
+  ['mint','🌿 เขียวมิ้นต์','#0f766e'],
+  ['ocean','🌊 น้ำเงินกรม','#1d4ed8'],
+  ['latte','☕ กาแฟอุ่น','#9a5b2c'],
+  ['rose','🌸 ชมพูตุ่น','#be4b68'],
+  ['indigo','🟣 ม่วงคราม','#4f46e5'],
+  ['mono','🖤 มินิมอล','#18181b']
+];
+function defaultPrefs(){
+  return{
+    palette:'mint',
+    density:'normal',
+    payday:1,
+    saveTargetPct:20,
+    budgetWarnPct:80,
+    highDebtRate:10,
+    customInc:[],
+    customNeed:[],
+    customWant:[],
+    hiddenCats:[],
+    ways:[...WAY],
+    quickCats:['อาหารและของใช้จำเป็น','กาแฟ/กินนอกบ้าน','น้ำมันและเดินทาง','ช้อปปิ้ง','เงินเดือน'],
+    homeCards:{advisor:true,quick:true,nw:true,nwChart:true,sixChart:true,donut:true,budgetMini:true,plan:true,freelance:true}
+  };
+}
+function sanitizePrefs(raw){
+  const d=defaultPrefs();
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
+  const cleanStrList=arr=>Array.isArray(arr)?[...new Set(arr.map(x=>String(x||'').trim()).filter(Boolean))]:[];
+  const payday=Math.min(28,Math.max(1,Math.floor(+raw.payday||1)));
+  const saveTargetPct=Math.min(80,Math.max(5,Math.floor(+raw.saveTargetPct||20)));
+  const budgetWarnPct=Math.min(95,Math.max(50,Math.floor(+raw.budgetWarnPct||80)));
+  const highDebtRate=Math.min(50,Math.max(1,round2(+raw.highDebtRate||10)));
+  const ways=cleanStrList(raw.ways);
+  const quickCats=cleanStrList(raw.quickCats);
+  const hc={...d.homeCards};
+  if(raw.homeCards&&typeof raw.homeCards==='object'){
+    for(const k of Object.keys(hc))if(typeof raw.homeCards[k]==='boolean')hc[k]=raw.homeCards[k];
+  }
+  const palette=PALETTES.some(p=>p[0]===raw.palette)?raw.palette:'mint';
+  const density=['compact','normal','large'].includes(raw.density)?raw.density:'normal';
+  return{
+    palette,density,payday,saveTargetPct,budgetWarnPct,highDebtRate,
+    customInc:cleanStrList(raw.customInc),
+    customNeed:cleanStrList(raw.customNeed),
+    customWant:cleanStrList(raw.customWant),
+    hiddenCats:cleanStrList(raw.hiddenCats),
+    ways:ways.length?ways:d.ways,
+    quickCats:quickCats.length?quickCats.slice(0,8):d.quickCats,
+    homeCards:hc
+  };
+}
+function getPrefs(){return cfg.prefs||defaultPrefs()}
+function activeInc(){const p=getPrefs();return[...new Set([...INC,...p.customInc])].filter(c=>!p.hiddenCats.includes(c))}
+function activeNeed(){const p=getPrefs();return[...new Set([...NEED,...p.customNeed])].filter(c=>!p.hiddenCats.includes(c))}
+function activeWant(){const p=getPrefs();return[...new Set([...WANT,...p.customWant])].filter(c=>!p.hiddenCats.includes(c))}
+function allIncCats(){const p=getPrefs();return[...new Set([...INC,...p.customInc])]}
+function isIncCat(c){return allIncCats().includes(c)}
+function activeWays(){const p=getPrefs();return p.ways.length?p.ways:[...WAY]}
+function showHomeCard(key){return getPrefs().homeCards?.[key]!==false}
+
+// รอบบัญชี (Payday Cycle): payday=1 คือปฏิทินปกติ, payday>1 เช่น 25 คือ 25 เดือนก่อน ถึง 24 เดือนนี้
+function getPeriodRange(ym=curMonth){
+  const pd=getPrefs().payday||1;
+  if(pd<=1){
+    const [y,m]=ym.split('-').map(Number);
+    return{start:`${ym}-01`,end:`${ym}-${String(daysInMonth(y,m)).padStart(2,'0')}`};
+  }
+  const prevYm=addMonthsYm(ym,-1);
+  const start=clampDateInMonth(prevYm,pd);
+  const [y,m]=ym.split('-').map(Number);
+  const endDay=Math.min(daysInMonth(y,m),pd-1);
+  const end=`${ym}-${String(endDay).padStart(2,'0')}`;
+  return{start,end};
+}
+function inPeriod(dateIso,ym=curMonth){
+  const d=String(dateIso||'');
+  if(!d)return false;
+  if((getPrefs().payday||1)<=1)return d.startsWith(ym);
+  const r=getPeriodRange(ym);
+  return d>=r.start&&d<=r.end;
+}
+function beforePeriod(dateIso,ym=curMonth){
+  const d=String(dateIso||'');
+  if(!d)return false;
+  if((getPrefs().payday||1)<=1)return d<ym;
+  return d<getPeriodRange(ym).start;
+}
+function updateCycleHint(){
+  const el=$('#cycleHint');
+  if(!el)return;
+  const pd=getPrefs().payday||1;
+  if(pd>1){
+    const r=getPeriodRange(curMonth);
+    el.textContent=`รอบบัญชี: ${fmtThaiDate(r.start)} – ${fmtThaiDate(r.end)} (เริ่มวันที่ ${pd})`;
+    el.style.display='block';
+  }else{
+    el.style.display='none';
+  }
+}
+
 // คำนวณการกระทบยอดกระปุก (Envelope Reconciliation)
 function monthIncome(m=curMonth){
-  return sum(t=>txDate(t).startsWith(m)&&INC.slice(0,-1).includes(t.cat));
+  return sum(t=>inPeriod(txDate(t),m)&&isIncCat(t.cat)&&t.cat!=='ถอนจากกันชน');
 }
 function jarPlanned(j,inc=monthIncome()){
   const v=Math.max(0,+j.monthly||0);
   return j.allocType==='pct'?(inc*v/100):v;
 }
 function jarStats(j,m=curMonth,inc=monthIncome()){
-  const inBefore=sum(t=>txDate(t)<m&&t.cat===j.key);
-  const outBefore=sum(t=>txDate(t)<m&&t.jar===j.key&&t.cat!==j.key);
+  const inBefore=sum(t=>beforePeriod(txDate(t),m)&&t.cat===j.key);
+  const outBefore=sum(t=>beforePeriod(txDate(t),m)&&t.jar===j.key&&t.cat!==j.key);
   const carried=inBefore-outBefore;
-  const inM=sum(t=>txDate(t).startsWith(m)&&t.cat===j.key);
-  const outM=sum(t=>txDate(t).startsWith(m)&&t.jar===j.key&&t.cat!==j.key);
+  const inM=sum(t=>inPeriod(txDate(t),m)&&t.cat===j.key);
+  const outM=sum(t=>inPeriod(txDate(t),m)&&t.jar===j.key&&t.cat!==j.key);
   const net=carried+inM-outM;
   const planned=jarPlanned(j,inc);
   const planDiff=inM-planned;
@@ -495,7 +721,7 @@ function sanitizeRecurringList(arr){
     const id=String(r.id||'').trim()||genId('rec');
     if(seen.has(id))continue;
     seen.add(id);
-    const rk=r.kind==='i'||(r.kind!=='e'&&INC.includes(cat))?'i':'e';
+    const rk=r.kind==='i'||(r.kind!=='e'&&isIncCat(cat))?'i':'e';
     const day=Math.min(31,Math.max(1,Math.floor(+r.day||1)));
     const clean={id,kind:rk,cat,amt,day,way:String(r.way||WAY[0]),note:String(r.note??'')};
     const jarVal=String(r.jar||'').trim();
@@ -548,7 +774,11 @@ function normalizeCfg(c){
     recurring:sanitizeRecurringList(c.recurring),
     recPosted:sanitizeRecPosted(c.recPosted),
     nwHistory:sanitizeNwHistory(c.nwHistory),
-    freelance:flClean
+    freelance:flClean,
+    finPro:(window.FinancePro&&typeof window.FinancePro.sanitize==='function')?window.FinancePro.sanitize(c.finPro):(c.finPro||{}),
+    crm:(window.SearchCRM&&typeof window.SearchCRM.sanitize==='function')?window.SearchCRM.sanitize(c.crm):(c.crm||{nextSeq:1,clients:[]}),
+    routine:(window.RoutineModule&&typeof window.RoutineModule.sanitize==='function')?window.RoutineModule.sanitize(c.routine):(c.routine||{}),
+    prefs:sanitizePrefs(c.prefs)
   };
 }
 
@@ -643,41 +873,42 @@ function captureNwSnapshot(ym=today().slice(0,7),allowOverwrite=true){
 
 // สถิติสรุปงบประมาณ
 function budgetStats(m=curMonth){
+  const warnPct=getPrefs().budgetWarnPct||80;
   const makeGroup=cats=>{
     let set=0,used=0,budgetedUsed=0,unbudgetedUsed=0;
     const rows=cats.map(c=>{
       const b=Math.max(0,+cfg.budget[c]||0);
-      const u=sum(t=>txDate(t).startsWith(m)&&t.cat===c);
+      const u=sum(t=>inPeriod(txDate(t),m)&&t.cat===c);
       set+=b;used+=u;
       if(b>0)budgetedUsed+=u;else unbudgetedUsed+=u;
       const pct=b>0?(u/b*100):0;
-      const level=b<=0?'none':(u>b+0.009?'over':(pct>=80?'warn':'ok'));
+      const level=b<=0?'none':(u>b+0.009?'over':(pct>=warnPct?'warn':'ok'));
       return{cat:c,budget:b,used:u,rem:b-u,pct,level};
     });
     return{set,used,budgetedUsed,unbudgetedUsed,rem:set-used,pct:set>0?(used/set*100):0,rows};
   };
-  const need=makeGroup(NEED);
-  const want=makeGroup(WANT);
+  const need=makeGroup(activeNeed());
+  const want=makeGroup(activeWant());
   const totalSet=need.set+want.set;
   const totalUsed=need.used+want.used;
   const unbudgetedUsed=need.unbudgetedUsed+want.unbudgetedUsed;
   const totalRem=totalSet-totalUsed;
   const totalPct=totalSet>0?(totalUsed/totalSet*100):0;
-  const totalLevel=totalSet<=0?'none':(totalUsed>totalSet+0.009?'over':(totalPct>=80?'warn':'ok'));
+  const totalLevel=totalSet<=0?'none':(totalUsed>totalSet+0.009?'over':(totalPct>=warnPct?'warn':'ok'));
   const allRows=[...need.rows,...want.rows];
   const overCount=allRows.filter(r=>r.level==='over').length;
   const warnCount=allRows.filter(r=>r.level==='warn').length;
 
-  const [y,mo]=m.split('-').map(Number);
-  const dim=daysInMonth(y,mo);
+  const prRange=getPeriodRange(m);
+  const startDt=parseIsoLocal(prRange.start),endDt=parseIsoLocal(prRange.end);
+  const dim=Math.max(1,Math.round((endDt-startDt)/86400000)+1);
   const td=today();
-  const realYm=td.slice(0,7);
+  const tdDt=parseIsoLocal(td);
   let dayMode='current',daysLeft=dim,dailyAllow=0;
-  if(m===realYm){
-    const curD=Number(td.slice(8,10));
-    daysLeft=Math.max(1,dim-curD+1);
+  if(td>=prRange.start&&td<=prRange.end){
+    daysLeft=Math.max(1,Math.round((endDt-tdDt)/86400000)+1);
     dailyAllow=totalRem>0?totalRem/daysLeft:0;
-  }else if(m<realYm){
+  }else if(td>prRange.end){
     dayMode='past';
     daysLeft=0;
     dailyAllow=dim>0?totalUsed/dim:0;
@@ -783,11 +1014,13 @@ function sanitizeTxList(arr){
       note:String(r.note??'')
     };
     const jarVal=String(r.jar||'').trim();
-    if(jarVal&&!INC.includes(cat)&&!isTransferCat(cat))clean.jar=jarVal;
+    if(jarVal&&!isIncCat(cat)&&!isTransferCat(cat))clean.jar=jarVal;
     const recIdVal=String(r.recId||'').trim();
     if(recIdVal)clean.recId=recIdVal;
     const flIdVal=String(r.flId||'').trim();
     if(flIdVal)clean.flId=flIdVal;
+    const tagVal=String(r.tag||'').trim();
+    if(TAG_MAP[tagVal])clean.tag=tagVal;
     if(seen.has(id))out[seen.get(id)]=clean;
     else{seen.set(id,out.length);out.push(clean)}
   }
@@ -845,10 +1078,20 @@ function applyTheme(mode){
   else if(mode==='light')root.setAttribute('data-theme','light');
   else root.removeAttribute('data-theme');
   lsSet(STORE_THEME,mode);
-  const icons={auto:'🌓',light:'☀️',dark:'🌙'};
-  const titles={auto:'ธีม: ตามระบบ',light:'ธีม: สว่าง',dark:'ธีม: มืด'};
-  $('#btnTheme').textContent=icons[mode]||'🌓';
-  $('#btnTheme').title=titles[mode]||'สลับธีม';
+}
+function applyPalette(pal){
+  const p=PALETTES.some(x=>x[0]===pal)?pal:'mint';
+  const root=document.documentElement;
+  if(p==='mint')root.removeAttribute('data-palette');
+  else root.setAttribute('data-palette',p);
+  lsSet(STORE_PALETTE,p);
+}
+function applyDensity(den){
+  const d=['compact','normal','large'].includes(den)?den:'normal';
+  const root=document.documentElement;
+  if(d==='normal')root.removeAttribute('data-density');
+  else root.setAttribute('data-density',d);
+  lsSet(STORE_DENSITY,d);
 }
 
 function updateNetPill(){
@@ -866,7 +1109,10 @@ function status(m,tone='mute'){
 }
 
 function saveLocal(){
-  if(!lsSet(STORE_DATA,JSON.stringify({tx,assets,cfg}))){
+  const ok=(window.WalletStorage&&typeof window.WalletStorage.saveData==='function')
+    ?window.WalletStorage.saveData({tx,assets,cfg})
+    :lsSet(STORE_DATA,JSON.stringify({tx,assets,cfg}));
+  if(!ok){
     status('พื้นที่จัดเก็บเต็ม บันทึกไม่สำเร็จ','bad');
     return false;
   }
@@ -1000,14 +1246,17 @@ async function syncNow(isInit=false,forceIgnoreHold=false){
     if(!r.ok){status('เชื่อม Cloud ไม่สำเร็จ: '+(r.error||'ตรวจสอบ URL/รหัสลับ'),'bad');return false}
     lastSyncAt=Date.now();
     const cloudHasData=(Array.isArray(r.tx)&&r.tx.length)||(Array.isArray(r.assets)&&r.assets.length)||r.cfg;
-    const localHasData=tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length;
+    const localHasData=tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length||(cfg.freelance?.notes||[]).length||(cfg.finPro?.transfers||[]).length||(cfg.finPro?.taxItems||[]).length||(cfg.crm?.clients||[]).length||Object.keys(cfg.routine?.days||{}).length;
     if(cloudHasData){
+      if(r.cfg)cfg=normalizeCfg(r.cfg);
       const sTx=sanitizeTxList(r.tx);
       const sAs=sanitizeAssetList(r.assets);
       tx=sTx.list;
       assets=sAs.list;
-      if(r.cfg)cfg=normalizeCfg(r.cfg);
       if(forceIgnoreHold){setCloudHold(false);queue=[];saveQueue()}
+      if(window.SearchCRM&&typeof window.SearchCRM.syncClientsFromFreelance==='function')window.SearchCRM.syncClientsFromFreelance(false);
+      applyPalette(getPrefs().palette);
+      applyDensity(getPrefs().density);
       clearUndo();
       saveLocal();render(1);
       status('ซิงค์ Cloud ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
@@ -1119,13 +1368,176 @@ function wealthSummary(){
   return{totalAssets,totalCost,totalDebt,netWorth,pnl,pnlPct};
 }
 
+
+// ระบบประมวลผลและให้คำแนะนำส่วนตัว (Smart Personal Finance Advisor)
+function buildAdvisorInsights(){
+  const m=curMonth,p=plan(),w=wealthSummary(),bs=budgetStats(m);
+  const debts=getDebtSchedule(today());
+  const flStats=(window.FreelanceModule&&typeof window.FreelanceModule.stats==='function')?window.FreelanceModule.stats(m):null;
+  const unpostedRec=unpostedRecurringCount(m);
+  const pr=getPrefs();
+  const needTotal=activeNeed().reduce((a,c)=>a+(+cfg.budget[c]||0),0);
+  const bufTarget=needTotal*(+cfg.months||1);
+  const tips=[];
+  let score=75;
+
+  const netCash=p.inc-p.exp;
+  const saveRate=p.inc>0?(netCash/p.inc*100):null;
+  const saveGoal=pr.saveTargetPct||20;
+  if(p.inc>0&&netCash<0){
+    score-=20;
+    tips.push({sev:'bad',icon:'⚠️',title:`รายจ่ายมากกว่ารายรับ ${fmt(-netCash)} ฿`,
+      desc:'เดือนนี้ใช้จ่ายเกินรายรับ แนะนำทบทวนหมวดไม่จำเป็น (WANT) หรือชะลอรายจ่ายที่เลื่อนได้',
+      act:'budget',actLbl:'ดูงบประมาณ'});
+  }else if(saveRate!=null&&saveRate>=saveGoal){
+    score+=12;
+    tips.push({sev:'good',icon:'✨',title:`อัตราการออมถึงเป้าแล้ว (${Math.round(saveRate)}% / เป้า ${saveGoal}%)`,
+      desc:`เหลือสุทธิ ${fmt(netCash)} ฿ แนะนำแบ่งเติมเงินกันชนหรือกระปุกเป้าหมายตามลำดับ`,
+      act:'jars',actLbl:'ไปกระปุกเงิน'});
+  }else if(saveRate!=null&&saveRate>=0&&saveRate<Math.max(5,saveGoal/2)&&p.exp>0){
+    score-=6;
+    tips.push({sev:'warn',icon:'💡',title:`อัตราการออมเดือนนี้อยู่ที่ ${Math.round(saveRate)}% (เป้า ${saveGoal}%)`,
+      desc:`เหลือสุทธิ ${fmt(netCash)} ฿ ลองกันเงินออมก่อนใช้จ่ายเพื่อให้ถึงเป้าที่ตั้งไว้`,
+      act:'budget',actLbl:'ปรับงบ'});
+  }
+
+  // เทียบรายจ่ายเดือนนี้กับเดือนก่อน (Month-over-Month Insight)
+  const prevM=addMonthsYm(m,-1);
+  const spCats=[...activeNeed(),...activeWant(),...PAY];
+  const prevExp=sum(t=>inPeriod(txDate(t),prevM)&&spCats.includes(t.cat));
+  if(prevExp>0&&p.exp>0){
+    const diffPct=Math.round((p.exp-prevExp)/prevExp*100);
+    if(diffPct>=15){
+      const jumped=spCats.map(c=>[c,sum(t=>inPeriod(txDate(t),m)&&t.cat===c)-sum(t=>inPeriod(txDate(t),prevM)&&t.cat===c)])
+        .filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
+      tips.push({sev:'warn',icon:'📈',title:`รายจ่ายเพิ่มขึ้น +${diffPct}% เทียบเดือนก่อน`,
+        desc:`เดือนนี้ ${fmt(p.exp)} ฿ เทียบเดือนก่อน ${fmt(prevExp)} ฿${jumped?` · เพิ่มมากสุดคือ ${jumped[0]} (+${fmt(jumped[1])} ฿)`:''}`,
+        act:'list',actLbl:'ดูรายการ'});
+    }else if(diffPct<=-10){
+      score+=5;
+      tips.push({sev:'good',icon:'📉',title:`รายจ่ายลดลง ${diffPct}% เทียบเดือนก่อน`,
+        desc:`เดือนนี้ ${fmt(p.exp)} ฿ ประหยัดขึ้น ${fmt(prevExp-p.exp)} ฿ จากเดือนก่อน`,
+        act:'list',actLbl:'ดูรายการ'});
+    }
+  }
+
+  // สรุปแท็กพฤติกรรม "ซื้อตามอารมณ์" (Impulse Spending)
+  const impulseAmt=sum(t=>inPeriod(txDate(t),m)&&t.tag==='impulse');
+  if(impulseAmt>0&&p.exp>0){
+    const impPct=Math.round(impulseAmt/p.exp*100);
+    if(impPct>=10)score-=5;
+    tips.push({sev:impPct>=15?'warn':'good',icon:'⚡',title:`รายจ่าย “ซื้อตามอารมณ์” เดือนนี้ ${fmt(impulseAmt)} ฿ (${impPct}%)`,
+      desc:impPct>=15?'สัดส่วนค่อนข้างสูง ลองใช้กฎพักคิด 24 ชั่วโมงก่อนซื้อของชิ้นถัดไป':'ยังอยู่ในระดับที่คุมได้ ลองจดแท็กต่อเนื่องเพื่อดูแนวโน้มพฤติกรรม',
+      act:'list',actLbl:'ดูรายการ'});
+  }
+
+  const lateDebts=debts.filter(x=>x.statusCode==='late'||x.statusCode==='overdue');
+  if(lateDebts.length){
+    score-=18;
+    const top=lateDebts[0];
+    tips.push({sev:'bad',icon:'🚨',title:`รีบจัดการหนี้: ${top.name} (${top.statusText})`,
+      desc:`มีหนี้ต้องเร่งชำระ ${lateDebts.length} รายการ เพื่อหลีกเลี่ยงดอกเบี้ยปรับและค่าติดตาม`,
+      act:'debt',actLbl:'ไปหน้าหนี้สิน'});
+  }else{
+    const highRate=DEBT.map((name,i)=>({name,bal:+(cfg.debts[i]?.bal)||0,rate:+(cfg.debts[i]?.rate)||0}))
+      .filter(x=>x.bal>0&&x.rate>=(pr.highDebtRate||10)).sort((a,b)=>b.rate-a.rate)[0];
+    if(highRate){
+      tips.push({sev:'warn',icon:'📉',title:`แนะนำโปะหนี้ดอกเบี้ยสูงก่อน: ${highRate.name} (${highRate.rate}%/ปี)`,
+        desc:`ยอดคงค้าง ${fmt(highRate.bal)} ฿ การโปะหนี้ที่ดอกเบี้ยสูงที่สุดก่อนจะช่วยประหยัดดอกเบี้ยรวมได้มากที่สุด`,
+        act:'debt',actLbl:'ดูหนี้สิน'});
+    }
+  }
+
+  if(bs.totalSet>0){
+    if(bs.overCount>0){
+      score-=Math.min(15,bs.overCount*5);
+      const worst=[...bs.need.rows,...bs.want.rows].filter(r=>r.level==='over').sort((a,b)=>a.rem-b.rem)[0];
+      tips.push({sev:'bad',icon:'🎯',title:`เกินงบแล้ว ${bs.overCount} หมวด (มากสุด: ${worst.cat})`,
+        desc:`หมวด ${worst.cat} เกินงบไป ${fmt(-worst.rem)} ฿ ${bs.dayMode==='current'&&bs.totalRem>0?`· งบรวมยังเหลือเฉลี่ย ${fmt(bs.dailyAllow)} ฿/วัน`:''}`,
+        act:'budget',actLbl:'ตรวจงบ'});
+    }else if(bs.dayMode==='current'&&bs.totalRem>0){
+      score+=6;
+      tips.push({sev:'good',icon:'🗓️',title:`งบประมาณยังคุมได้ดี · เฉลี่ย ${fmt(bs.dailyAllow)} ฿/วัน`,
+        desc:`เหลืออีก ${bs.daysLeft} วันในเดือนนี้ (ใช้ไปแล้ว ${Math.round(bs.totalPct)}% ของงบรวม)`,
+        act:'budget',actLbl:'ดูงบ'});
+    }
+  }else if(p.exp>0){
+    tips.push({sev:'warn',icon:'📝',title:'ยังไม่ได้ตั้งงบประมาณรายเดือน',
+      desc:'ลองกำหนดงบหมวดจำเป็นและไม่จำเป็น เพื่อให้ระบบช่วยคำนวณงบคงเหลือต่อวันให้อัตโนมัติ',
+      act:'budget',actLbl:'ตั้งงบเลย'});
+  }
+
+  if(bufTarget>0&&p.buf<bufTarget){
+    const gap=round2(bufTarget-p.buf);
+    score-=8;
+    tips.push({sev:'warn',icon:'🛡️',title:`เงินกันชนยังขาดอีก ${fmt(gap)} ฿`,
+      desc:`ปัจจุบันมี ${fmt(p.buf)} ฿ จากเป้า ${cfg.months} เดือน (${fmt(bufTarget)} ฿)`,
+      act:'add',actLbl:'เติมกันชน'});
+  }else if(bufTarget>0&&p.buf>=bufTarget){
+    score+=7;
+  }
+
+  if(unpostedRec>0){
+    tips.push({sev:'warn',icon:'🔁',title:`มีรายการประจำยังไม่ลง ${unpostedRec} รายการ`,
+      desc:`กดลงทีเดียวในสมุดจดเพื่อให้ยอดสรุปเดือน ${ymToThai(m)} ครบถ้วน`,
+      act:'rec',actLbl:'ไปลงรายการ'});
+  }
+
+  if(flStats&&(flStats.pending>0||flStats.overdueCount>0)){
+    if(flStats.overdueCount>0){
+      tips.push({sev:'bad',icon:'💼',title:`งานประกัน/นัดลูกค้าเลยกำหนด ${flStats.overdueCount} รายการ`,
+        desc:'ควรติดตามลูกค้าหรืออัปเดตสถานะเคสเพื่อไม่ให้พลาดรอบรับค่าคอมฯ',
+        act:'freelance',actLbl:'เปิดงาน/เป้า'});
+    }else if(flStats.pending>0){
+      tips.push({sev:'good',icon:'💼',title:`มีรายได้ FYC/RYC รอเข้าเดือนนี้ ${fmt(flStats.pending)} ฿`,
+        desc:`เข้าแล้ว ${fmt(flStats.received)} ฿ · นัดพบเดือนนี้ ${flStats.apptDone}/${flStats.apptTotal} ราย`,
+        act:'freelance',actLbl:'ดูปฏิทินงาน'});
+    }
+  }
+
+  if(!tx.length&&!assets.length){
+    return{score:null,level:'none',levelText:'เริ่มจดบันทึกแรก',tips:[{
+      sev:'good',icon:'📒',title:'ยินดีต้อนรับสู่สมุดบันทึกการเงินส่วนตัว',
+      desc:'เริ่มจากการจดรายรับหรือรายจ่ายรายการแรก แล้วระบบจะวิเคราะห์สุขภาพการเงินและให้คำแนะนำให้อัตโนมัติ',
+      act:'add',actLbl:'เริ่มจดเลย'
+    }]};
+  }
+
+  score=Math.max(10,Math.min(100,Math.round(score)));
+  const level=score>=80?'good':(score>=55?'warn':'bad');
+  const levelText=score>=80?'สุขภาพการเงินดี':(score>=55?'พอใช้ · ควรปรับบางจุด':'ควรเร่งจัดการ');
+  const prio={bad:0,warn:1,good:2};
+  tips.sort((a,b)=>(prio[a.sev]??9)-(prio[b.sev]??9));
+  return{score,level,levelText,tips};
+}
+
+function renderAdvisorCard(){
+  const adv=buildAdvisorInsights();
+  const topTips=adv.tips.slice(0,2);
+  const extraTips=adv.tips.slice(2);
+  const renderTip=t=>`<div class="adv-item ${t.sev}">
+    <div class="adv-body"><b>${t.icon} ${esc(t.title)}</b><span class="mute">${esc(t.desc)}</span></div>
+    ${t.act?`<button type="button" class="sm" data-goto="${esc(t.act)}" style="flex-shrink:0">${esc(t.actLbl)}</button>`:''}
+  </div>`;
+
+  return`<div class="card span-all advisor-card">
+    <div class="advisor-head">
+      <h2 style="margin:0">💡 ผู้ช่วยวิเคราะห์ & คำแนะนำ</h2>
+      ${adv.score!=null?`<span class="score-pill ${adv.level}">${adv.score}/100 · ${adv.levelText}</span>`:`<span class="badge">${adv.levelText}</span>`}
+    </div>
+    ${topTips.map(renderTip).join('')}
+    ${extraTips.length?`<details style="margin-top:4px"><summary>ดูคำแนะนำเพิ่มเติม (${extraTips.length})</summary>${extraTips.map(renderTip).join('')}</details>`:''}
+  </div>`;
+}
+
 function plan(){
-  const m=curMonth,inM=t=>txDate(t).startsWith(m),before=t=>txDate(t)<m;
+  const m=curMonth,inM=t=>inPeriod(txDate(t),m),before=t=>beforePeriod(txDate(t),m);
   const is=(...c)=>t=>c.includes(t.cat),M=c=>sum(t=>inM(t)&&c.includes(t.cat)),B=c=>sum(t=>before(t)&&t.cat===c);
-  const need=NEED.reduce((a,c)=>a+(+cfg.budget[c]||0),0),d=i=>cfg.debts[i]||{};
-  const inc=M(INC.slice(0,-1)),have=M(INC);
+  const nCats=activeNeed(),wCats=activeWant(),incAll=allIncCats();
+  const need=nCats.reduce((a,c)=>a+(+cfg.budget[c]||0),0),d=i=>cfg.debts[i]||{};
+  const inc=M(incAll.filter(c=>c!=='ถอนจากกันชน')),have=M(incAll);
   const steps=[
-    ['ค่าใช้จ่ายจำเป็น',need,M(NEED)],
+    ['ค่าใช้จ่ายจำเป็น',need,M(nCats)],
     ['ยอดค้างชำระ',[0,1,2,3,4,5].reduce((a,i)=>a+(+d(i).late||0),0),null],
     ['ค่างวดบ้าน รถ บัตร อื่น ๆ',[0,1,2,3].reduce((a,i)=>a+(+d(i).pay||0),0),M(PAY)],
     ['เติมเงินกันชน',Math.max(0,need*cfg.months-(B('ฝากเข้ากันชน')-B('ถอนจากกันชน'))),M(['ฝากเข้ากันชน'])],
@@ -1137,7 +1549,7 @@ function plan(){
     })
   ];
   let left=have;steps.forEach(s=>{s[3]=Math.min(s[1],Math.max(0,left));left-=s[3]});
-  const exp=M([...NEED,...WANT,...PAY]);
+  const exp=M([...nCats,...wCats,...PAY]);
   return{steps,left,inc,exp,buf:sum(is('ฝากเข้ากันชน'))-sum(is('ถอนจากกันชน'))};
 }
 
@@ -1149,9 +1561,9 @@ const num=(path,v,l)=>`<label>${l}<input type="number" inputmode="decimal" min="
 function getFilteredTx(){
   const q=listFilter.q.trim().toLowerCase();
   return tx.filter(t=>{
-    if(listFilter.scope==='month'&&!txDate(t).startsWith(curMonth))return false;
-    if(listFilter.kind==='i'&&!INC.includes(t.cat))return false;
-    if(listFilter.kind==='e'&&(INC.includes(t.cat)||isTransferCat(t.cat)))return false;
+    if(listFilter.scope==='month'&&!inPeriod(txDate(t),curMonth))return false;
+    if(listFilter.kind==='i'&&!isIncCat(t.cat))return false;
+    if(listFilter.kind==='e'&&(isIncCat(t.cat)||isTransferCat(t.cat)))return false;
     if(listFilter.kind==='xfer'&&!isTransferCat(t.cat))return false;
     if(listFilter.way!=='all'&&t.way!==listFilter.way)return false;
     if(listFilter.jar==='none'){if(t.jar||findJar(t.cat))return false}
@@ -1170,8 +1582,8 @@ function isFilterActive(){
 
 function buildListResultsHtml(){
   const a=getFilteredTx();
-  const sumIn=a.filter(t=>INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
-  const sumOut=a.filter(t=>!INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+  const sumIn=a.filter(t=>isIncCat(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+  const sumOut=a.filter(t=>!isIncCat(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
   const summaryHtml=a.length
     ?`<div class="mute" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
         <span>พบ <b>${a.length}</b> รายการ${listFilter.scope==='all'?' (ทุกเดือน)':''}</span>
@@ -1193,17 +1605,17 @@ function buildListResultsHtml(){
   }
 
   const body=groups.map(([d,items])=>{
-    const dIn=items.filter(t=>INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
-    const dOut=items.filter(t=>!INC.includes(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+    const dIn=items.filter(t=>isIncCat(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
+    const dOut=items.filter(t=>!isIncCat(t.cat)).reduce((s,t)=>s+(+t.amt||0),0);
     const dRight=[dIn>0?`<span class="good">+${fmt(dIn)}</span>`:'',dOut>0?`<span class="bad">-${fmt(dOut)}</span>`:''].filter(Boolean).join(' · ');
     return`<div class="day-head"><span>${esc(fmtThaiDate(d))}</span><span>${dRight}</span></div>`
       +items.map(t=>`<div class="row tx-row">
         <div class="tx-main">
-          <div>${esc(label(t.cat))}${t.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(t.jar))}</span>`:''}</div>
+          <div>${esc(label(t.cat))}${t.jar?` <span class="badge badge-ac">ตัด: ${esc(jarShort(t.jar))}</span>`:''}${t.tag&&TAG_MAP[t.tag]?` <span class="badge">${TAG_MAP[t.tag]}</span>`:''}</div>
           <div class="mute">${esc(t.way)}${t.note?' · '+esc(t.note):''}</div>
         </div>
         <div class="tx-right">
-          <b class="${INC.includes(t.cat)?'good':'bad'}">${INC.includes(t.cat)?'+':'-'}${fmt(t.amt)}</b>
+          <b class="${isIncCat(t.cat)?'good':'bad'}">${isIncCat(t.cat)?'+':'-'}${fmt(t.amt)}</b>
           <div class="tx-actions">
             <button type="button" data-edit="${esc(t.id)}">แก้ไข</button>
             <button type="button" data-del="${esc(t.id)}" class="${armed===t.id?'danger':''}">${armed===t.id?'ยืนยันลบ':'ลบ'}</button>
@@ -1326,7 +1738,7 @@ function buildBudgetSummaryHtml(bs){
     :(bs.totalSet>0?`<span class="badge badge-good">ปกติ ${Math.round(bs.totalPct)}%</span>`:''));
 
   const alertNote=(bs.overCount||bs.warnCount)
-    ?`<div style="margin-top:6px;font-size:.83rem">${bs.overCount?`<span class="badge badge-bad">เกินงบ ${bs.overCount} หมวด</span> `:''}${bs.warnCount?`<span class="badge badge-warn">ใกล้เต็ม ≥80% ${bs.warnCount} หมวด</span>`:''}</div>`:'';
+    ?`<div style="margin-top:6px;font-size:.83rem">${bs.overCount?`<span class="badge badge-bad">เกินงบ ${bs.overCount} หมวด</span> `:''}${bs.warnCount?`<span class="badge badge-warn">ใกล้เต็ม ≥${getPrefs().budgetWarnPct||80}% ${bs.warnCount} หมวด</span>`:''}</div>`:'';
 
   const unbNote=bs.unbudgetedUsed>0?`<div class="mute" style="margin-top:4px">* มีรายจ่ายในหมวดที่ยังไม่ตั้งงบรวมอยู่ ${fmt(bs.unbudgetedUsed)} ฿</div>`:'';
 
@@ -1352,7 +1764,7 @@ function buildBudgetSummaryHtml(bs){
 }
 
 function refreshBudgetUI(){
-  if(tab!=='budget')return;
+  if(!(tab==='plan'&&planTab==='budget'))return;
   const bs=budgetStats(curMonth);
   const sumBox=$('#budgetSummaryBox');
   if(sumBox)sumBox.innerHTML=buildBudgetSummaryHtml(bs);
@@ -1446,11 +1858,12 @@ function updateListResults(){
 
 const views={
 home(){
-  const p=plan(),w=wealthSummary(),m=curMonth,[Y,Mo]=m.split('-').map(Number),SP=[...NEED,...WANT,...PAY];
-  const six=[5,4,3,2,1,0].map(n=>{const d=new Date(Y,Mo-1-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),f=c=>sum(t=>txDate(t).startsWith(k)&&c.includes(t.cat));return[TH_MONTHS[d.getMonth()],f(INC.slice(0,-1)),f(SP)]});
+  const p=plan(),w=wealthSummary(),m=curMonth,[Y,Mo]=m.split('-').map(Number),SP=[...activeNeed(),...activeWant(),...PAY];
+  const incReal=allIncCats().filter(c=>c!=='ถอนจากกันชน');
+  const six=[5,4,3,2,1,0].map(n=>{const d=new Date(Y,Mo-1-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),f=c=>sum(t=>inPeriod(txDate(t),k)&&c.includes(t.cat));return[TH_MONTHS[d.getMonth()],f(incReal),f(SP)]});
   const rawMax=Math.max(0,...six.flatMap(x=>[x[1],x[2]]));
   const max=rawMax||1;
-  let cats=SP.map(c=>[c,sum(t=>txDate(t).startsWith(m)&&t.cat==c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  let cats=SP.map(c=>[c,sum(t=>inPeriod(txDate(t),m)&&t.cat==c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   if(cats.length>6)cats=[...cats.slice(0,5),['อื่น ๆ รวมกัน',cats.slice(5).reduce((a,x)=>a+x[1],0)]];
   const C=['#0f766e','#e5684a','#e0a100','#4f79d9','#9b5fc0','#8a9a93'];let at=0;
   const pie=cats.map((x,i)=>{const from=at;at+=x[1]/p.exp*100;return`${C[i]} ${from}% ${at}%`}).join(',');
@@ -1461,7 +1874,7 @@ home(){
   const recBanner=unpostedRec>0
     ?`<div class="card span-all" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span>🔁 มีรายการประจำที่ยังไม่ลงใน ${esc(ymToThai(m))} จำนวน <b>${unpostedRec}</b> รายการ</span>
-        <button type="button" data-goto="add" class="sm on">ไปลงรายการ</button>
+        <button type="button" data-goto="rec" class="sm on">ไปลงรายการ</button>
       </div>`:'';
   const pnlPctTxt=w.totalCost>0?` (${w.pnl>=0?'+':''}${w.pnlPct.toFixed(1)}%)`:'';
   const budgetMini=bs.totalSet>0
@@ -1475,17 +1888,33 @@ home(){
         <div class="mute">${bs.dayMode==='current'?(bs.totalRem>0?`เหลือใช้เฉลี่ย ${fmt(bs.dailyAllow)} ฿/วัน (อีก ${bs.daysLeft} วัน)`:`เกินงบรวมแล้ว ${fmt(-bs.totalRem)} ฿`):(bs.totalRem>=0?`คงเหลือ ${fmt(bs.totalRem)} ฿`:`เกินงบ ${fmt(-bs.totalRem)} ฿`)}${(bs.overCount||bs.warnCount)?` · ${bs.overCount?`เกินงบ ${bs.overCount} หมวด`:''}${bs.overCount&&bs.warnCount?' ':''}${bs.warnCount?`ใกล้เต็ม ${bs.warnCount} หมวด`:''}`:''}</div>
       </div>`:'';
 
-  return`<div class="grid-cards">
+  const sub=`<div class="subtabs three-col">
+    <button type="button" data-htab="today" class="${homeTab==='today'?'on':''}">📌 สรุปวันนี้</button>
+    <button type="button" data-htab="routine" class="${homeTab==='routine'?'on':''}">🗓️ ตารางชีวิต</button>
+    <button type="button" data-htab="charts" class="${homeTab==='charts'?'on':''}">📊 กราฟ & แผน</button>
+  </div>`;
+  if(homeTab==='routine'&&window.RoutineModule&&typeof window.RoutineModule.renderView==='function'){
+    return sub+window.RoutineModule.renderView();
+  }
+
+  if(homeTab==='charts'){
+    return sub+`<div class="grid-cards">
+      ${window.FinancePro&&typeof window.FinancePro.renderProActionBar==='function'?window.FinancePro.renderProActionBar():''}
+      ${showHomeCard('nwChart')?buildNwChartHtml(true):''}
+      ${showHomeCard('sixChart')?`<div class="card"><h2>รายรับเทียบรายจ่าย 6 เดือน</h2><div class="chart">${six.map(x=>`<div><div class="cols"><i class="g" style="height:${x[1]/max*100}%" title="รายรับ ${fmt(x[1])}"></i><i class="r" style="height:${x[2]/max*100}%" title="รายจ่าย ${fmt(x[2])}"></i></div>${x[0]}</div>`).join('')}</div><div class="mute"><span class="dot g"></span>รายรับ &nbsp;<span class="dot r"></span>รายจ่าย · สูงสุด ${fmt(rawMax)}</div></div>`:''}
+      ${showHomeCard('donut')?`<div class="card"><h2>เงินออกไปกับอะไร</h2>${cats.length?`<div class="donut" style="background:conic-gradient(${pie})"><div><span class="mute">รวม</span><b>${fmt(p.exp)}</b></div></div>${cats.map((x,i)=>row(`<span class="dot" style="background:${C[i]}"></span>${esc(x[0])}`,`${fmt(x[1])} · ${Math.round(x[1]/p.exp*100)}%`)).join('')}`:'<div class="mute">ยังไม่มีรายจ่ายในเดือนนี้ กด “จดด่วน” เพื่อเริ่ม</div>'}</div>`:''}
+      ${showHomeCard('budgetMini')?budgetMini:''}
+      ${showHomeCard('plan')?`<div class="card span-all"><h2>แผนแบ่งเงินเดือนนี้</h2>${p.steps.map((x,i)=>{const pc=x[1]?x[3]/x[1]*100:0;return`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${i+1}. ${esc(x[0])}</span><b>${fmt(x[3])} / ${fmt(x[1])}</b></div><div class="bar"><i class="${pc<100?'r':''}" style="width:${pc}%"></i></div>${x[2]==null?'':`<div class="mute">ทำจริงแล้ว ${fmt(x[2])}</div>`}</div>`}).join('')}${row('เหลือหลังจัดสรร',fmt(p.left),'good')}<div class="mute">แถบแสดงว่ารายรับเดือนนี้พอครอบคลุมแต่ละข้อแค่ไหน</div></div>`:''}
+    </div>`;
+  }
+
+  return sub+`<div class="grid-cards">
     <div class="card hero">เหลือเดือนนี้ (รายรับ − รายจ่าย)<big>${fmt(p.inc-p.exp)} ฿</big><div class="two"><div>รายรับ<br><b>${fmt(p.inc)}</b></div><div>รายจ่าย<br><b>${fmt(p.exp)}</b></div></div><p style="margin:8px 0 0">เงินกันชนสะสม ${fmt(p.buf)} ฿</p></div>
-    <div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big><div class="two"><div>สินทรัพย์รวม<br><b>${fmt(w.totalAssets)} ฿</b></div><div>หนี้สินคงค้าง<br><b>${fmt(w.totalDebt)} ฿</b></div></div><p style="margin:8px 0 0">กำไร/ขาดทุนพอร์ต ${w.pnl>=0?'+':''}${fmt(w.pnl)} ฿${pnlPctTxt}</p></div>
+    ${showHomeCard('nw')?`<div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big><div class="two"><div>สินทรัพย์รวม<br><b>${fmt(w.totalAssets)} ฿</b></div><div>หนี้สินคงค้าง<br><b>${fmt(w.totalDebt)} ฿</b></div></div><p style="margin:8px 0 0">กำไร/ขาดทุนพอร์ต ${w.pnl>=0?'+':''}${fmt(w.pnl)} ฿${pnlPctTxt}</p></div>`:''}
+    ${showHomeCard('advisor')?renderAdvisorCard():''}
     ${debtAlertsHtml}
-    ${window.FreelanceModule&&typeof window.FreelanceModule.renderHomeSummary==='function'?window.FreelanceModule.renderHomeSummary():''}
     ${recBanner}
-    ${buildNwChartHtml(true)}
-    <div class="card"><h2>รายรับเทียบรายจ่าย 6 เดือน</h2><div class="chart">${six.map(x=>`<div><div class="cols"><i class="g" style="height:${x[1]/max*100}%" title="รายรับ ${fmt(x[1])}"></i><i class="r" style="height:${x[2]/max*100}%" title="รายจ่าย ${fmt(x[2])}"></i></div>${x[0]}</div>`).join('')}</div><div class="mute"><span class="dot g"></span>รายรับ &nbsp;<span class="dot r"></span>รายจ่าย · สูงสุด ${fmt(rawMax)}</div></div>
-    <div class="card"><h2>เงินออกไปกับอะไร</h2>${cats.length?`<div class="donut" style="background:conic-gradient(${pie})"><div><span class="mute">รวม</span><b>${fmt(p.exp)}</b></div></div>${cats.map((x,i)=>row(`<span class="dot" style="background:${C[i]}"></span>${esc(x[0])}`,`${fmt(x[1])} · ${Math.round(x[1]/p.exp*100)}%`)).join('')}`:'<div class="mute">ยังไม่มีรายจ่ายในเดือนนี้ กด “บันทึก” เพื่อเริ่ม</div>'}</div>
-    ${budgetMini}
-    <div class="card span-all"><h2>แผนแบ่งเงินเดือนนี้</h2>${p.steps.map((x,i)=>{const pc=x[1]?x[3]/x[1]*100:0;return`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${i+1}. ${esc(x[0])}</span><b>${fmt(x[3])} / ${fmt(x[1])}</b></div><div class="bar"><i class="${pc<100?'r':''}" style="width:${pc}%"></i></div>${x[2]==null?'':`<div class="mute">ทำจริงแล้ว ${fmt(x[2])}</div>`}</div>`}).join('')}${row('เหลือหลังจัดสรร',fmt(p.left),'good')}<div class="mute">แถบแสดงว่ารายรับเดือนนี้พอครอบคลุมแต่ละข้อแค่ไหน</div></div>
+    ${showHomeCard('freelance')&&window.FreelanceModule&&typeof window.FreelanceModule.renderHomeSummary==='function'?window.FreelanceModule.renderHomeSummary():''}
   </div>`;
 },
 add(){
@@ -1497,7 +1926,8 @@ add(){
   const selNote=pre?.note||'';
   const selJar=pre?.jar||'';
   const jarOpts=jars().map(j=>`<option value="${esc(j.key)}" ${j.key===selJar?'selected':''}>${esc(j.icon+' '+j.name)}</option>`).join('');
-  const catList=kind=='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  const ways=activeWays();
+  const catList=kind=='i'?activeInc():[...activeNeed(),...activeWant(),...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
   if(selCat&&!catList.includes(selCat))catList.push(selCat);
   const diffMonthWarn=curMonth!==today().slice(0,7)&&!pre
     ?`<div class="callout" style="margin-bottom:10px">กำลังดูเดือน <b>${esc(ymToThai(curMonth))}</b> แต่วันที่ในฟอร์มตั้งไว้เป็นวันนี้ (${esc(fmtThaiDate(today()))}) ตรวจสอบวันที่ก่อนบันทึกนะครับ</div>`:'';
@@ -1506,14 +1936,14 @@ add(){
   return`${diffMonthWarn}<form id="addForm" class="card"><div class="two"><button type="button" data-kind="i" class="${kind=='i'?'on':''}">รายรับ</button><button type="button" data-kind="e" class="${kind=='e'?'on':''}">รายจ่าย</button></div>
   <label>ประเภท<select id="cat">${opts(catList,selCat||catList[0])}</select></label>
   <label>จำนวนเงิน (บาท)<input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(selAmt)}"></label>
-  <div class="two"><label>วันที่<input id="date" type="date" value="${esc(selDate)}"></label><label>ช่องทาง<select id="way">${WAY.map(w=>`<option value="${esc(w)}" ${w===selWay?'selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
-  ${kind==='e'?`<label id="jarOutWrap">ตัดเงินจากกระปุก (ไม่บังคับ · สำหรับกระทบยอด)<select id="jarOut"><option value="">— ไม่ตัดจากกระปุก —</option>${jarOpts}</select></label>`:''}
+  <div class="two"><label>วันที่<input id="date" type="date" value="${esc(selDate)}"></label><label>ช่องทาง<select id="way">${ways.map(w=>`<option value="${esc(w)}" ${w===selWay?'selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
+  ${kind==='e'?`<label id="jarOutWrap">ตัดเงินจากกระปุก (ไม่บังคับ · สำหรับกระทบยอด)<select id="jarOut"><option value="">— ไม่ตัดจากกระปุก —</option>${jarOpts}</select></label>
+  <div style="margin-top:8px"><span class="mute" style="font-size:.82rem">แท็กพฤติกรรม (ไม่บังคับ)</span><div class="tag-row">${Object.entries(TAG_MAP).map(([k,v])=>`<button type="button" data-addtag="${k}" class="${addTag===k?'on':''}">${v}</button>`).join('')}</div></div>`:''}
   <label>รายละเอียด<input id="note" placeholder="ไม่บังคับ" value="${esc(selNote)}"></label>
-  <p><button type="submit" class="on" id="save" style="width:100%">บันทึก</button></p><div id="msg" role="status"></div></form>
-  ${buildRecurringSectionHtml()}`;
+  <p><button type="submit" class="on" id="save" style="width:100%">บันทึก</button></p><div id="msg" role="status"></div></form>`;
 },
 list(){
-  const ways=[...new Set([...WAY,...tx.map(t=>t.way).filter(Boolean)])];
+  const ways=[...new Set([...activeWays(),...tx.map(t=>t.way).filter(Boolean)])];
   const jarKeys=new Set([...jars().map(j=>j.key),...tx.map(t=>t.jar).filter(Boolean)]);
   const jarOpts=[...jarKeys].map(k=>`<option value="${esc(k)}" ${listFilter.jar===k?'selected':''}>${esc(jarShort(k))}</option>`).join('');
   const wayOpts=ways.map(w=>`<option value="${esc(w)}" ${listFilter.way===w?'selected':''}>${esc(w)}</option>`).join('');
@@ -1563,7 +1993,7 @@ budget(){
   const nRows=filterRows(bs.need.rows);
   const wRows=filterRows(bs.want.rows);
   const filterBtns=`<div class="bgt-filter">
-    <button type="button" data-bfilter="all" class="${budgetFilter==='all'?'on':''}">ทั้งหมด (${NEED.length+WANT.length})</button>
+    <button type="button" data-bfilter="all" class="${budgetFilter==='all'?'on':''}">ทั้งหมด (${activeNeed().length+activeWant().length})</button>
     <button type="button" data-bfilter="alert" class="${budgetFilter==='alert'?'on':''}">ใกล้เต็ม/เกิน (${bs.overCount+bs.warnCount})</button>
     <button type="button" data-bfilter="set" class="${budgetFilter==='set'?'on':''}">เฉพาะที่ตั้งงบไว้</button>
   </div>`;
@@ -1603,7 +2033,7 @@ jars(){
     const planText=st.planned>0
       ?(st.planDiff>=0?`<span class="good">เติมครบตามแผนแล้ว (+${fmt(st.planDiff)})</span>`:`<span class="warn">ยังขาดอีก ${fmt(-st.planDiff)} จากแผนเดือนนี้</span>`)
       :'ยังไม่ตั้งแผนจัดสรร/เดือน';
-    const txInJar=tx.filter(t=>txDate(t).startsWith(m)&&(t.cat===j.key||t.jar===j.key)).sort(sortTxDesc);
+    const txInJar=tx.filter(t=>inPeriod(txDate(t),m)&&(t.cat===j.key||t.jar===j.key)).sort(sortTxDesc);
     const f=(k,l,type='number')=>`<label>${l}<input type="${type}" data-jar="${esc(j.key)}" data-f="${k}" value="${esc(j[k]??'')}" ${k=='type'?'list="types"':''}></label>`;
 
     return`<div class="card">
@@ -1677,8 +2107,11 @@ wealth(){
   const header=`<div class="card hero hero-nw">ความมั่งคั่งสุทธิ (Net Worth)<big>${fmt(w.netWorth)} ฿</big>
     <div class="three"><div>สินทรัพย์<br><b>${fmt(w.totalAssets)}</b></div><div>หนี้สิน<br><b>${fmt(w.totalDebt)}</b></div><div>กำไร/ขาดทุน<br><b>${w.pnl>=0?'+':''}${fmt(w.pnl)}${pnlPctLine}</b></div></div></div>
     ${buildNwChartHtml(false)}${snapManager}
-    <div class="subtabs"><button type="button" data-wtab="assets" class="${wealthTab=='assets'?'on':''}">🏦 สินทรัพย์ (${assets.length})</button><button type="button" data-wtab="debt" class="${wealthTab=='debt'?'on':''}">💳 หนี้สิน & กันชน</button></div>`;
+    <div class="subtabs three-col"><button type="button" data-wtab="assets" class="${wealthTab=='assets'?'on':''}">🏦 สินทรัพย์ (${assets.length})</button><button type="button" data-wtab="debt" class="${wealthTab=='debt'?'on':''}">💳 หนี้สิน</button><button type="button" data-wtab="accounts" class="${wealthTab=='accounts'?'on':''}">🏧 บัญชี/โอน</button></div>`;
 
+  if(wealthTab==='accounts'&&window.FinancePro&&typeof window.FinancePro.renderAccountsView==='function'){
+    return header+window.FinancePro.renderAccountsView();
+  }
   if(wealthTab==='assets'){
     const byType=ASSET_TYPES.map(t=>[t,assets.filter(a=>a.type===t).reduce((s,a)=>s+Math.max(0,+a.value||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     const summaryCard=byType.length?`<div class="card"><h2>สัดส่วนสินทรัพย์</h2>${byType.map(([t,v])=>{const pc=w.totalAssets?v/w.totalAssets*100:0;return`<div style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><span>${esc(t)}</span><b>${fmt(v)} ฿ (${Math.round(pc)}%)</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')}</div>`:'';
@@ -1734,6 +2167,30 @@ wealth(){
     </div>`;
   }).join('')+'</div>';
 },
+journal(){
+  const unp=unpostedRecurringCount(curMonth);
+  const sub=`<div class="subtabs three-col">
+    <button type="button" data-jtab="list" class="${journalTab==='list'?'on':''}">📑 รายการ</button>
+    <button type="button" data-jtab="add" class="${journalTab==='add'?'on':''}">✍️ จดละเอียด</button>
+    <button type="button" data-jtab="rec" class="${journalTab==='rec'?'on':''}">🔁 ประจำ${unp>0?` (${unp})`:''}</button>
+  </div>`;
+  if(journalTab==='add')return sub+views.add();
+  if(journalTab==='rec')return sub+buildRecurringSectionHtml();
+  return sub+views.list();
+},
+plan(){
+  const sub=`<div class="subtabs three-col">
+    <button type="button" data-ptab="budget" class="${planTab==='budget'?'on':''}">🎯 งบประมาณ</button>
+    <button type="button" data-ptab="jars" class="${planTab==='jars'?'on':''}">🫙 กระปุก</button>
+    <button type="button" data-ptab="alloc" class="${planTab==='alloc'?'on':''}">📋 แผนแบ่งเงิน</button>
+  </div>`;
+  if(planTab==='jars')return sub+views.jars();
+  if(planTab==='alloc'){
+    const p=plan();
+    return sub+`<div class="card"><h2>📋 แผนแบ่งเงิน ${esc(ymToThai(curMonth))}</h2>${p.steps.map((x,i)=>{const pc=x[1]?x[3]/x[1]*100:0;return`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${i+1}. ${esc(x[0])}</span><b>${fmt(x[3])} / ${fmt(x[1])}</b></div><div class="bar"><i class="${pc<100?'r':''}" style="width:${pc}%"></i></div>${x[2]==null?'':`<div class="mute">ทำจริงแล้ว ${fmt(x[2])}</div>`}</div>`}).join('')}${row('เหลือหลังจัดสรร',fmt(p.left),'good')}<div class="mute">แถบแสดงว่ารายรับเดือนนี้พอครอบคลุมแต่ละข้อแค่ไหน</div></div>`;
+  }
+  return sub+views.budget();
+},
 freelance(){
   if(window.FreelanceModule&&typeof window.FreelanceModule.renderView==='function'){
     return window.FreelanceModule.renderView();
@@ -1741,20 +2198,105 @@ freelance(){
   return`<div class="card"><h2>📅 โมดูลงานฟรีแลนซ์ยังไม่ถูกโหลด</h2><div class="mute">กรุณาตรวจสอบว่าอัปโหลดไฟล์ <b>freelance.js</b> วางไว้ในโฟลเดอร์เดียวกับ <b>index.html</b> และอัปเดตเลข <b>CACHE_NAME</b> ใน <b>sw.js</b> แล้วรีเฟรชหน้าเว็บครับ</div></div>`;
 },
 cloud(){
+  const sub=`<div class="subtabs three-col">
+    <button type="button" data-stab="theme" class="${settingsTab==='theme'?'on':''}">🎨 ธีม & หน้าตา</button>
+    <button type="button" data-stab="prefs" class="${settingsTab==='prefs'?'on':''}">📒 สมุด & ผู้ช่วย</button>
+    <button type="button" data-stab="cloud" class="${settingsTab==='cloud'?'on':''}">☁️ ข้อมูล & Cloud</button>
+  </div>`;
+  const pr=getPrefs();
+  if(settingsTab==='theme'){
+    const curTheme=lsGet(STORE_THEME,'auto');
+    const homeCardLabels={
+      advisor:'💡 ผู้ช่วยวิเคราะห์ & คำแนะนำ',nw:'🏛️ การ์ด Net Worth',
+      nwChart:'📈 กราฟแนวโน้ม Net Worth',sixChart:'📊 กราฟรายรับ-รายจ่าย 6 เดือน',donut:'🍩 กราฟวงกลมรายจ่าย',
+      budgetMini:'🎯 สรุปงบประมาณย่อ',plan:'📋 แผนแบ่งเงินเดือนนี้',freelance:'💼 สรุปงานประกัน/ฟรีแลนซ์'
+    };
+    return sub+`<div class="grid-cards">
+      <div class="card">
+        <h2>🎨 โทนสีสมุดบันทึก (6 ชุดสี)</h2>
+        <div class="palette-grid">${PALETTES.map(([k,lbl,hex])=>`<button type="button" class="palette-btn ${pr.palette===k?'on':''}" data-palette="${k}"><span class="swatch" style="background:${hex}"></span><span>${lbl}</span></button>`).join('')}</div>
+      </div>
+      <div class="card">
+        <h2>🌓 โหมดแสง & ขนาดตัวอักษร</h2>
+        <label>โหมดหน้าจอ</label>
+        <div class="three" style="margin-top:6px">
+          <button type="button" data-tmode="auto" class="sm ${curTheme==='auto'?'on':''}">🌓 ตามระบบ</button>
+          <button type="button" data-tmode="light" class="sm ${curTheme==='light'?'on':''}">☀️ สว่าง</button>
+          <button type="button" data-tmode="dark" class="sm ${curTheme==='dark'?'on':''}">🌙 มืด</button>
+        </div>
+        <label style="margin-top:12px">ขนาดตัวอักษร & ความแน่น</label>
+        <div class="three" style="margin-top:6px">
+          <button type="button" data-density="compact" class="sm ${pr.density==='compact'?'on':''}">กะทัดรัด</button>
+          <button type="button" data-density="normal" class="sm ${pr.density==='normal'?'on':''}">ปกติ</button>
+          <button type="button" data-density="large" class="sm ${pr.density==='large'?'on':''}">ตัวใหญ่</button>
+        </div>
+      </div>
+      <div class="card span-all">
+        <h2>📒 เลือกการ์ดที่แสดงบนหน้าหลัก</h2>
+        <div class="two">${Object.entries(homeCardLabels).map(([k,lbl])=>`<label class="check" style="margin-top:4px"><input type="checkbox" data-hcard="${k}" ${pr.homeCards[k]!==false?'checked':''}><span>${lbl}</span></label>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+  if(settingsTab==='prefs'){
+    const allCats=[...activeInc(),...activeNeed(),...activeWant()];
+    return sub+`<div class="grid-cards">
+      <div class="card">
+        <h2>🗓️ รอบบัญชี & เกณฑ์ผู้ช่วยส่วนตัว</h2>
+        <div class="two">
+          <label>วันเริ่มรอบบัญชี (1–28)<input id="pPayday" type="number" min="1" max="28" value="${pr.payday}"></label>
+          <label>เป้าอัตราการออม (%/เดือน)<input id="pSavePct" type="number" min="5" max="80" value="${pr.saveTargetPct}"></label>
+          <label>เตือนงบใกล้เต็ม (%)<input id="pWarnPct" type="number" min="50" max="95" value="${pr.budgetWarnPct}"></label>
+          <label>เกณฑ์หนี้ดอกเบี้ยสูง (%/ปี)<input id="pDebtRate" type="number" min="1" max="50" step="0.5" value="${pr.highDebtRate}"></label>
+        </div>
+        <div class="mute" style="margin-top:6px">* หากเงินเดือนออกวันที่ 25 ตั้ง “วันเริ่มรอบบัญชี = 25” ระบบจะนับรอบ 25 เดือนก่อน–24 เดือนนี้ให้ทุกหน้า</div>
+        <p style="margin:10px 0 0"><button type="button" id="btnSavePrefs" class="on" style="width:100%">บันทึกเกณฑ์และรอบบัญชี</button></p>
+      </div>
+
+      <div class="card">
+        <h2>⚡ ปรับแต่งปุ่ม “จดบันทึกด่วน” (สูงสุด 8 ปุ่ม)</h2>
+        <div class="chip-list">${pr.quickCats.map(c=>`<span class="chip-item">${esc(label(c))}<button type="button" data-qrm="${esc(c)}" aria-label="ลบ">✕</button></span>`).join('')}</div>
+        <div class="search-row" style="margin-top:10px">
+          <select id="pAddQuick">${allCats.filter(c=>!pr.quickCats.includes(c)).map(c=>`<option value="${esc(c)}">${esc(label(c))}</option>`).join('')}</select>
+          <button type="button" id="btnAddQuick" class="sm on">+ เพิ่ม</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💳 ช่องทางเงิน / บัญชีที่ใช้จริง</h2>
+        <div class="chip-list">${pr.ways.map(w=>`<span class="chip-item">${esc(w)}${pr.ways.length>1?`<button type="button" data-wrm="${esc(w)}" aria-label="ลบ">✕</button>`:''}</span>`).join('')}</div>
+        <div class="search-row" style="margin-top:10px">
+          <input id="pNewWay" type="text" placeholder="เช่น กสิกร, SCB, TrueMoney">
+          <button type="button" id="btnAddWay" class="sm on">+ เพิ่ม</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📂 เพิ่มหมวดหมู่รายรับ-รายจ่ายเอง</h2>
+        <div class="two">
+          <select id="pCatGroup"><option value="customNeed">รายจ่ายจำเป็น (NEED)</option><option value="customWant">รายจ่ายไม่จำเป็น (WANT)</option><option value="customInc">รายรับ (INC)</option></select>
+          <input id="pNewCat" type="text" placeholder="ชื่อหมวดใหม่">
+        </div>
+        <p style="margin:8px 0"><button type="button" id="btnAddCat" class="sm on" style="width:100%">+ เพิ่มหมวดหมู่</button></p>
+        ${(pr.customNeed.length||pr.customWant.length||pr.customInc.length)?`<div class="chip-list">${[...pr.customNeed.map(c=>['customNeed',c]),...pr.customWant.map(c=>['customWant',c]),...pr.customInc.map(c=>['customInc',c])].map(([g,c])=>`<span class="chip-item">${esc(c)}<button type="button" data-crm="${g}|${esc(c)}">✕</button></span>`).join('')}</div>`:'<div class="mute">ยังไม่มีหมวดหมู่ที่เพิ่มเอง</div>'}
+      </div>
+    </div>`;
+  }
   const hasPushPending=queue.some(q=>q.action==='pushAll');
   const holdBox=cloudHold&&cloud.url
     ?`<div class="callout"><b>พักการซิงค์ Cloud ชั่วคราว</b> เนื่องจากคุณกู้คืนข้อมูลจาก JSON ไว้เฉพาะในเครื่อง เพื่อป้องกันข้อมูลเก่าบน Cloud มาทับ กด <b>⬆️ ส่งทั้งหมดขึ้น Cloud</b> หากต้องการใช้ชุดนี้เป็นหลัก หรือ <b>⬇️ ดึงจาก Cloud</b> เพื่อกลับไปใช้ข้อมูลบน Cloud</div>`:'';
   const pendingBox=hasPushPending&&cloud.url
     ?`<div class="callout">มีข้อมูลที่กู้คืนไว้รอส่งขึ้น Cloud (${navigator.onLine?'กดปุ่ม 🔄 ซิงค์ เพื่อส่ง':'จะส่งทันทีเมื่อกลับมาออนไลน์ โดยไม่ดึงข้อมูลเก่ามาทับก่อน'})</div>`:'';
-  return`<div class="grid-cards">
+  return sub+`<div class="grid-cards">
+    ${window.WalletStorage&&typeof window.WalletStorage.renderSecurityCard==='function'?window.WalletStorage.renderSecurityCard():''}
     <div class="card"><h2>⚙️ เชื่อมต่อ Google Apps Script Cloud</h2>
       <div class="mute">ใส่ Web App URL จาก Google Apps Script เพื่อซิงค์ข้ามทุกอุปกรณ์ (iPhone, iPad, Android, Windows, Mac)</div>
-      <div class="mini-box" style="margin-top:8px">ข้อมูลในเครื่องตอนนี้: <b>${tx.length} รายการ · ${assets.length} สินทรัพย์ · ${(cfg.recurring||[]).length} รายการประจำ · ${Object.keys(cfg.nwHistory||{}).length} Snapshot · ${(cfg.freelance?.items||[]).length} งานฟรีแลนซ์ · ${(cfg.freelance?.appointments||[]).length} นัดพบ · คิวรอซิงค์ ${queue.length}</b></div>
+      <div class="mini-box" style="margin-top:8px">ข้อมูลในเครื่องตอนนี้: <b>${tx.length} รายการ · ${assets.length} สินทรัพย์ · ${(cfg.recurring||[]).length} ประจำ · ${Object.keys(cfg.nwHistory||{}).length} Snapshot · ${(cfg.crm?.clients||[]).length} แฟ้มลูกค้า · ${(cfg.freelance?.items||[]).length} เคส · ${(cfg.freelance?.appointments||[]).length} นัดพบ · ${(cfg.freelance?.notes||[]).length} บันทึก · ${(cfg.finPro?.transfers||[]).length+(cfg.finPro?.taxItems||[]).length} โอน/ภาษี · ${Object.keys(cfg.routine?.days||{}).length} วันตารางชีวิต · คิวรอซิงค์ ${queue.length}</b></div>
       ${holdBox}${pendingBox}
       <label>Web App URL (ลงท้ายด้วย /exec)<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cloud.url)}"></label>
       <label>รหัสลับส่วนตัว (SECRET_KEY)<input id="gasKey" type="password" placeholder="ต้องตรงกับใน Code.gs" value="${esc(cloud.key)}"></label>
       <p><button type="button" id="saveCloud" class="on" style="width:100%">บันทึกและทดสอบการเชื่อมต่อ</button></p>
-      <div class="two">
+      <div class="three">
+        <button type="button" id="btnSync">🔄 ซิงค์</button>
         <button type="button" id="pullCloud">⬇️ ดึงจาก Cloud</button>
         <button type="button" id="pushCloud">⬆️ ส่งทั้งหมดขึ้น Cloud</button>
       </div>
@@ -1782,9 +2324,15 @@ cloud(){
 
 function render(force){
   const a=document.activeElement;if(!force&&a&&$('#view').contains(a)&&a.tagName!='BUTTON')return;
-  const navItems=[['home','📊','ภาพรวม'],['list','🧾','รายการ'],['add','➕','บันทึก'],['jars','🫙','กระปุก'],['budget','🎯','งบ'],['wealth','🏦','พอร์ต<i class="desk-only">/หนี้</i>'],['freelance','📅','งาน/เป้า']];
-  $('#nav').innerHTML=`<div class="brand-side">💼 กระเป๋าเงิน</div>`+navItems.map(([k,i,v])=>`<button type="button" data-tab="${k}" class="${tab==k?'on':''}"><span>${i}</span>${v}</button>`).join('');
+  const navItems=[['home','📒','หน้าหลัก'],['journal','✍️','สมุดจด'],['plan','🎯','แผนเงิน'],['wealth','🏛️','สินทรัพย์'],['freelance','💼','งาน/เป้า']];
+  $('#nav').innerHTML=`<div class="brand-side">📒 สมุดการเงิน</div>`+navItems.map(([k,i,v])=>`<button type="button" data-tab="${k}" class="${tab==k?'on':''}"><span>${i}</span>${v}</button>`).join('');
+  const mb=$('#monthbar');
+  if(mb)mb.style.display=(tab==='wealth'||tab==='cloud')?'none':'grid';
   $('#view').innerHTML=ready?views[tab]():'';
+  const fab=$('#fabAdd');
+  if(fab)fab.classList.toggle('show',ready&&!(tab==='journal'&&journalTab==='add')&&tab!=='cloud');
+  if(tab==='wealth'||tab==='cloud'){const ch=$('#cycleHint');if(ch)ch.style.display='none'}
+  else updateCycleHint();
   syncJarOutVisibility();
 }
 
@@ -1797,14 +2345,65 @@ function syncJarOutVisibility(){
   if(isTransfer&&$('#jarOut'))$('#jarOut').value='';
 }
 
+
+// Bottom Sheet จดบันทึกด่วน Helpers
+function renderQuickTagBtns(){
+  const box=$('#qTagBtns');
+  if(!box)return;
+  box.innerHTML=Object.entries(TAG_MAP).map(([k,v])=>`<button type="button" data-qtag="${k}" class="${qTag===k?'on':''}">${v}</button>`).join('');
+}
+function populateQuickSelects(selCat=''){
+  const qBox=$('#qQuickChips');
+  if(qBox){
+    const qList=getPrefs().quickCats||[];
+    qBox.innerHTML=qList.map(c=>`<button type="button" data-qpick="${esc(c)}" class="${c===selCat?'on':''}">${isIncCat(c)?'💵 ':'📝 '}${esc(label(c))}</button>`).join('');
+  }
+  $('#qkindE').className=qKind==='e'?'on':'';
+  $('#qkindI').className=qKind==='i'?'on':'';
+  const cats=qKind==='i'?activeInc():[...activeNeed(),...activeWant(),...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  if(selCat&&!cats.includes(selCat))cats.push(selCat);
+  $('#qCat').innerHTML=opts(cats,selCat||cats[0]);
+  const ways=activeWays();
+  $('#qWay').innerHTML=ways.map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('');
+  $('#qTagWrap').style.display=qKind==='e'?'block':'none';
+  renderQuickTagBtns();
+}
+function openQuickModal(preCat=''){
+  qKind=preCat?(isIncCat(preCat)?'i':'e'):'e';
+  qTag='';
+  populateQuickSelects(preCat);
+  $('#qAmt').value='';
+  $('#qNote').value='';
+  $('#qMsg').textContent='';
+  $('#quickModal').classList.add('show');
+  setTimeout(()=>{try{$('#qAmt').focus()}catch(e){}},60);
+}
+function closeQuickModal(){
+  $('#quickModal').classList.remove('show');
+}
+function submitQuick(){
+  const amt=round2(+$('#qAmt').value),cat=$('#qCat').value,way=$('#qWay').value,note=$('#qNote').value.trim();
+  if(!(Number.isFinite(amt)&&amt>0)){
+    $('#qMsg').textContent='กรอกจำนวนเงินมากกว่า 0 ก่อนครับ';$('#qMsg').className='bad';return;
+  }
+  const t={id:genId('t'),date:today(),cat,amt,way,note};
+  if(qKind==='e'&&qTag)t.tag=qTag;
+  tx.push(t);
+  saveLocal();
+  closeQuickModal();
+  render(1);
+  scheduleSync('tx_'+t.id,{action:'upsertTx',tx:t});
+  showUndo({type:'delete',prev:{...t},index:tx.length-1},`จด ${label(t.cat)} ${fmt(amt)} ฿ แล้ว`);
+}
+
 // Edit Modal Helpers
 function populateEditSelects(selectedCat='',selectedWay='',selectedJar=''){
   $('#ekindI').className=editKind==='i'?'on':'';
   $('#ekindE').className=editKind==='e'?'on':'';
-  const baseCats=editKind==='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  const baseCats=editKind==='i'?activeInc():[...activeNeed(),...activeWant(),...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
   if(selectedCat&&!baseCats.includes(selectedCat))baseCats.push(selectedCat);
   $('#editCat').innerHTML=opts(baseCats,selectedCat||baseCats[0]);
-  const baseWays=[...WAY];
+  const baseWays=activeWays();
   if(selectedWay&&!baseWays.includes(selectedWay))baseWays.push(selectedWay);
   $('#editWay').innerHTML=baseWays.map(w=>`<option value="${esc(w)}" ${w===selectedWay?'selected':''}>${esc(w)}</option>`).join('');
   const jarList=jars().map(j=>({key:j.key,txt:j.icon+' '+j.name}));
@@ -1826,11 +2425,13 @@ function openEditModal(id){
   armed=null;
   editingId=t.id;
   editOrig={...t};
-  editKind=INC.includes(t.cat)?'i':'e';
+  editKind=isIncCat(t.cat)?'i':'e';
   populateEditSelects(t.cat,t.way,t.jar||'');
   $('#editAmt').value=t.amt;
   $('#editDate').value=t.date;
   $('#editNote').value=t.note||'';
+  if($('#editTag'))$('#editTag').value=t.tag||'';
+  if($('#editTagWrap'))$('#editTagWrap').style.display=editKind==='e'?'block':'none';
   $('#editMsg').textContent='';
   $('#editModal').classList.add('show');
   setTimeout(()=>{try{$('#editAmt').focus()}catch(e){}},50);
@@ -1856,6 +2457,8 @@ function submitEdit(){
   const jar=(editKind==='e'&&!isTransferCat(cat))?$('#editJar').value:'';
   const updated={id:prev.id,date,cat,amt,way:$('#editWay').value,note:$('#editNote').value};
   if(jar)updated.jar=jar;
+  const eTag=(editKind==='e'&&$('#editTag'))?$('#editTag').value:'';
+  if(eTag&&TAG_MAP[eTag])updated.tag=eTag;
   if(prev.recId)updated.recId=prev.recId;
   let flMeta=null;
   if(prev.flId){
@@ -1880,10 +2483,10 @@ function submitEdit(){
 function populateRecSelects(selectedCat='',selectedWay='',selectedJar=''){
   $('#rkindI').className=recKind==='i'?'on':'';
   $('#rkindE').className=recKind==='e'?'on':'';
-  const baseCats=recKind==='i'?[...INC]:[...NEED,...WANT,...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
+  const baseCats=recKind==='i'?activeInc():[...activeNeed(),...activeWant(),...PAY,...jars().map(j=>j.key),'ฝากเข้ากันชน'];
   if(selectedCat&&!baseCats.includes(selectedCat))baseCats.push(selectedCat);
   $('#recCat').innerHTML=opts(baseCats,selectedCat||baseCats[0]);
-  const baseWays=[...WAY];
+  const baseWays=activeWays();
   if(selectedWay&&!baseWays.includes(selectedWay))baseWays.push(selectedWay);
   $('#recWay').innerHTML=baseWays.map(w=>`<option value="${esc(w)}" ${w===selectedWay?'selected':''}>${esc(w)}</option>`).join('');
   const jarList=jars().map(j=>({key:j.key,txt:j.icon+' '+j.name}));
@@ -1944,9 +2547,11 @@ function submitRec(){
 
 // Restore JSON Modal Helpers
 function openRestoreModal(data){
-  const sTx=sanitizeTxList(data.tx);
-  const sAs=sanitizeAssetList(data.assets);
   const nextCfg=data.cfg?normalizeCfg(data.cfg):normalizeCfg(null);
+  const prevCfg=cfg;cfg=nextCfg;
+  const sTx=sanitizeTxList(data.tx);
+  cfg=prevCfg;
+  const sAs=sanitizeAssetList(data.assets);
   const dates=sTx.list.map(t=>t.date).sort();
   const rangeTxt=dates.length?`${dates[0]} ถึง ${dates[dates.length-1]}`:'ไม่มีรายการ';
   pendingRestore={tx:sTx.list,assets:sAs.list,cfg:nextCfg,skippedTx:sTx.skipped,skippedAs:sAs.skipped};
@@ -1957,14 +2562,14 @@ function openRestoreModal(data){
     <div class="mini-box" style="margin-bottom:8px">
       <span class="mute">ข้อมูลในไฟล์ที่จะนำเข้า</span>
       <b>${sTx.list.length} รายการ · ${sAs.list.length} สินทรัพย์</b>
-      <div class="mute">ประจำ ${(nextCfg.recurring||[]).length} · Snapshot ${Object.keys(nextCfg.nwHistory||{}).length} · งานประกัน ${(nextFl.items||[]).length} · นัดพบ ${(nextFl.appointments||[]).length}</div>
+      <div class="mute">ประจำ ${(nextCfg.recurring||[]).length} · Snapshot ${Object.keys(nextCfg.nwHistory||{}).length} · แฟ้มลูกค้า ${(nextCfg.crm?.clients||[]).length} · เคส ${(nextFl.items||[]).length} · นัดพบ ${(nextFl.appointments||[]).length} · บันทึก ${(nextFl.notes||[]).length} · โอน/ภาษี ${(nextCfg.finPro?.transfers||[]).length+(nextCfg.finPro?.taxItems||[]).length} · ตารางชีวิต ${Object.keys(nextCfg.routine?.days||{}).length} วัน</div>
       <div class="mute">ช่วงวันที่: ${esc(rangeTxt)}</div>
       ${(sTx.skipped||sAs.skipped)?`<div class="warn" style="margin-top:4px">ข้ามข้อมูลไม่สมบูรณ์อัตโนมัติ: ${sTx.skipped} รายการ, ${sAs.skipped} สินทรัพย์</div>`:''}
     </div>
     <div class="mini-box">
       <span class="mute">ข้อมูลปัจจุบันในเครื่อง (จะถูกแทนที่)</span>
       <b>${tx.length} รายการ · ${assets.length} สินทรัพย์</b>
-      <div class="mute">ประจำ ${(cfg.recurring||[]).length} · Snapshot ${Object.keys(cfg.nwHistory||{}).length} · งานประกัน ${(curFl.items||[]).length} · นัดพบ ${(curFl.appointments||[]).length}</div>
+      <div class="mute">ประจำ ${(cfg.recurring||[]).length} · Snapshot ${Object.keys(cfg.nwHistory||{}).length} · แฟ้มลูกค้า ${(cfg.crm?.clients||[]).length} · เคส ${(curFl.items||[]).length} · นัดพบ ${(curFl.appointments||[]).length} · บันทึก ${(curFl.notes||[]).length} · โอน/ภาษี ${(cfg.finPro?.transfers||[]).length+(cfg.finPro?.taxItems||[]).length} · ตารางชีวิต ${Object.keys(cfg.routine?.days||{}).length} วัน</div>
     </div>`;
 
   $('#restoreCloudBox').innerHTML=cloud.url
@@ -1994,6 +2599,7 @@ async function applyRestore(){
   // สำรองค่าเก่าในหน่วยความจำ เผื่อ localStorage เต็มจะได้ย้อนกลับได้
   const oldState={tx,assets,cfg,queue:[...queue],cloudHold};
   tx=r.tx;assets=r.assets;cfg=r.cfg;
+  if(window.SearchCRM&&typeof window.SearchCRM.syncClientsFromFreelance==='function')window.SearchCRM.syncClientsFromFreelance(false);
   if(!saveLocal()){
     tx=oldState.tx;assets=oldState.assets;cfg=oldState.cfg;
     const msg='❌ พื้นที่จัดเก็บในเครื่องไม่พอ กู้คืนไม่สำเร็จ (ข้อมูลเดิมยังอยู่ครบ)';
@@ -2007,6 +2613,8 @@ async function applyRestore(){
   timers={};
   clearUndo();
   armed=null;
+  applyPalette(getPrefs().palette);
+  applyDensity(getPrefs().density);
 
   if(!cloud.url){
     queue=[];saveQueue();setCloudHold(false);
@@ -2068,7 +2676,9 @@ function submitAdd(){
   const jar=(kind==='e'&&!isTransfer&&$('#jarOut'))?$('#jarOut').value:'';
   const t={id:genId('t'),date,cat,amt,way:$('#way').value,note:$('#note').value};
   if(jar)t.jar=jar;
+  if(kind==='e'&&addTag&&TAG_MAP[addTag])t.tag=addTag;
   tx.push(t);saveLocal();
+  addTag='';
   $('#amt').value=$('#note').value='';
   if($('#jarOut'))$('#jarOut').value='';
   $('#msg').textContent=`บันทึก ${label(t.cat)} ${fmt(amt)} บาท${jar?' (ตัดจาก '+jarShort(jar)+')':''} แล้ว`;
@@ -2077,13 +2687,15 @@ function submitAdd(){
 }
 
 document.addEventListener('submit',e=>{
-  if(e.target.id==='addForm'){e.preventDefault();submitAdd()}
+  if(e.target.id==='quickForm'){e.preventDefault();submitQuick()}
+  else if(e.target.id==='addForm'){e.preventDefault();submitAdd()}
   else if(e.target.id==='editForm'){e.preventDefault();submitEdit()}
   else if(e.target.id==='recForm'){e.preventDefault();submitRec()}
 });
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if($('#quickModal').classList.contains('show'))closeQuickModal();
     if($('#editModal').classList.contains('show'))closeEditModal();
     if($('#recModal').classList.contains('show'))closeRecModal();
     if($('#restoreModal').classList.contains('show'))closeRestoreModal();
@@ -2100,18 +2712,95 @@ document.addEventListener('input',e=>{
 
 document.addEventListener('click',async e=>{
   // Close modals when clicking backdrop
+  if(e.target.id==='quickModal'){closeQuickModal();return}
   if(e.target.id==='editModal'){closeEditModal();return}
   if(e.target.id==='recModal'){closeRecModal();return}
   if(e.target.id==='restoreModal'){closeRestoreModal();return}
 
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='fabAdd'){openQuickModal('');return}
+  if(b.id==='closeQuick'){closeQuickModal();return}
+  if(b.id==='qGoFull'){
+    const c=$('#qCat').value,a=$('#qAmt').value,n=$('#qNote').value,w=$('#qWay').value;
+    kind=qKind;addTag=qTag;
+    addDraft={kind,cat:c,amt:a,date:today(),way:w,note:n};
+    closeQuickModal();tab='journal';journalTab='add';armed=null;render(1);return;
+  }
+  if(d.qkind){qKind=d.qkind;qTag='';populateQuickSelects('');return}
+  if(d.qtag){qTag=(qTag===d.qtag?'':d.qtag);renderQuickTagBtns();return}
+  if(d.addtag){addTag=(addTag===d.addtag?'':d.addtag);render(1);return}
+  if(d.qcat){openQuickModal(d.qcat);return}
+  if(d.qpick){
+    const c=d.qpick;qKind=isIncCat(c)?'i':'e';qTag='';
+    populateQuickSelects(c);
+    setTimeout(()=>{try{$('#qAmt')?.focus()}catch(x){}},30);
+    return;
+  }
+  if(d.htab){homeTab=d.htab;armed=null;render(1);return}
+  if(d.palette){
+    const pr=getPrefs();pr.palette=d.palette;cfg.prefs=pr;
+    applyPalette(d.palette);saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);return;
+  }
+  if(d.tmode){applyTheme(d.tmode);render(1);return}
+  if(d.density){
+    const pr=getPrefs();pr.density=d.density;cfg.prefs=pr;
+    applyDensity(d.density);saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);return;
+  }
+  if(b.id==='btnPrivacy'){
+    privacyOn=!privacyOn;lsSet(STORE_PRIVACY,privacyOn?'1':'0');
+    $('#btnPrivacy').textContent=privacyOn?'🙈':'👁️';
+    render(1);return;
+  }
+  if(d.stab){settingsTab=d.stab;render(1);return}
+  if(b.id==='btnSavePrefs'){
+    const pr=getPrefs();
+    pr.payday=Math.min(28,Math.max(1,Math.floor(+$('#pPayday').value||1)));
+    pr.saveTargetPct=Math.min(80,Math.max(5,Math.floor(+$('#pSavePct').value||20)));
+    pr.budgetWarnPct=Math.min(95,Math.max(50,Math.floor(+$('#pWarnPct').value||80)));
+    pr.highDebtRate=Math.min(50,Math.max(1,round2(+$('#pDebtRate').value||10)));
+    cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});
+    render(1);status('บันทึกการตั้งค่าสมุดบันทึกแล้ว','good');return;
+  }
+  if(b.id==='btnAddQuick'){
+    const v=$('#pAddQuick')?.value;if(!v)return;
+    const pr=getPrefs();
+    if(!pr.quickCats.includes(v)&&pr.quickCats.length<8){pr.quickCats.push(v);cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1)}
+    return;
+  }
+  if(d.qrm){
+    const pr=getPrefs();pr.quickCats=pr.quickCats.filter(x=>x!==d.qrm);
+    cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);return;
+  }
+  if(b.id==='btnAddWay'){
+    const v=($('#pNewWay')?.value||'').trim();if(!v)return;
+    const pr=getPrefs();if(!pr.ways.includes(v)){pr.ways.push(v);cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1)}
+    return;
+  }
+  if(d.wrm){
+    const pr=getPrefs();if(pr.ways.length>1){pr.ways=pr.ways.filter(x=>x!==d.wrm);cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1)}
+    return;
+  }
+  if(b.id==='btnAddCat'){
+    const g=$('#pCatGroup').value,v=($('#pNewCat')?.value||'').trim();if(!v)return;
+    const pr=getPrefs();if(Array.isArray(pr[g])&&!pr[g].includes(v)){pr[g].push(v);cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1);status(`เพิ่มหมวด "${v}" แล้ว`,'good')}
+    return;
+  }
+  if(d.crm){
+    const [g,c]=d.crm.split('|');const pr=getPrefs();
+    if(Array.isArray(pr[g])){pr[g]=pr[g].filter(x=>x!==c);cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});render(1)}
+    return;
+  }
   if(d.tab){tab=d.tab;armed=null;render(1)}
+  else if(d.jtab){journalTab=d.jtab;armed=null;render(1)}
+  else if(d.ptab){planTab=d.ptab;armed=null;render(1)}
   else if(d.wtab){wealthTab=d.wtab;armed=null;render(1)}
   else if(d.kind){kind=d.kind;render(1)}
   else if(d.ekind){
     editKind=d.ekind;
-    const origKind=editOrig&&INC.includes(editOrig.cat)?'i':'e';
+    const origKind=editOrig&&isIncCat(editOrig.cat)?'i':'e';
     populateEditSelects(editKind===origKind?editOrig.cat:'', $('#editWay').value, editKind===origKind?(editOrig.jar||''):'');
+    if($('#editTagWrap'))$('#editTagWrap').style.display=editKind==='e'?'block':'none';
+    if(editKind!=='e'&&$('#editTag'))$('#editTag').value='';
   }
   else if(b.id=='closeEdit'||b.id=='cancelEdit'){closeEditModal()}
   else if(d.rkind){
@@ -2141,6 +2830,11 @@ document.addEventListener('click',async e=>{
   else if(d.goto){
     if(d.goto==='debt'){tab='wealth';wealthTab='debt'}
     else if(d.goto==='wealth'){tab='wealth';wealthTab='assets'}
+    else if(d.goto==='add'){tab='journal';journalTab='add'}
+    else if(d.goto==='list'){tab='journal';journalTab='list'}
+    else if(d.goto==='rec'){tab='journal';journalTab='rec'}
+    else if(d.goto==='budget'){tab='plan';planTab='budget'}
+    else if(d.goto==='jars'){tab='plan';planTab='jars'}
     else tab=d.goto;
     armed=null;render(1);window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -2151,7 +2845,7 @@ document.addEventListener('click',async e=>{
       const cat=idx<4?PAY[idx]:JAR[idx-4];
       const prefAmt=d.amt?round2(+d.amt):'';
       addDraft={kind:'e',cat,amt:prefAmt,date:today(),way:WAY[0],note:(idx<4?'ชำระ':'กันเงิน')+DEBT[idx]+(d.ym&&d.ym!==today().slice(0,7)?' (งวด '+ymToShortThai(d.ym)+')':'')};
-      tab='add';armed=null;render(1);window.scrollTo({top:0,behavior:'smooth'});
+      tab='journal';journalTab='add';armed=null;render(1);window.scrollTo({top:0,behavior:'smooth'});
     }
   }
   else if(b.id=='btnQuickSnap'||b.id=='btnSnapCurrent'){
@@ -2186,6 +2880,7 @@ document.addEventListener('click',async e=>{
   else if(b.id=='confirmRestore'){await applyRestore()}
   else if(b.id=='btnSafetyBackup'){
     downloadFile('money-backup-before-restore-'+today()+'.json',JSON.stringify({tx,assets,cfg},null,2),'application/json');
+    if(window.WalletStorage&&typeof window.WalletStorage.recordBackupDone==='function')window.WalletStorage.recordBackupDone();
   }
   else if(b.id=='btnUndo'){performUndo()}
   else if(b.id=='btnUndoClose'){clearUndo()}
@@ -2215,14 +2910,15 @@ document.addEventListener('click',async e=>{
   else if(b.id=='btnUpdate'){if(swReg&&swReg.waiting)swReg.waiting.postMessage({type:'SKIP_WAITING'})}
   else if(d.edit){openEditModal(d.edit)}
   else if(d.del){
-    if(armed!=d.del){armed=d.del;if(tab==='list')updateListResults();else render(1);return}
+    const inList=tab==='journal'&&journalTab==='list';
+    if(armed!=d.del){armed=d.del;if(inList)updateListResults();else render(1);return}
     const idx=tx.findIndex(t=>t.id==d.del);
     if(idx<0){armed=null;return}
     const removed={...tx[idx]};
     tx.splice(idx,1);
     armed=null;
     saveLocal();
-    if(tab==='list')updateListResults();else render(1);
+    if(inList)updateListResults();else render(1);
     scheduleSync('tx_'+removed.id,{action:'deleteTx',id:removed.id});
     showUndo({type:'delete',prev:removed,index:idx},`ลบ ${label(removed.cat)} ${fmt(removed.amt)} ฿ แล้ว`);
   }
@@ -2234,12 +2930,13 @@ document.addEventListener('click',async e=>{
   else if(d.delasset){if(armed!=d.delasset){armed=d.delasset;render(1);return openDetails('data-delasset',d.delasset)}assets=assets.filter(a=>a.id!=d.delasset);armed=null;saveAssetsSync();render(1)}
   else if(b.id=='csv'){
     const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-    const csv='\ufeffวันที่,ชนิด,ประเภท,จำนวนเงิน,ช่องทาง,ตัดจากกระปุก,รายละเอียด\n'+tx.map(t=>[t.date,INC.includes(t.cat)?'รายรับ':'รายจ่าย',label(t.cat),t.amt,t.way,t.jar?jarShort(t.jar):'',t.note].map(q).join(',')).join('\n');
+    const csv='\ufeffวันที่,ชนิด,ประเภท,จำนวนเงิน,ช่องทาง,ตัดจากกระปุก,รายละเอียด\n'+tx.map(t=>[t.date,isIncCat(t.cat)?'รายรับ':'รายจ่าย',label(t.cat),t.amt,t.way,t.jar?jarShort(t.jar):'',t.note].map(q).join(',')).join('\n');
     downloadFile('money-'+today()+'.csv',csv,'text/csv;charset=utf-8');
     if($('#msg'))$('#msg').textContent='ดาวน์โหลด CSV แล้ว';
   }
   else if(b.id=='backupJson'){
     downloadFile('money-backup-'+today()+'.json',JSON.stringify({tx,assets,cfg},null,2),'application/json');
+    if(window.WalletStorage&&typeof window.WalletStorage.recordBackupDone==='function')window.WalletStorage.recordBackupDone();
     if($('#msg'))$('#msg').textContent='สำรองไฟล์ JSON แล้ว';
     if($('#backupMsg'))$('#backupMsg').textContent='✅ ดาวน์โหลดไฟล์สำรอง JSON แล้ว';
   }
@@ -2262,7 +2959,7 @@ document.addEventListener('click',async e=>{
       const r=await gasCall({action:'ping'});
       if(!r.ok){cloud=prevCloud;m.textContent='❌ '+(r.error||'เชื่อมต่อไม่สำเร็จ');return}
       saveCloudCfg();
-      const hasLocal=(tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length)&&!prevCloud.url;
+      const hasLocal=(tx.length||assets.length||(cfg.recurring||[]).length||Object.keys(cfg.nwHistory||{}).length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length||(cfg.freelance?.notes||[]).length||(cfg.finPro?.transfers||[]).length||(cfg.finPro?.taxItems||[]).length||(cfg.crm?.clients||[]).length||Object.keys(cfg.routine?.days||{}).length)&&!prevCloud.url;
       if(hasLocal){
         setCloudHold(true);
         m.textContent='✅ เชื่อมต่อสำเร็จ! (พักซิงค์อัตโนมัติกันทับข้อมูลในเครื่อง — กด ⬆️ ส่งทั้งหมดขึ้น Cloud หรือ ⬇️ ดึงจาก Cloud)';
@@ -2297,6 +2994,10 @@ document.addEventListener('click',async e=>{
 });
 
 document.addEventListener('change',e=>{
+  if(e.target.dataset.hcard){
+    const pr=getPrefs();pr.homeCards[e.target.dataset.hcard]=e.target.checked;
+    cfg.prefs=pr;saveLocal();scheduleSync('cfg',{action:'saveConfig',cfg});return;
+  }
   if(e.target.id==='cat'){syncJarOutVisibility();return}
   if(e.target.id==='editCat'){syncEditJarVisibility();return}
   if(e.target.id==='recCat'){syncRecJarVisibility();return}
@@ -2398,9 +3099,16 @@ if('serviceWorker' in navigator){
 
 const WalletBridge={
   getCfg:()=>cfg,
+  getTx:()=>tx,
+  getAssets:()=>assets,
+  isIncCat,
+  wealthSummary,
+  getDebtSchedule,
+  plan,
+  fmtRaw,
   getMonth:()=>curMonth,
-  getWays:()=>[...WAY],
-  getIncomeCats:()=>[...INC],
+  getWays:()=>activeWays(),
+  getIncomeCats:()=>activeInc(),
   getSwReg:()=>swReg,
   saveLocal,
   scheduleSync,
@@ -2452,21 +3160,49 @@ window.WalletBridge=WalletBridge;
   if(window.FreelanceModule&&typeof window.FreelanceModule.init==='function'){
     window.FreelanceModule.init(WalletBridge);
   }
+  if(window.FinancePro&&typeof window.FinancePro.init==='function'){
+    window.FinancePro.init(WalletBridge);
+  }
+  if(window.SearchCRM&&typeof window.SearchCRM.init==='function'){
+    window.SearchCRM.init(WalletBridge);
+  }
+  if(window.RoutineModule&&typeof window.RoutineModule.init==='function'){
+    window.RoutineModule.init(WalletBridge);
+  }
+  privacyOn=lsGet(STORE_PRIVACY,'0')==='1';
+  if($('#btnPrivacy'))$('#btnPrivacy').textContent=privacyOn?'🙈':'👁️';
   applyTheme(lsGet(STORE_THEME,'auto'));
+  applyPalette(lsGet(STORE_PALETTE,'mint'));
+  applyDensity(lsGet(STORE_DENSITY,'normal'));
   initMonthPicker();
   updateNetPill();
   loadCloudCfg();
   cloudHold=lsGet(STORE_HOLD,'0')==='1';
   if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+  if(window.WalletStorage&&typeof window.WalletStorage.init==='function'){
+    window.WalletStorage.init({
+      onBackup:()=>{
+        downloadFile('money-backup-'+today()+'.json',JSON.stringify({tx,assets,cfg},null,2),'application/json');
+        window.WalletStorage.recordBackupDone();
+        status('สำรองไฟล์ JSON เรียบร้อยแล้ว','good');
+      },
+      onRefresh:()=>render(1),
+      onStatus:(m,t)=>status(m,t)
+    });
+  }
   try{
-    const raw=lsGet(STORE_DATA)||lsGet('money');
-    if(raw){
-      const s=JSON.parse(raw);
-      if(s){
-        tx=sanitizeTxList(s.tx).list;
-        assets=sanitizeAssetList(s.assets).list;
-        if(s.cfg)cfg=normalizeCfg(s.cfg);
-      }
+    let s=null;
+    if(window.WalletStorage&&typeof window.WalletStorage.loadData==='function'){
+      const res=await window.WalletStorage.loadData();
+      if(res&&res.data)s=res.data;
+    }else{
+      const raw=lsGet(STORE_DATA)||lsGet('money');
+      if(raw)s=JSON.parse(raw);
+    }
+    if(s){
+      if(s.cfg)cfg=normalizeCfg(s.cfg);
+      tx=sanitizeTxList(s.tx).list;
+      assets=sanitizeAssetList(s.assets).list;
     }
     const q=JSON.parse(lsGet(STORE_QUEUE,'[]'));
     if(Array.isArray(q))queue=q.map(j=>({...j,_qid:j._qid||nextQid(),_inFlight:false}));
@@ -2474,10 +3210,17 @@ window.WalletBridge=WalletBridge;
   if(assets.length||DEBT.some((_,i)=>(+(cfg.debts[i]?.bal)||0)>0)){
     if(captureNwSnapshot(today().slice(0,7),true))saveLocal();
   }
+  if(window.SearchCRM&&typeof window.SearchCRM.syncClientsFromFreelance==='function')window.SearchCRM.syncClientsFromFreelance(true);
+  applyPalette(getPrefs().palette);
+  applyDensity(getPrefs().density);
   ready=true;render(1);
   await syncNow(true);
   if(assets.length||DEBT.some((_,i)=>(+(cfg.debts[i]?.bal)||0)>0)){
     if(captureNwSnapshot(today().slice(0,7),true)){saveLocal();render(1)}
+  }
+  if(window.WalletStorage&&typeof window.WalletStorage.checkBackupReminder==='function'){
+    const hasAny=tx.length||assets.length||(cfg.freelance?.items||[]).length||(cfg.freelance?.appointments||[]).length||(cfg.freelance?.notes||[]).length||(cfg.finPro?.transfers||[]).length||(cfg.finPro?.taxItems||[]).length||(cfg.crm?.clients||[]).length||Object.keys(cfg.routine?.days||{}).length;
+    window.WalletStorage.checkBackupReminder(!!hasAny);
   }
   if(window.FreelanceModule&&typeof window.FreelanceModule.checkBrowserNotify==='function'){
     window.FreelanceModule.checkBrowserNotify(false);

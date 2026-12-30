@@ -1,4 +1,4 @@
-/* freelance.js — โมดูลงานสายประกันชีวิต & ฟรีแลนซ์ (v2.0)
+/* freelance.js — โมดูลปฏิทินสมุดจดส่วนตัว + งานสายประกันชีวิต & ฟรีแลนซ์ (v3.0)
  * ครบทั้ง นัดพบลูกค้า (Daily Pipeline), FYP, FYC, RYC, รายได้อื่น, รายได้สะสม YTD, ปฏิทิน, แจ้งเตือน, CSV & .ics
  * ทำงานร่วมกับ index.html ผ่าน window.WalletBridge โดยไม่ต้องแก้โครงสร้างไฟล์หลัก
  * เก็บข้อมูลไว้ใน cfg.freelance เพื่อซิงค์ Cloud & สำรอง JSON อัตโนมัติ (Backward-compatible กับข้อมูลเดิม)
@@ -46,6 +46,14 @@
 
   const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
+  const NOTE_COLORS = ['#0f766e', '#2563eb', '#8b5cf6', '#db2777', '#ea580c', '#16a34a', '#ca8a04', '#475569'];
+  const DEFAULT_NOTE_CATS = [
+    { id: 'nc_gen', name: 'บันทึกทั่วไป', icon: '📝', color: '#0f766e' },
+    { id: 'nc_todo', name: 'สิ่งที่ต้องทำ', icon: '✅', color: '#2563eb' },
+    { id: 'nc_idea', name: 'ไอเดีย/แรงบันดาลใจ', icon: '💡', color: '#ca8a04' },
+    { id: 'nc_life', name: 'ครอบครัว/ส่วนตัว', icon: '🏠', color: '#db2777' }
+  ];
+
   let B = null; // WalletBridge
   let bound = false;
   let injected = false;
@@ -66,11 +74,16 @@
 
   // Modal states
   let editingId = null;
+  let editClientId = '';
+  let editApptClientId = '';
   let editRecordType = 'new';
   let editFromApptId = null;
   let editingApptId = null;
   let recvId = null;
   let revertId = null;
+  let editingNoteId = null;
+  let editingCatId = null;
+  let selectedCatColor = NOTE_COLORS[0];
 
   // ---------- Pure Date & Format Helpers ----------
   function isIsoDate(s) {
@@ -154,8 +167,56 @@
       annualTargets: {},      // 'YYYY' -> { fyp, fyc, ryc, total }
       defaultRates: { fycRate: 20, rycRate: 5 },
       items: [],              // FYP/FYC, RYC, รายได้อื่น
-      appointments: []        // นัดพบลูกค้าแต่ละวัน
+      appointments: [],       // นัดพบลูกค้าแต่ละวัน
+      noteCats: DEFAULT_NOTE_CATS.map(c => ({ ...c })),
+      notes: []               // บันทึกส่วนตัวประจำวัน
     };
+  }
+
+  function sanitizeNoteCats(arr) {
+    if (!Array.isArray(arr) || !arr.length) return DEFAULT_NOTE_CATS.map(c => ({ ...c }));
+    const out = [], seen = new Set();
+    for (const r of arr) {
+      if (!r || typeof r !== 'object') continue;
+      const name = String(r.name || '').trim();
+      if (!name) continue;
+      const id = String(r.id || '').trim() || genId('nc');
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const icon = String(r.icon || '📝').trim() || '📝';
+      const color = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : NOTE_COLORS[0];
+      out.push({ id, name, icon, color });
+    }
+    return out.length ? out : DEFAULT_NOTE_CATS.map(c => ({ ...c }));
+  }
+
+  function sanitizeNotes(arr, cats) {
+    const out = [], seen = new Set();
+    if (!Array.isArray(arr)) return out;
+    const validCatIds = new Set(cats.map(c => c.id));
+    const fallbackCatId = cats[0]?.id || 'nc_gen';
+    for (const r of arr) {
+      if (!r || typeof r !== 'object') continue;
+      const date = String(r.date || '').trim();
+      const title = String(r.title || '').trim();
+      if (!isIsoDate(date) || !title) continue;
+      const id = String(r.id || '').trim() || genId('nt');
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const timeRaw = String(r.time || '').trim();
+      const catId = validCatIds.has(r.catId) ? r.catId : fallbackCatId;
+      out.push({
+        id,
+        date,
+        time: isTime(timeRaw) ? timeRaw : '',
+        catId,
+        title,
+        body: String(r.body ?? '').trim(),
+        isTodo: !!r.isTodo,
+        done: !!r.done
+      });
+    }
+    return out;
   }
 
   function sanitizeItems(arr) {
@@ -225,6 +286,7 @@
         remindDays,
         note: String(r.note ?? '')
       };
+      if (r.clientId) clean.clientId = String(r.clientId).trim();
       if (rateNum != null && Number.isFinite(rateNum)) clean.commRate = rateNum;
       if (status === 'received' && Number.isFinite(recvAmtNum) && recvAmtNum > 0) clean.receivedAmt = recvAmtNum;
       out.push(clean);
@@ -265,6 +327,7 @@
         remindDays,
         note: String(r.note ?? '')
       };
+      if (r.clientId) clean.clientId = String(r.clientId).trim();
       if (r.convertedItemId) clean.convertedItemId = String(r.convertedItemId).trim();
       out.push(clean);
     }
@@ -312,6 +375,8 @@
 
     out.items = sanitizeItems(raw.items);
     out.appointments = sanitizeAppointments(raw.appointments);
+    out.noteCats = sanitizeNoteCats(raw.noteCats);
+    out.notes = sanitizeNotes(raw.notes, out.noteCats);
     return out;
   }
 
@@ -325,6 +390,8 @@
     if (!s.defaultRates || typeof s.defaultRates !== 'object') s.defaultRates = { fycRate: 20, rycRate: 5 };
     if (!Array.isArray(s.items)) s.items = [];
     if (!Array.isArray(s.appointments)) s.appointments = [];
+    if (!Array.isArray(s.noteCats) || !s.noteCats.length) s.noteCats = DEFAULT_NOTE_CATS.map(c => ({ ...c }));
+    if (!Array.isArray(s.notes)) s.notes = [];
     return s;
   }
 
@@ -662,8 +729,9 @@
       const mDate = itemMoneyDate(it);
       return mDate.startsWith(ym) || it.dueDate.startsWith(ym);
     });
-    if (!appts.length && !items.length) {
-      B.status('ยังไม่มีนัดหมายหรือรายการประกันในเดือนนี้ให้ส่งออก', 'warn');
+    const notes = store.notes.filter(n => n.date.startsWith(ym));
+    if (!appts.length && !items.length && !notes.length) {
+      B.status('ยังไม่มีบันทึก นัดหมาย หรือรายการประกันในเดือนนี้ให้ส่งออก', 'warn');
       return;
     }
 
@@ -764,6 +832,33 @@
       }
     }
 
+    for (const nt of notes) {
+      const c = findNoteCat(nt.catId);
+      const summary = `${nt.isTodo ? (nt.done ? '☑️' : '⬜') : c.icon} ${nt.title}`;
+      const desc = [`หมวด: ${c.name}`, nt.body || ''].filter(Boolean).join('\n');
+      if (nt.time) {
+        const dtStart = nt.date.replace(/-/g, '') + 'T' + nt.time.replace(':', '') + '00';
+        const dtEnd = addHourLocal(nt.date, nt.time);
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:nt-${nt.id}@mywallet-ins`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${icsEsc(summary)}`,
+          `DESCRIPTION:${icsEsc(desc)}`,
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${icsEsc(summary)}`,
+          'TRIGGER:-PT30M',
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      } else {
+        pushAllDay(`nt-${nt.id}`, nt.date, summary, desc, 0);
+      }
+    }
+
     lines.push('END:VCALENDAR');
     B.downloadFile(`insurance-${ym}.ics`, lines.filter(l => l !== '').join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
     B.status('ส่งออกไฟล์ปฏิทิน .ics แล้ว (เปิดเพื่อเพิ่มลง Apple/Google Calendar)', 'good');
@@ -817,6 +912,22 @@
       (map[d] = map[d] || []).push(ev);
     };
 
+    if (calMode === 'all' || calMode === 'note') {
+      const catMap = Object.fromEntries(store.noteCats.map(c => [c.id, c]));
+      for (const nt of store.notes) {
+        const c = catMap[nt.catId] || store.noteCats[0] || { icon: '📝', color: '#0f766e' };
+        push(nt.date, {
+          source: 'note',
+          sev: nt.isTodo && nt.done ? 'done' : 'note',
+          color: c.color,
+          icon: nt.isTodo ? (nt.done ? '☑️' : '⬜') : c.icon,
+          amt: 0,
+          label: `${nt.time ? nt.time + ' ' : ''}${nt.title}`,
+          note: nt
+        });
+      }
+    }
+
     if (calMode === 'all' || calMode === 'appt') {
       for (const ap of store.appointments) {
         if (ap.status === 'cancelled') continue;
@@ -832,7 +943,7 @@
       }
     }
 
-    if (calMode !== 'appt') {
+    if (calMode !== 'appt' && calMode !== 'note') {
       for (const it of store.items) {
         if (it.policyStage === 'lapsed') continue;
         if (calMode === 'new' && it.recordType !== 'new') continue;
@@ -991,6 +1102,17 @@
 .fl-tbl tr.tot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 .fl-badge-appt{background:#ede9fe;color:#5b21b6;font-weight:600}
 .fl-badge-blue{background:#dbeafe;color:#1e40af;font-weight:600}
+.fl-day-sheet-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.fl-day-sheet-actions button{min-height:42px;padding:6px 4px;font-size:.8rem;border-radius:12px;font-weight:600}
+.fl-note-card{padding:11px 12px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:14px;background:var(--card);margin-bottom:8px}
+.fl-note-card.done{opacity:.68}
+.fl-note-card.done .fl-note-title{text-decoration:line-through}
+.fl-note-body{font-size:.84rem;color:var(--mute);margin-top:4px;white-space:pre-line;word-break:break-word}
+.fl-cat-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fl-cat-swatch{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid transparent}
+.fl-cat-swatch.on{border-color:var(--fg);transform:scale(1.12)}
+.fl-cat-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fl-cat-row:last-child{border:0}
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]) .fl-badge-appt{background:#2e1065;color:#c4b5fd}
   :root:not([data-theme=light]) .fl-badge-blue{background:#172554;color:#93c5fd}
@@ -1136,6 +1258,76 @@
   </div>
 </div>
 
+<!-- Day Bottom Sheet (Tap any date on calendar) -->
+<div id="flDaySheet" class="modal-backdrop sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="flDaySheetTitle">
+  <div class="modal-box sheet-box">
+    <div class="modal-head">
+      <h2 id="flDaySheetTitle">📌 วันที่</h2>
+      <button type="button" id="flCloseDaySheet" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div class="fl-day-sheet-actions">
+      <button type="button" id="flDsAddNote" class="on">📝 บันทึกส่วนตัว</button>
+      <button type="button" id="flDsAddAppt">🤝 นัดลูกค้า</button>
+      <button type="button" id="flDsAddCase">🛡️ FYP/FYC</button>
+    </div>
+    <div id="flDaySheetBody"></div>
+  </div>
+</div>
+
+<!-- Personal Note Modal -->
+<div id="flNoteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flNoteTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="flNoteTitle">📝 บันทึกส่วนตัว</h2>
+      <button type="button" id="flCloseNote" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="flNoteForm">
+      <div class="two">
+        <label>หมวดหมู่<select id="flNtCat"></select></label>
+        <div style="display:flex;align-items:flex-end"><button type="button" id="flOpenCatFromNote" class="sm" style="width:100%;min-height:46px">⚙️ จัดการหมวด</button></div>
+      </div>
+      <label>หัวข้อบันทึก *<input id="flNtTitle" type="text" placeholder="เช่น ประชุมทีม, ไอเดียคอนเทนต์, จ่ายค่าส่วนกลาง" required></label>
+      <div class="two">
+        <label>วันที่ *<input id="flNtDate" type="date" required></label>
+        <label>เวลา (ไม่บังคับ)<input id="flNtTime" type="time"></label>
+      </div>
+      <label>รายละเอียดเพิ่มเติม<textarea id="flNtBody" rows="3" style="width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px" placeholder="จดรายละเอียดหรือเช็กลิสต์ที่ต้องการเก็บไว้…"></textarea></label>
+      <label class="check"><input type="checkbox" id="flNtIsTodo"><span>ทำเป็นรายการ “สิ่งที่ต้องทำ” (มีช่องติ๊กเสร็จแล้ว)</span></label>
+      <div id="flNtMsg" class="mute" style="margin-top:8px" role="status"></div>
+      <div class="two" style="margin-top:12px">
+        <button type="button" id="flCancelNote">ยกเลิก</button>
+        <button type="submit" class="on">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Custom Note Categories Modal -->
+<div id="flCatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flCatTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="flCatTitle">⚙️ จัดการหมวดหมู่บันทึก</h2>
+      <button type="button" id="flCloseCat" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="flCatForm" style="margin-bottom:12px">
+      <div class="two">
+        <label>ชื่อหมวดหมู่ *<input id="flCatName" type="text" placeholder="เช่น สุขภาพ, อ่านหนังสือ" required></label>
+        <label>ไอคอน (Emoji)<input id="flCatIcon" type="text" value="📝" maxlength="4"></label>
+      </div>
+      <div style="margin-top:8px">
+        <span class="mute" style="font-size:.82rem">สีประจำหมวด (แสดงบนปฏิทิน)</span>
+        <div id="flCatSwatches" class="fl-cat-swatches"></div>
+      </div>
+      <div class="two" style="margin-top:10px">
+        <button type="button" id="flCatReset">ล้างฟอร์ม</button>
+        <button type="submit" id="flCatSubmitBtn" class="on">+ เพิ่มหมวดหมู่</button>
+      </div>
+    </form>
+    <div class="sec-title" style="margin-top:8px">หมวดหมู่ทั้งหมด</div>
+    <div id="flCatList"></div>
+  </div>
+</div>
+
 <!-- Revert Received Modal -->
 <div id="flRevertModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flRevTitle">
   <div class="modal-box">
@@ -1213,6 +1405,7 @@
     const it = id ? store.items.find(x => x.id === id) : null;
     const pf = prefillObj || null;
     editingId = it ? it.id : null;
+    editClientId = it ? (it.clientId || '') : (pf?.clientId || '');
     editFromApptId = pf?.fromApptId || null;
 
     editRecordType = it ? it.recordType : (pf?.recordType || 'new');
@@ -1351,6 +1544,9 @@
       remindDays: Math.max(0, Math.min(60, Math.floor(+document.getElementById('flRemind').value || 0))),
       note: document.getElementById('flNote').value.trim()
     };
+    const linkedCl = (entry.client && window.SearchCRM?.ensureClientByName) ? window.SearchCRM.ensureClientByName(entry.client, entry.phone, true) : null;
+    if (linkedCl) entry.clientId = linkedCl.id;
+    else if (editClientId) entry.clientId = editClientId;
     if (commRate != null) entry.commRate = commRate;
     if (prev && prev.receivedAmt) entry.receivedAmt = prev.receivedAmt;
 
@@ -1387,6 +1583,7 @@
       mode: 'renewalNext',
       recordType: 'renewal',
       title: it.title,
+      clientId: it.clientId || '',
       client: it.client,
       phone: it.phone || '',
       policyNo: it.policyNo || '',
@@ -1402,19 +1599,21 @@
     });
   }
 
-  function openApptModal(id, prefillDate) {
+  function openApptModal(id, prefillDate, prefillObj) {
     armedDelKey = null;
     const store = getStore();
     const ap = id ? store.appointments.find(x => x.id === id) : null;
+    const pf = prefillObj || null;
     editingApptId = ap ? ap.id : null;
+    editApptClientId = ap ? (ap.clientId || '') : (pf?.clientId || '');
 
     document.getElementById('flApptTitle').textContent = ap ? 'แก้ไขนัดพบลูกค้า' : '🤝 บันทึกนัดพบลูกค้า';
     const td = B.today();
     const dDefault = prefillDate && isIsoDate(prefillDate) ? prefillDate : (selectedDay && selectedDay.startsWith(B.getMonth()) ? selectedDay : td);
 
-    document.getElementById('flApTitle').value = ap ? ap.title : '';
-    document.getElementById('flApClient').value = ap ? ap.client : '';
-    document.getElementById('flApPhone').value = ap ? (ap.phone || '') : '';
+    document.getElementById('flApTitle').value = ap ? ap.title : (pf?.title || '');
+    document.getElementById('flApClient').value = ap ? ap.client : (pf?.client || '');
+    document.getElementById('flApPhone').value = ap ? (ap.phone || '') : (pf?.phone || '');
     document.getElementById('flApDate').value = ap ? ap.date : dDefault;
     document.getElementById('flApTime').value = ap ? (ap.time || '') : '';
     document.getElementById('flApLoc').value = ap ? (ap.location || '') : '';
@@ -1468,6 +1667,9 @@
       remindDays: Math.max(0, Math.min(30, Math.floor(+document.getElementById('flApRemind').value || 0))),
       note: document.getElementById('flApNote').value.trim()
     };
+    const linkedApCl = (entry.client && window.SearchCRM?.ensureClientByName) ? window.SearchCRM.ensureClientByName(entry.client, entry.phone, true) : null;
+    if (linkedApCl) entry.clientId = linkedApCl.id;
+    else if (editApptClientId) entry.clientId = editApptClientId;
     if (prev?.convertedItemId) entry.convertedItemId = prev.convertedItemId;
 
     if (idx >= 0) store.appointments[idx] = entry;
@@ -1489,6 +1691,7 @@
       fromApptId: ap.id,
       recordType: 'new',
       title: ap.title,
+      clientId: ap.clientId || '',
       client: ap.client,
       phone: ap.phone || '',
       premium: prem,
@@ -1651,7 +1854,208 @@
       commitCfg();
       B.render(1);
       B.status(`กู้คืนนัดพบ "${item.prevAppt.client || item.prevAppt.title}" แล้ว`, 'good');
+    } else if (item.sub === 'restoreNote') {
+      if (!store.notes.some(x => x.id === item.prevNote.id)) {
+        store.notes.splice(Math.min(item.index, store.notes.length), 0, { ...item.prevNote });
+      }
+      commitCfg();
+      B.render(1);
+      B.status(`กู้คืนบันทึก "${item.prevNote.title}" แล้ว`, 'good');
     }
+  }
+
+
+  // ---------- Personal Notes & Custom Categories Handlers ----------
+  function findNoteCat(catId) {
+    const store = getStore();
+    return store.noteCats.find(c => c.id === catId) || store.noteCats[0] || DEFAULT_NOTE_CATS[0];
+  }
+
+  function renderNoteCard(nt) {
+    const c = findNoteCat(nt.catId);
+    const delKey = 'note:' + nt.id;
+    return `<div class="fl-note-card${nt.isTodo && nt.done ? ' done' : ''}" style="border-left-color:${B.esc(c.color)}">
+      <div class="row" style="border:0;padding:0;align-items:flex-start">
+        <div style="min-width:0;flex:1">
+          <div class="fl-note-title" style="font-weight:700">${nt.isTodo ? (nt.done ? '☑️ ' : '⬜ ') : `${B.esc(c.icon)} `}${B.esc(nt.title)}</div>
+          <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="badge" style="background:${B.esc(c.color)}22;color:${B.esc(c.color)};font-weight:600">${B.esc(c.icon)} ${B.esc(c.name)}</span>
+            ${nt.time ? `<span class="badge">🕒 ${B.esc(nt.time)} น.</span>` : ''}
+          </div>
+          ${nt.body ? `<div class="fl-note-body">${B.esc(nt.body)}</div>` : ''}
+        </div>
+      </div>
+      <div class="fl-actions">
+        ${nt.isTodo ? `<button type="button" class="${nt.done ? '' : 'on'}" data-fl-ntdone="${B.esc(nt.id)}">${nt.done ? '↩️ ยังไม่เสร็จ' : '☑️ ทำเสร็จแล้ว'}</button>` : ''}
+        <button type="button" data-fl-ntedit="${B.esc(nt.id)}">แก้ไข</button>
+        <button type="button" data-fl-ntdel="${B.esc(nt.id)}" class="${armedDelKey === delKey ? 'danger' : ''}">${armedDelKey === delKey ? 'ยืนยันลบ' : 'ลบ'}</button>
+      </div>
+    </div>`;
+  }
+
+  function openDaySheet(iso, keepArmed = false) {
+    if (!isIsoDate(iso)) return;
+    selectedDay = iso;
+    if (!keepArmed) armedDelKey = null;
+    const ym = iso.slice(0, 7);
+    const evMap = buildEventsByDay(ym);
+    const selEvs = evMap[iso] || [];
+    const selNotesMap = new Map();
+    const selApptsMap = new Map();
+    const selItemsMap = new Map();
+    for (const e of selEvs) {
+      if (e.source === 'note') selNotesMap.set(e.note.id, e.note);
+      else if (e.source === 'appt') selApptsMap.set(e.appt.id, e.appt);
+      else selItemsMap.set(e.item.id, e.item);
+    }
+    const selNotes = [...selNotesMap.values()].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+    const selAppts = [...selApptsMap.values()].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+    const selItems = [...selItemsMap.values()];
+
+    document.getElementById('flDaySheetTitle').textContent = `📌 ${B.fmtThaiDate(iso)}`;
+    document.getElementById('flDaySheetBody').innerHTML =
+      (selNotes.length ? `<div class="sec-title" style="margin-top:0">📝 บันทึกส่วนตัว (${selNotes.length})</div>${selNotes.map(renderNoteCard).join('')}` : '') +
+      (selAppts.length ? `<div class="sec-title" style="margin-top:8px">🤝 นัดพบลูกค้า (${selAppts.length})</div>${selAppts.map(renderApptCard).join('')}` : '') +
+      (selItems.length ? `<div class="sec-title" style="margin-top:8px">💼 เคส FYP/FYC · RYC (${selItems.length})</div>${selItems.map(renderItemCard).join('')}` : '') +
+      (!selNotes.length && !selAppts.length && !selItems.length ? '<div class="mute" style="text-align:center;padding:12px 0">วันนี้ยังว่างอยู่ — แตะปุ่มด้านบนเพื่อจดบันทึกได้เลยครับ</div>' : '');
+
+    document.getElementById('flDaySheet').classList.add('show');
+  }
+
+  function closeDaySheet() {
+    document.getElementById('flDaySheet').classList.remove('show');
+  }
+
+  function openNoteModal(id, prefillDate, prefillObj) {
+    armedDelKey = null;
+    const store = getStore();
+    const nt = id ? store.notes.find(x => x.id === id) : null;
+    const pf = prefillObj || null;
+    editingNoteId = nt ? nt.id : null;
+    document.getElementById('flNoteTitle').textContent = nt ? 'แก้ไขบันทึกส่วนตัว' : '📝 จดบันทึกส่วนตัว';
+    const dDefault = prefillDate && isIsoDate(prefillDate) ? prefillDate : (selectedDay && isIsoDate(selectedDay) ? selectedDay : B.today());
+
+    const catSel = document.getElementById('flNtCat');
+    const curCatId = nt ? nt.catId : (store.noteCats[0]?.id || 'nc_gen');
+    catSel.innerHTML = store.noteCats.map(c => `<option value="${B.esc(c.id)}" ${c.id === curCatId ? 'selected' : ''}>${B.esc(c.icon)} ${B.esc(c.name)}</option>`).join('');
+
+    document.getElementById('flNtTitle').value = nt ? nt.title : (pf?.title || '');
+    document.getElementById('flNtDate').value = nt ? nt.date : dDefault;
+    document.getElementById('flNtTime').value = nt ? (nt.time || '') : '';
+    document.getElementById('flNtBody').value = nt ? (nt.body || '') : '';
+    document.getElementById('flNtIsTodo').checked = nt ? !!nt.isTodo : (curCatId === 'nc_todo');
+    document.getElementById('flNtMsg').textContent = '';
+
+    document.getElementById('flNoteModal').classList.add('show');
+    setTimeout(() => { try { document.getElementById('flNtTitle').focus(); } catch (e) {} }, 50);
+  }
+
+  function closeNoteModal() {
+    document.getElementById('flNoteModal').classList.remove('show');
+    editingNoteId = null;
+  }
+
+  function submitNoteForm() {
+    const title = document.getElementById('flNtTitle').value.trim();
+    const date = document.getElementById('flNtDate').value;
+    const time = document.getElementById('flNtTime').value;
+    const msgEl = document.getElementById('flNtMsg');
+    if (!title || !isIsoDate(date)) {
+      msgEl.textContent = 'กรอกหัวข้อบันทึกและเลือกวันที่ให้ถูกต้อง';
+      msgEl.className = 'bad';
+      return;
+    }
+    const store = getStore();
+    const idx = editingNoteId ? store.notes.findIndex(x => x.id === editingNoteId) : -1;
+    const prev = idx >= 0 ? { ...store.notes[idx] } : null;
+    const entry = {
+      id: prev ? prev.id : genId('nt'),
+      date,
+      time: time && isTime(time) ? time : '',
+      catId: document.getElementById('flNtCat').value,
+      title,
+      body: document.getElementById('flNtBody').value.trim(),
+      isTodo: document.getElementById('flNtIsTodo').checked,
+      done: prev ? !!prev.done : false
+    };
+    if (idx >= 0) store.notes[idx] = entry;
+    else store.notes.push(entry);
+
+    selectedDay = entry.date;
+    commitCfg();
+    closeNoteModal();
+    B.render(1);
+    B.status(idx >= 0 ? `แก้ไขบันทึก "${entry.title}" แล้ว` : `จดบันทึก "${entry.title}" แล้ว`, 'good');
+  }
+
+  function renderCatModalContent() {
+    const store = getStore();
+    document.getElementById('flCatSwatches').innerHTML = NOTE_COLORS.map(hex =>
+      `<button type="button" class="fl-cat-swatch${selectedCatColor === hex ? ' on' : ''}" data-fl-catcolor="${hex}" style="background:${hex}" aria-label="${hex}"></button>`
+    ).join('');
+    document.getElementById('flCatSubmitBtn').textContent = editingCatId ? 'บันทึกการแก้ไขหมวด' : '+ เพิ่มหมวดหมู่';
+    document.getElementById('flCatList').innerHTML = store.noteCats.map(c => {
+      const cnt = store.notes.filter(n => n.catId === c.id).length;
+      const delKey = 'cat:' + c.id;
+      return `<div class="fl-cat-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+          <span class="fl-dot" style="background:${B.esc(c.color)};width:12px;height:12px;flex-shrink:0"></span>
+          <b>${B.esc(c.icon)} ${B.esc(c.name)}</b>
+          <span class="mute">(${cnt})</span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="sm" data-fl-catedit="${B.esc(c.id)}">แก้</button>
+          ${store.noteCats.length > 1 ? `<button type="button" class="sm ${armedDelKey === delKey ? 'danger' : ''}" data-fl-catdel="${B.esc(c.id)}">${armedDelKey === delKey ? 'ยืนยันลบ' : 'ลบ'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openCatModal() {
+    editingCatId = null;
+    armedDelKey = null;
+    selectedCatColor = NOTE_COLORS[0];
+    document.getElementById('flCatName').value = '';
+    document.getElementById('flCatIcon').value = '📝';
+    renderCatModalContent();
+    document.getElementById('flCatModal').classList.add('show');
+  }
+
+  function closeCatModal() {
+    document.getElementById('flCatModal').classList.remove('show');
+    editingCatId = null;
+  }
+
+  function syncNoteCatSelect(preferId) {
+    const catSel = document.getElementById('flNtCat');
+    if (!catSel) return;
+    const store = getStore();
+    const cur = preferId || catSel.value;
+    const valid = store.noteCats.some(c => c.id === cur) ? cur : (store.noteCats[0]?.id || 'nc_gen');
+    catSel.innerHTML = store.noteCats.map(c => `<option value="${B.esc(c.id)}" ${c.id === valid ? 'selected' : ''}>${B.esc(c.icon)} ${B.esc(c.name)}</option>`).join('');
+  }
+
+  function submitCatForm() {
+    const name = document.getElementById('flCatName').value.trim();
+    const icon = document.getElementById('flCatIcon').value.trim() || '📝';
+    if (!name) return;
+    const store = getStore();
+    let newId = editingCatId;
+    if (editingCatId) {
+      const c = store.noteCats.find(x => x.id === editingCatId);
+      if (c) { c.name = name; c.icon = icon; c.color = selectedCatColor; }
+    } else {
+      newId = genId('nc');
+      store.noteCats.push({ id: newId, name, icon, color: selectedCatColor });
+    }
+    editingCatId = null;
+    document.getElementById('flCatName').value = '';
+    document.getElementById('flCatIcon').value = '📝';
+    commitCfg();
+    renderCatModalContent();
+    syncNoteCatSelect(newId);
+    B.render(1);
+    B.status('บันทึกหมวดหมู่แล้ว', 'good');
   }
 
   // ---------- Card & Section Renderers ----------
@@ -1669,7 +2073,7 @@
     return `<div class="fl-item-card ${cardCls}">
       <div class="row" style="border:0;padding:0;align-items:flex-start">
         <div style="min-width:0;flex:1">
-          <div style="font-weight:700">${stInfo.icon} ${B.esc(ap.client || ap.title)}${ap.client ? ` <span class="mute" style="font-weight:400">· ${B.esc(ap.title)}</span>` : ''}</div>
+          <div style="font-weight:700">${stInfo.icon} ${ap.client ? `<button type="button" class="fl-client-link" data-crm-client="${B.esc(ap.client)}">${B.esc(ap.client)}</button> <span class="mute" style="font-weight:400">· ${B.esc(ap.title)}</span>` : B.esc(ap.title)}</div>
           <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">
             <span class="badge ${over ? 'badge-bad' : statusInfo.cls}">${over ? '🚨 เลยวันนัด' : statusInfo.label}</span>
             <span class="badge fl-badge-appt">${stInfo.label}</span>
@@ -1730,7 +2134,7 @@
     return `<div class="fl-item-card ${cardCls}">
       <div class="row" style="border:0;padding:0;align-items:flex-start">
         <div style="min-width:0;flex:1">
-          <div style="font-weight:700">${B.esc(it.title)}${it.client ? ` <span class="mute" style="font-weight:400">· ${B.esc(it.client)}</span>` : ''}${it.policyNo ? ` <span class="mute" style="font-weight:400">#${B.esc(it.policyNo)}</span>` : ''}</div>
+          <div style="font-weight:700">${B.esc(it.title)}${it.client ? ` · <button type="button" class="fl-client-link" data-crm-client="${B.esc(it.client)}">${B.esc(it.client)}</button>` : ''}${it.policyNo ? ` <span class="mute" style="font-weight:400">#${B.esc(it.policyNo)}</span>` : ''}</div>
           <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${typeBadge}${statusBadge}${stageBadge}${missBadge}</div>
           <div class="mute" style="margin-top:4px">${premLine}${dateLine} · ${B.esc(it.way)}${it.note ? ` · ${B.esc(it.note)}` : ''}</div>
         </div>
@@ -1834,9 +2238,9 @@
       const isSel = iso === selectedDay;
       const dayAmt = evs.reduce((s, e) => s + (+e.amt || 0), 0);
 
-      const dotsHtml = evs.slice(0, 5).map(e => `<i class="fl-dot ${e.sev}"></i>`).join('');
+      const dotsHtml = evs.slice(0, 5).map(e => `<i class="fl-dot ${e.sev}"${e.color ? ` style="background:${B.esc(e.color)}"` : ''}></i>`).join('');
       const pillsHtml = evs.slice(0, 2).map(e =>
-        `<div class="fl-ev-pill ${e.sev}" title="${B.esc(e.label)}">${e.icon} ${B.esc(e.label)}</div>`
+        `<div class="fl-ev-pill ${e.sev}"${e.color ? ` style="background:${B.esc(e.color)}20;color:${B.esc(e.color)}"` : ''} title="${B.esc(e.label)}">${e.icon} ${B.esc(e.label)}</div>`
       ).join('') + (evs.length > 2 ? `<div class="mute" style="font-size:.62rem;padding-left:2px">+${evs.length - 2}</div>` : '');
 
       cells.push(`<button type="button" class="fl-day${isToday ? ' today' : ''}${isSel ? ' sel' : ''}" data-fl-day="${iso}" aria-label="${B.esc(B.fmtThaiDate(iso))}">
@@ -1848,12 +2252,15 @@
     }
 
     const selEvs = evMap[selectedDay] || [];
+    const selNotesMap = new Map();
     const selApptsMap = new Map();
     const selItemsMap = new Map();
     for (const e of selEvs) {
-      if (e.source === 'appt') selApptsMap.set(e.appt.id, e.appt);
+      if (e.source === 'note') selNotesMap.set(e.note.id, e.note);
+      else if (e.source === 'appt') selApptsMap.set(e.appt.id, e.appt);
       else selItemsMap.set(e.item.id, e.item);
     }
+    const selNotes = [...selNotesMap.values()].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
     const selAppts = [...selApptsMap.values()].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
     const selItems = [...selItemsMap.values()];
 
@@ -1861,33 +2268,38 @@
       <div class="fl-toolbar">
         <div class="fl-pills">
           <button type="button" data-fl-calmode="all" class="${calMode === 'all' ? 'on' : ''}">ทั้งหมด</button>
+          <button type="button" data-fl-calmode="note" class="${calMode === 'note' ? 'on' : ''}">📝 บันทึก</button>
           <button type="button" data-fl-calmode="appt" class="${calMode === 'appt' ? 'on' : ''}">🤝 นัดพบ</button>
           <button type="button" data-fl-calmode="new" class="${calMode === 'new' ? 'on' : ''}">🛡️ FYP/FYC</button>
           <button type="button" data-fl-calmode="renewal" class="${calMode === 'renewal' ? 'on' : ''}">🔁 RYC</button>
-          <button type="button" data-fl-calmode="pay" class="${calMode === 'pay' ? 'on' : ''}">💰 วันเงินเข้า</button>
+          <button type="button" data-fl-calmode="pay" class="${calMode === 'pay' ? 'on' : ''}">💰 เงินเข้า</button>
         </div>
+        <button type="button" id="flManageCats" class="sm">⚙️ หมวดหมู่</button>
       </div>
+      <div class="mute" style="font-size:.76rem;margin-bottom:6px">💡 แตะวันที่บนปฏิทินเพื่อดูรายการและจดบันทึกได้ทันที</div>
       <div class="fl-cal-dow">${DOW_TH.map(x => `<div>${x}</div>`).join('')}</div>
       <div class="fl-cal-grid">${cells.join('')}</div>
       <div class="fl-legend">
+        <span><i class="fl-dot" style="background:var(--ac)"></i>บันทึกส่วนตัว</span>
         <span><i class="fl-dot appt"></i>นัดพบลูกค้า</span>
         <span><i class="fl-dot info"></i>FYP/FYC</span>
         <span><i class="fl-dot warn"></i>RYC/รอเข้า</span>
         <span><i class="fl-dot good"></i>เข้าแล้ว</span>
-        <span><i class="fl-dot bad"></i>เลยกำหนด</span>
       </div>
     </div>
     <div class="card">
       <div class="row" style="border:0;padding:0;margin-bottom:8px;flex-wrap:wrap">
         <h2 style="margin:0">📌 วันที่ ${B.esc(B.fmtThaiDate(selectedDay))}</h2>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="sm on" data-fl-newnote="${selectedDay}">+ บันทึก</button>
           <button type="button" class="sm" data-fl-newappt="${selectedDay}">+ นัดลูกค้า</button>
-          <button type="button" class="sm on" data-fl-new="${selectedDay}">+ FYP/FYC/RYC</button>
+          <button type="button" class="sm" data-fl-new="${selectedDay}">+ FYP/FYC</button>
         </div>
       </div>
-      ${selAppts.length ? `<div class="sec-title" style="margin-top:4px">🤝 นัดพบลูกค้า (${selAppts.length})</div>${selAppts.map(renderApptCard).join('')}` : ''}
+      ${selNotes.length ? `<div class="sec-title" style="margin-top:4px">📝 บันทึกส่วนตัว (${selNotes.length})</div>${selNotes.map(renderNoteCard).join('')}` : ''}
+      ${selAppts.length ? `<div class="sec-title" style="margin-top:8px">🤝 นัดพบลูกค้า (${selAppts.length})</div>${selAppts.map(renderApptCard).join('')}` : ''}
       ${selItems.length ? `<div class="sec-title" style="margin-top:8px">💼 เคส FYP/FYC · RYC · รายได้ (${selItems.length})</div>${selItems.map(renderItemCard).join('')}` : ''}
-      ${(!selAppts.length && !selItems.length) ? '<div class="mute">ยังไม่มีนัดพบลูกค้าหรือรายการรายได้ในวันที่เลือก</div>' : ''}
+      ${(!selNotes.length && !selAppts.length && !selItems.length) ? '<div class="mute">ยังไม่มีบันทึก นัดพบ หรือรายการในวันที่เลือก</div>' : ''}
     </div>`;
   }
 
@@ -2211,6 +2623,7 @@
       </div>
       <div class="fl-actions" style="margin-top:0">
         <button type="button" id="flToggleNotify">${notifyLabel}</button>
+        <button type="button" id="flOpenClients">🏥 แฟ้มลูกค้า</button>
         <button type="button" id="flExportIcs">📆 ส่งออกปฏิทิน (.ics)</button>
       </div>
       <div class="mute" style="font-size:.74rem;margin-top:5px">บน iPhone/iPad Safari และเบราว์เซอร์มือถือแบบไร้เซิร์ฟเวอร์มักไม่แจ้งเตือนขณะปิดแอปสนิท — แนะนำกด <b>ส่งออกปฏิทิน (.ics)</b> เพื่อตั้งเตือนใน Apple/Google Calendar ควบคู่กันครับ</div>
@@ -2236,6 +2649,8 @@
       if (e.target.id === 'flEditForm') { e.preventDefault(); submitEditForm(); }
       else if (e.target.id === 'flApptForm') { e.preventDefault(); submitApptForm(); }
       else if (e.target.id === 'flRecvForm') { e.preventDefault(); submitRecvForm(); }
+      else if (e.target.id === 'flNoteForm') { e.preventDefault(); submitNoteForm(); }
+      else if (e.target.id === 'flCatForm') { e.preventDefault(); submitCatForm(); }
     });
 
     document.addEventListener('keydown', e => {
@@ -2244,6 +2659,9 @@
         if (document.getElementById('flApptModal')?.classList.contains('show')) closeApptModal();
         if (document.getElementById('flRecvModal')?.classList.contains('show')) closeRecvModal();
         if (document.getElementById('flRevertModal')?.classList.contains('show')) closeRevertModal();
+        if (document.getElementById('flDaySheet')?.classList.contains('show')) closeDaySheet();
+        if (document.getElementById('flNoteModal')?.classList.contains('show')) closeNoteModal();
+        if (document.getElementById('flCatModal')?.classList.contains('show')) closeCatModal();
       }
     });
 
@@ -2274,6 +2692,9 @@
         apptStageFilter = e.target.value;
         const box = document.getElementById('flApListResults');
         if (box) box.innerHTML = renderApptListResults(B.getMonth());
+      } else if (e.target.id === 'flNtCat' && !editingNoteId) {
+        const todoChk = document.getElementById('flNtIsTodo');
+        if (todoChk) todoChk.checked = (e.target.value === 'nc_todo');
       }
     });
 
@@ -2282,6 +2703,9 @@
       if (e.target.id === 'flApptModal') { closeApptModal(); return; }
       if (e.target.id === 'flRecvModal') { closeRecvModal(); return; }
       if (e.target.id === 'flRevertModal') { closeRevertModal(); return; }
+      if (e.target.id === 'flDaySheet') { closeDaySheet(); return; }
+      if (e.target.id === 'flNoteModal') { closeNoteModal(); return; }
+      if (e.target.id === 'flCatModal') { closeCatModal(); return; }
 
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -2366,17 +2790,83 @@
 
       if (d.flVmode) { viewMode = d.flVmode; armedDelKey = null; B.render(1); return; }
       if (d.flCalmode) { calMode = d.flCalmode; armedDelKey = null; B.render(1); return; }
-      if (d.flDay) { selectedDay = d.flDay; armedDelKey = null; B.render(1); return; }
+      if (btn.id === 'flCloseDaySheet') { closeDaySheet(); return; }
+      if (btn.id === 'flDsAddNote') { closeDaySheet(); openNoteModal(null, selectedDay); return; }
+      if (btn.id === 'flDsAddAppt') { closeDaySheet(); openApptModal(null, selectedDay); return; }
+      if (btn.id === 'flDsAddCase') { closeDaySheet(); openEditModal(null, selectedDay); return; }
+      if (btn.id === 'flCloseNote' || btn.id === 'flCancelNote') { closeNoteModal(); return; }
+      if (btn.id === 'flOpenCatFromNote' || btn.id === 'flManageCats') { openCatModal(); return; }
+      if (btn.id === 'flCloseCat') { closeCatModal(); return; }
+      if (btn.id === 'flCatReset') {
+        editingCatId = null; selectedCatColor = NOTE_COLORS[0];
+        document.getElementById('flCatName').value = '';
+        document.getElementById('flCatIcon').value = '📝';
+        renderCatModalContent(); return;
+      }
+      if (d.flCatcolor) { selectedCatColor = d.flCatcolor; renderCatModalContent(); return; }
+      if (d.flCatedit) {
+        const c = getStore().noteCats.find(x => x.id === d.flCatedit);
+        if (c) {
+          editingCatId = c.id; selectedCatColor = c.color;
+          document.getElementById('flCatName').value = c.name;
+          document.getElementById('flCatIcon').value = c.icon;
+          renderCatModalContent();
+        }
+        return;
+      }
+      if (d.flCatdel) {
+        const delKey = 'cat:' + d.flCatdel;
+        if (armedDelKey !== delKey) { armedDelKey = delKey; renderCatModalContent(); return; }
+        const store = getStore();
+        if (store.noteCats.length <= 1) return;
+        store.noteCats = store.noteCats.filter(x => x.id !== d.flCatdel);
+        const fbId = store.noteCats[0].id;
+        store.notes.forEach(n => { if (n.catId === d.flCatdel) n.catId = fbId; });
+        armedDelKey = null; editingCatId = null;
+        commitCfg(); renderCatModalContent(); syncNoteCatSelect(); B.render(1);
+        B.status('ลบหมวดหมู่แล้ว (ย้ายบันทึกเดิมไปหมวดเริ่มต้นให้แล้ว)');
+        return;
+      }
+      if (d.flNewnote !== undefined) { closeDaySheet(); openNoteModal(null, d.flNewnote || selectedDay); return; }
+      if (d.flNtedit) { closeDaySheet(); openNoteModal(d.flNtedit, ''); return; }
+      if (d.flNtdone) {
+        const nt = getStore().notes.find(x => x.id === d.flNtdone);
+        if (nt) {
+          nt.done = !nt.done;
+          commitCfg(); B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
+        }
+        return;
+      }
+      if (d.flNtdel) {
+        const delKey = 'note:' + d.flNtdel;
+        if (armedDelKey !== delKey) {
+          armedDelKey = delKey; B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay, true);
+          return;
+        }
+        const store = getStore();
+        const idx = store.notes.findIndex(x => x.id === d.flNtdel);
+        if (idx < 0) { armedDelKey = null; return; }
+        const removed = { ...store.notes[idx] };
+        store.notes.splice(idx, 1);
+        armedDelKey = null;
+        commitCfg(); B.render(1);
+        if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
+        B.showUndo({ type: 'freelance', sub: 'restoreNote', prevNote: removed, index: idx }, `ลบบันทึก "${removed.title}" แล้ว`);
+        return;
+      }
+      if (d.flDay) { selectedDay = d.flDay; armedDelKey = null; B.render(1); openDaySheet(d.flDay); return; }
       if (d.flCtype) { caseTypeFilter = d.flCtype; armedDelKey = null; B.render(1); return; }
       if (d.flCstat) { caseStatusFilter = d.flCstat; armedDelKey = null; B.render(1); return; }
       if (d.flApstat) { apptStatusFilter = d.flApstat; armedDelKey = null; B.render(1); return; }
 
       if (d.flNew !== undefined) { openEditModal(null, d.flNew || ''); return; }
-      if (d.flEdit) { openEditModal(d.flEdit, ''); return; }
-      if (d.flRecv) { openRecvModal(d.flRecv); return; }
-      if (d.flRevert) { openRevertModal(d.flRevert); return; }
-      if (d.flRelink) { openRecvModal(d.flRelink); return; }
-      if (d.flMkren) { openRenewalFromItem(d.flMkren); return; }
+      if (d.flEdit) { closeDaySheet(); openEditModal(d.flEdit, ''); return; }
+      if (d.flRecv) { closeDaySheet(); openRecvModal(d.flRecv); return; }
+      if (d.flRevert) { closeDaySheet(); openRevertModal(d.flRevert); return; }
+      if (d.flRelink) { closeDaySheet(); openRecvModal(d.flRelink); return; }
+      if (d.flMkren) { closeDaySheet(); openRenewalFromItem(d.flMkren); return; }
       if (d.flEditlinked) { closeEditModal(); B.openEditTxModal(d.flEditlinked); return; }
       if (d.flWork) {
         const it = getStore().items.find(x => x.id === d.flWork);
@@ -2384,13 +2874,18 @@
           it.workDone = !it.workDone;
           commitCfg();
           B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
           B.status(it.workDone ? `ทำเครื่องหมาย "${it.title}" เสร็จแล้ว` : `เปลี่ยน "${it.title}" กลับเป็นรอดำเนินการ`);
         }
         return;
       }
       if (d.flDel) {
         const delKey = 'item:' + d.flDel;
-        if (armedDelKey !== delKey) { armedDelKey = delKey; B.render(1); return; }
+        if (armedDelKey !== delKey) {
+          armedDelKey = delKey; B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay, true);
+          return;
+        }
         const store = getStore();
         const idx = store.items.findIndex(x => x.id === d.flDel);
         if (idx < 0) { armedDelKey = null; return; }
@@ -2399,26 +2894,32 @@
         armedDelKey = null;
         commitCfg();
         B.render(1);
+        if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
         B.showUndo({ type: 'freelance', sub: 'restoreItem', prevItem: removed, index: idx }, `ลบ "${removed.title}" แล้ว`);
         return;
       }
 
       if (d.flNewappt !== undefined) { openApptModal(null, d.flNewappt || ''); return; }
-      if (d.flApedit) { openApptModal(d.flApedit, ''); return; }
-      if (d.flApconv) { openConvertAppt(d.flApconv); return; }
+      if (d.flApedit) { closeDaySheet(); openApptModal(d.flApedit, ''); return; }
+      if (d.flApconv) { closeDaySheet(); openConvertAppt(d.flApconv); return; }
       if (d.flApdone) {
         const ap = getStore().appointments.find(x => x.id === d.flApdone);
         if (ap) {
           ap.status = ap.status === 'done' ? 'planned' : 'done';
           commitCfg();
           B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
           B.status(ap.status === 'done' ? `บันทึกเข้าพบ "${ap.client || ap.title}" แล้ว` : `เปลี่ยน "${ap.client || ap.title}" กลับเป็นรอนัดหมาย`, 'good');
         }
         return;
       }
       if (d.flApdel) {
         const delKey = 'appt:' + d.flApdel;
-        if (armedDelKey !== delKey) { armedDelKey = delKey; B.render(1); return; }
+        if (armedDelKey !== delKey) {
+          armedDelKey = delKey; B.render(1);
+          if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay, true);
+          return;
+        }
         const store = getStore();
         const idx = store.appointments.findIndex(x => x.id === d.flApdel);
         if (idx < 0) { armedDelKey = null; return; }
@@ -2427,6 +2928,7 @@
         armedDelKey = null;
         commitCfg();
         B.render(1);
+        if (document.getElementById('flDaySheet')?.classList.contains('show')) openDaySheet(selectedDay);
         B.showUndo({ type: 'freelance', sub: 'restoreAppt', prevAppt: removed, index: idx }, `ลบนัดพบ "${removed.client || removed.title}" แล้ว`);
       }
     });
@@ -2447,6 +2949,9 @@
     stats,
     getAlerts,
     checkBrowserNotify,
-    applyUndo
+    applyUndo,
+    openEditModal,
+    openApptModal,
+    openNoteModal
   };
 })();
