@@ -47,6 +47,69 @@
   const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
   const NOTE_COLORS = ['#0f766e', '#2563eb', '#8b5cf6', '#db2777', '#ea580c', '#16a34a', '#ca8a04', '#475569'];
+  const WORKSPACE_PRESETS = {
+    insurance: {
+      label: '🛡️ สายประกัน / นายหน้า',
+      features: { appointments: true, commission: true, renewal: true, policyFields: true },
+      statuses: ['เสนอแบบ/รอตัดสินใจ', 'ยื่นใบคำขอ/รออนุมัติ', 'อนุมัติ/ออกกรมธรรม์แล้ว'],
+      fields: []
+    },
+    sales: {
+      label: '📦 ขายของ / ฟรีแลนซ์ / บริการ',
+      features: { appointments: true, commission: false, renewal: false, policyFields: false },
+      statuses: ['รับออเดอร์/เริ่มงาน', 'กำลังดำเนินการ', 'ส่งมอบแล้ว'],
+      fields: [
+        { id: 'f_ch', label: 'ช่องทางขาย/ที่มา', type: 'select', options: ['หน้าร้าน', 'LINE/FB', 'Shopee/Lazada', 'TikTok', 'แนะนำต่อ'] },
+        { id: 'f_ref', label: 'เลขพัสดุ/อ้างอิง', type: 'text', options: [] }
+      ]
+    },
+    regular: {
+      label: '🏢 งานประจำ / เวร / รายได้ประจำ',
+      features: { appointments: false, commission: false, renewal: false, policyFields: false },
+      statuses: ['รอดำเนินการ', 'กำลังทำ', 'เสร็จแล้ว'],
+      fields: [
+        { id: 'f_shift', label: 'ประเภทกะ/งาน', type: 'select', options: ['งานปกติ', 'เวรเช้า', 'เวรบ่าย', 'เวรดึก', 'OT'] },
+        { id: 'f_dept', label: 'แผนก/สถานที่', type: 'text', options: [] }
+      ]
+    }
+  };
+
+  const DEFAULT_WORKSPACES = [
+    {
+      id: 'ws_ins', name: 'งานประกัน', icon: '🛡️', color: '#0f766e', preset: 'insurance',
+      features: { appointments: true, commission: true, renewal: true, policyFields: true },
+      statuses: ['เสนอแบบ/รอตัดสินใจ', 'ยื่นใบคำขอ/รออนุมัติ', 'อนุมัติ/ออกกรมธรรม์แล้ว'],
+      fields: []
+    },
+    {
+      id: 'ws_job', name: 'งานประจำ', icon: '🏢', color: '#2563eb', preset: 'regular',
+      features: { appointments: false, commission: false, renewal: false, policyFields: false },
+      statuses: ['รอดำเนินการ', 'กำลังทำ', 'เสร็จแล้ว'],
+      fields: [
+        { id: 'f_shift', label: 'ประเภทกะ/งาน', type: 'select', options: ['งานปกติ', 'เวรเช้า', 'เวรบ่าย', 'เวรดึก', 'OT'] },
+        { id: 'f_dept', label: 'แผนก/สถานที่', type: 'text', options: [] }
+      ]
+    },
+    {
+      id: 'ws_shop', name: 'ขายของ/ฟรีแลนซ์', icon: '📦', color: '#ea580c', preset: 'sales',
+      features: { appointments: true, commission: false, renewal: false, policyFields: false },
+      statuses: ['รับออเดอร์/เริ่มงาน', 'กำลังดำเนินการ', 'ส่งมอบแล้ว'],
+      fields: [
+        { id: 'f_ch', label: 'ช่องทางขาย/ที่มา', type: 'select', options: ['หน้าร้าน', 'LINE/FB', 'Shopee/Lazada', 'TikTok', 'แนะนำต่อ'] },
+        { id: 'f_ref', label: 'เลขพัสดุ/อ้างอิง', type: 'text', options: [] }
+      ]
+    }
+  ];
+
+  const DEFAULT_WORK_CATS = [
+    { id: 'wc_proj', name: 'งาน/โปรเจกต์', icon: '💼', color: '#2563eb', useComm: false },
+    { id: 'wc_ret', name: 'รายได้ประจำ/สัญญา', icon: '🔁', color: '#16a34a', useComm: false },
+    { id: 'wc_sale', name: 'ขายสินค้า/คอมมิชชัน', icon: '📦', color: '#0f766e', useComm: true },
+    { id: 'wc_other', name: 'รายได้อื่น ๆ', icon: '✨', color: '#ca8a04', useComm: false }
+  ];
+  function isGeneralMode() {
+    return !!(B && typeof B.getWorkMode === 'function' && B.getWorkMode() === 'general');
+  }
   const DEFAULT_NOTE_CATS = [
     { id: 'nc_gen', name: 'บันทึกทั่วไป', icon: '📝', color: '#0f766e' },
     { id: 'nc_todo', name: 'สิ่งที่ต้องทำ', icon: '✅', color: '#2563eb' },
@@ -59,8 +122,10 @@
   let injected = false;
 
   // UI states (module-scoped)
-  let viewMode = 'cal';          // 'cal' | 'appt' | 'cases' | 'ytd'
-  let calMode = 'all';           // 'all' | 'appt' | 'new' | 'renewal' | 'pay'
+  let activeWsTab = 'cal';       // 'cal' | workspace.id
+  let wsSubTab = 'cases';        // 'cases' | 'appt' | 'ytd'
+  let viewMode = 'cal';          // legacy compat
+  let calMode = 'all';           // 'all' | 'note' | workspace.id           // 'all' | 'appt' | 'new' | 'renewal' | 'pay'
   let caseTypeFilter = 'all';    // 'all' | 'new' | 'renewal' | 'other'
   let caseStatusFilter = 'all';  // 'all' | 'pending' | 'received' | 'overdue' | 'lapsed'
   let caseScope = 'month';       // 'month' | 'year' | 'all'
@@ -79,11 +144,17 @@
   let editRecordType = 'new';
   let editFromApptId = null;
   let editingApptId = null;
+  let editingApptWsId = 'ws_ins';
   let recvId = null;
   let revertId = null;
   let editingNoteId = null;
   let editingCatId = null;
   let selectedCatColor = NOTE_COLORS[0];
+  let editingWorkCatId = null;
+  let selectedWcColor = NOTE_COLORS[1];
+  let editingWsId = null;
+  let selectedWsColor = NOTE_COLORS[0];
+  let wsDraftFields = [];
 
   // ---------- Pure Date & Format Helpers ----------
   function isIsoDate(s) {
@@ -168,9 +239,79 @@
       defaultRates: { fycRate: 20, rycRate: 5 },
       items: [],              // FYP/FYC, RYC, รายได้อื่น
       appointments: [],       // นัดพบลูกค้าแต่ละวัน
+      workspaces: DEFAULT_WORKSPACES.map(w => ({ ...w, features: { ...w.features }, statuses: [...w.statuses], fields: w.fields.map(f => ({ ...f, options: [...(f.options || [])] })) })),
+      workCats: DEFAULT_WORK_CATS.map(c => ({ ...c })),
       noteCats: DEFAULT_NOTE_CATS.map(c => ({ ...c })),
       notes: []               // บันทึกส่วนตัวประจำวัน
     };
+  }
+
+  function sanitizeWorkspaces(arr) {
+    const cloneDef = () => DEFAULT_WORKSPACES.map(w => ({
+      ...w,
+      features: { ...w.features },
+      statuses: [...w.statuses],
+      fields: w.fields.map(f => ({ ...f, options: [...(f.options || [])] }))
+    }));
+    if (!Array.isArray(arr) || !arr.length) return cloneDef();
+    const out = [], seen = new Set();
+    for (const r of arr) {
+      if (!r || typeof r !== 'object') continue;
+      const name = String(r.name || '').trim();
+      if (!name) continue;
+      const id = String(r.id || '').trim() || genId('ws');
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const icon = String(r.icon || '💼').trim() || '💼';
+      const color = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : NOTE_COLORS[0];
+      const preset = WORKSPACE_PRESETS[r.preset] ? r.preset : 'sales';
+      const f = r.features && typeof r.features === 'object' ? r.features : WORKSPACE_PRESETS[preset].features;
+      const features = {
+        appointments: !!f.appointments,
+        commission: !!f.commission,
+        renewal: !!f.renewal,
+        policyFields: !!f.policyFields
+      };
+      const statuses = Array.isArray(r.statuses)
+        ? [...new Set(r.statuses.map(x => String(x || '').trim()).filter(Boolean))]
+        : [...WORKSPACE_PRESETS[preset].statuses];
+      const fields = [];
+      const fSeen = new Set();
+      if (Array.isArray(r.fields)) {
+        for (const fld of r.fields) {
+          if (!fld || typeof fld !== 'object') continue;
+          const lbl = String(fld.label || '').trim();
+          if (!lbl) continue;
+          const fid = String(fld.id || '').trim() || genId('f');
+          if (fSeen.has(fid)) continue;
+          fSeen.add(fid);
+          const type = ['text', 'number', 'date', 'select'].includes(fld.type) ? fld.type : 'text';
+          const options = type === 'select' && Array.isArray(fld.options)
+            ? [...new Set(fld.options.map(x => String(x || '').trim()).filter(Boolean))]
+            : [];
+          fields.push({ id: fid, label: lbl, type, options });
+        }
+      }
+      out.push({ id, name, icon, color, preset, features, statuses: statuses.length ? statuses : ['รอดำเนินการ', 'เสร็จแล้ว'], fields });
+    }
+    return out.length ? out : cloneDef();
+  }
+
+  function sanitizeWorkCats(arr) {
+    if (!Array.isArray(arr) || !arr.length) return DEFAULT_WORK_CATS.map(c => ({ ...c }));
+    const out = [], seen = new Set();
+    for (const r of arr) {
+      if (!r || typeof r !== 'object') continue;
+      const name = String(r.name || '').trim();
+      if (!name) continue;
+      const id = String(r.id || '').trim() || genId('wc');
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const icon = String(r.icon || '💼').trim() || '💼';
+      const color = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : NOTE_COLORS[1];
+      out.push({ id, name, icon, color, useComm: !!r.useComm });
+    }
+    return out.length ? out : DEFAULT_WORK_CATS.map(c => ({ ...c }));
   }
 
   function sanitizeNoteCats(arr) {
@@ -287,6 +428,17 @@
         note: String(r.note ?? '')
       };
       if (r.clientId) clean.clientId = String(r.clientId).trim();
+      clean.wsId = String(r.wsId || '').trim() || 'ws_ins';
+      if (r.customStatus) clean.customStatus = String(r.customStatus).trim();
+      if (r.customValues && typeof r.customValues === 'object' && !Array.isArray(r.customValues)) {
+        const cv = {};
+        for (const [k, v] of Object.entries(r.customValues)) {
+          const val = String(v ?? '').trim();
+          if (k && val) cv[String(k)] = val;
+        }
+        if (Object.keys(cv).length) clean.customValues = cv;
+      }
+      if (r.workCatId) clean.workCatId = String(r.workCatId).trim();
       if (rateNum != null && Number.isFinite(rateNum)) clean.commRate = rateNum;
       if (status === 'received' && Number.isFinite(recvAmtNum) && recvAmtNum > 0) clean.receivedAmt = recvAmtNum;
       out.push(clean);
@@ -328,6 +480,7 @@
         note: String(r.note ?? '')
       };
       if (r.clientId) clean.clientId = String(r.clientId).trim();
+      clean.wsId = String(r.wsId || '').trim() || 'ws_ins';
       if (r.convertedItemId) clean.convertedItemId = String(r.convertedItemId).trim();
       out.push(clean);
     }
@@ -375,6 +528,12 @@
 
     out.items = sanitizeItems(raw.items);
     out.appointments = sanitizeAppointments(raw.appointments);
+    out.workspaces = sanitizeWorkspaces(raw.workspaces);
+    const validWsIds = new Set(out.workspaces.map(w => w.id));
+    const fbWsId = out.workspaces[0]?.id || 'ws_ins';
+    out.items.forEach(it => { if (!validWsIds.has(it.wsId)) it.wsId = fbWsId; });
+    out.appointments.forEach(ap => { if (!validWsIds.has(ap.wsId)) ap.wsId = fbWsId; });
+    out.workCats = sanitizeWorkCats(raw.workCats);
     out.noteCats = sanitizeNoteCats(raw.noteCats);
     out.notes = sanitizeNotes(raw.notes, out.noteCats);
     return out;
@@ -390,6 +549,8 @@
     if (!s.defaultRates || typeof s.defaultRates !== 'object') s.defaultRates = { fycRate: 20, rycRate: 5 };
     if (!Array.isArray(s.items)) s.items = [];
     if (!Array.isArray(s.appointments)) s.appointments = [];
+    if (!Array.isArray(s.workspaces) || !s.workspaces.length) s.workspaces = sanitizeWorkspaces(null);
+    if (!Array.isArray(s.workCats) || !s.workCats.length) s.workCats = DEFAULT_WORK_CATS.map(c => ({ ...c }));
     if (!Array.isArray(s.noteCats) || !s.noteCats.length) s.noteCats = DEFAULT_NOTE_CATS.map(c => ({ ...c }));
     if (!Array.isArray(s.notes)) s.notes = [];
     return s;
@@ -412,6 +573,13 @@
     return +it.amt || 0;
   }
 
+  function getWorkspaces() {
+    return getStore().workspaces;
+  }
+  function findWorkspace(wsId) {
+    const list = getWorkspaces();
+    return list.find(w => w.id === wsId) || list[0] || DEFAULT_WORKSPACES[0];
+  }
   function findLinkedTx(it) {
     if (!it || !it.txId) return null;
     return B.findTxById(it.txId);
@@ -928,12 +1096,16 @@
       }
     }
 
-    if (calMode === 'all' || calMode === 'appt') {
+    if (calMode !== 'note') {
       for (const ap of store.appointments) {
         if (ap.status === 'cancelled') continue;
+        const ws = findWorkspace(ap.wsId);
+        if (calMode !== 'all' && calMode !== ws.id) continue;
         const over = ap.status === 'planned' && daysBetween(td, ap.date) < 0;
         push(ap.date, {
           source: 'appt',
+          wsId: ws.id,
+          color: ap.status === 'done' ? '' : (over ? '' : ws.color),
           sev: ap.status === 'done' ? 'done' : (over ? 'bad' : 'appt'),
           icon: ap.status === 'done' ? '☑️' : (over ? '🚨' : '🤝'),
           amt: 0,
@@ -941,13 +1113,10 @@
           appt: ap
         });
       }
-    }
-
-    if (calMode !== 'appt' && calMode !== 'note') {
       for (const it of store.items) {
         if (it.policyStage === 'lapsed') continue;
-        if (calMode === 'new' && it.recordType !== 'new') continue;
-        if (calMode === 'renewal' && it.recordType !== 'renewal') continue;
+        const ws = findWorkspace(it.wsId);
+        if (calMode !== 'all' && calMode !== ws.id) continue;
 
         const mDate = itemMoneyDate(it);
         const isRecv = it.status === 'received';
@@ -1029,6 +1198,8 @@
 .fl-bar i.recv{background:#4ade80}
 .fl-bar i.pend{background:#fbbf24}
 .fl-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.fl-ws-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.fl-ws-bar button{flex:0 0 auto;min-height:38px;padding:6px 12px;font-size:.84rem;border-radius:99px;white-space:nowrap}
 .fl-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
 .fl-tabs button{min-height:40px;padding:6px 4px;font-size:.82rem;border-radius:11px;white-space:nowrap}
 .fl-pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -1136,11 +1307,20 @@
       <button type="button" id="flCloseEdit" aria-label="ปิดหน้าต่าง">✕</button>
     </div>
     <form id="flEditForm">
-      <div class="fl-type-tabs">
+      <div id="flRtypeTabs" class="fl-type-tabs">
         <button type="button" data-fl-rtype="new" id="flRtypeNew">🛡️ FYP/FYC</button>
         <button type="button" data-fl-rtype="renewal" id="flRtypeRen">🔁 ต่ออายุ RYC</button>
         <button type="button" data-fl-rtype="other" id="flRtypeOth">💼 รายได้อื่น</button>
       </div>
+      <div class="two" style="margin-bottom:6px">
+        <label>สายงาน (Workspace)<select id="flItemWsSel"></select></label>
+        <label id="flCustomStatusWrap" style="display:none">สถานะงาน<select id="flCustomStatusSel"></select></label>
+      </div>
+      <div id="flGenWorkCatRow" class="two" style="display:none;margin-bottom:6px">
+        <label>กลุ่มงาน / ประเภทรายได้<select id="flWorkCatSel"></select></label>
+        <div style="display:flex;align-items:flex-end"><button type="button" id="flOpenWcFromEdit" class="sm" style="width:100%;min-height:46px">⚙️ จัดการกลุ่มงาน</button></div>
+      </div>
+      <div id="flCustomFieldsWrap"></div>
 
       <label><span id="flTitleLbl">แบบประกัน / ชื่อแผน *</span><input id="flTitle" type="text" placeholder="เช่น ประกันสุขภาพเหมาจ่าย, สะสมทรัพย์ 20/10" required></label>
       <div class="two">
@@ -1268,7 +1448,7 @@
     <div class="fl-day-sheet-actions">
       <button type="button" id="flDsAddNote" class="on">📝 บันทึกส่วนตัว</button>
       <button type="button" id="flDsAddAppt">🤝 นัดลูกค้า</button>
-      <button type="button" id="flDsAddCase">🛡️ FYP/FYC</button>
+      <button type="button" id="flDsAddCase">💼 เพิ่มงาน</button>
     </div>
     <div id="flDaySheetBody"></div>
   </div>
@@ -1328,6 +1508,78 @@
   </div>
 </div>
 
+<!-- Custom Work Categories Modal (for General / Multi-Profession Mode) -->
+<div id="flWorkCatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flWcTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="flWcTitle">⚙️ จัดการกลุ่มงาน / ประเภทรายได้</h2>
+      <button type="button" id="flCloseWc" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="flWcForm" style="margin-bottom:12px">
+      <div class="two">
+        <label>ชื่อกลุ่มงาน *<input id="flWcName" type="text" placeholder="เช่น งานออกแบบ, ขายออนไลน์, เวรคลินิก" required></label>
+        <label>ไอคอน (Emoji)<input id="flWcIcon" type="text" value="💼" maxlength="4"></label>
+      </div>
+      <div style="margin-top:8px">
+        <span class="mute" style="font-size:.82rem">สีประจำกลุ่มงาน</span>
+        <div id="flWcSwatches" class="fl-cat-swatches"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="flWcUseComm"><span>คำนวณรายได้จาก % คอมมิชชัน (มียอดขายตั้งต้น × %)</span></label>
+      <div class="two" style="margin-top:10px">
+        <button type="button" id="flWcReset">ล้างฟอร์ม</button>
+        <button type="submit" id="flWcSubmitBtn" class="on">+ เพิ่มกลุ่มงาน</button>
+      </div>
+    </form>
+    <div class="sec-title" style="margin-top:8px">กลุ่มงานทั้งหมด</div>
+    <div id="flWcList"></div>
+  </div>
+</div>
+
+<!-- Workspace Manager Modal (Add/Edit/Delete Workspaces + Feature Toggles + Custom Fields) -->
+<div id="flWsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flWsTitle">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-head">
+      <h2 id="flWsTitle">⚙️ จัดการสายงาน (Workspaces)</h2>
+      <button type="button" id="flCloseWs" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div id="flWsList" style="margin-bottom:12px"></div>
+    <form id="flWsForm" style="border-top:1px solid var(--line);padding-top:10px">
+      <div class="sec-title" id="flWsFormTitle" style="margin-top:0">+ สร้างสายงานใหม่</div>
+      <div class="two">
+        <label>ชื่อสายงาน *<input id="flWsName" type="text" placeholder="เช่น ขายของ, คลินิก, ออกแบบ" required></label>
+        <label>ไอคอน (Emoji)<input id="flWsIcon" type="text" value="💼" maxlength="4"></label>
+      </div>
+      <label>แม่แบบตั้งต้น (Preset)<select id="flWsPreset">${Object.entries(WORKSPACE_PRESETS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+      <div style="margin-top:8px">
+        <span class="mute" style="font-size:.82rem">สีประจำสายงาน (แสดงบนปฏิทินรวม)</span>
+        <div id="flWsSwatches" class="fl-cat-swatches"></div>
+      </div>
+      <div class="sec-title" style="margin:10px 0 4px">เปิด-ปิดฟีเจอร์ในสายงานนี้</div>
+      <div class="two">
+        <label class="check" style="margin-top:4px"><input type="checkbox" id="flWsFeatAppt"><span>🤝 นัดหมายลูกค้า</span></label>
+        <label class="check" style="margin-top:4px"><input type="checkbox" id="flWsFeatComm"><span>📊 คำนวณ % คอมฯ</span></label>
+        <label class="check" style="margin-top:4px"><input type="checkbox" id="flWsFeatRen"><span>🔁 แจ้งเตือนปีต่อ</span></label>
+        <label class="check" style="margin-top:4px"><input type="checkbox" id="flWsFeatPol"><span>🛡️ ฟิลด์ประกัน (FYP)</span></label>
+      </div>
+      <label>สถานะงาน (คั่นด้วยลูกน้ำ ,)<input id="flWsStatuses" type="text" placeholder="เช่น รอดำเนินการ, กำลังทำ, เสร็จแล้ว"></label>
+      <div class="sec-title" style="margin:10px 0 4px">ฟิลด์กำหนดเอง (Custom Fields)</div>
+      <div id="flWsFieldsList"></div>
+      <div class="two" style="margin-top:6px">
+        <input id="flWsNewFldLbl" type="text" placeholder="ชื่อฟิลด์ใหม่ เช่น เลขพัสดุ, กะเวร">
+        <select id="flWsNewFldType"><option value="text">ข้อความ</option><option value="number">ตัวเลข</option><option value="date">วันที่</option><option value="select">ตัวเลือก (Dropdown)</option></select>
+      </div>
+      <div id="flWsNewFldOptWrap" style="display:none;margin-top:6px">
+        <input id="flWsNewFldOpts" type="text" placeholder="ตัวเลือกคั่นด้วยลูกน้ำ เช่น เช้า, บ่าย, ดึก, OT">
+      </div>
+      <p style="margin:6px 0"><button type="button" id="flWsAddFldBtn" class="sm" style="width:100%">+ เพิ่มฟิลด์ลงสายงานนี้</button></p>
+      <div class="two" style="margin-top:12px">
+        <button type="button" id="flWsResetBtn">ล้างฟอร์ม</button>
+        <button type="submit" id="flWsSubmitBtn" class="on">บันทึกสายงาน</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Revert Received Modal -->
 <div id="flRevertModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flRevTitle">
   <div class="modal-box">
@@ -1343,7 +1595,233 @@
   }
 
   // ---------- Modal Sync & Handlers ----------
+  function findWorkCat(wcId) {
+    const store = getStore();
+    return store.workCats.find(c => c.id === wcId) || store.workCats[0] || DEFAULT_WORK_CATS[0];
+  }
+
+  function syncWorkCatSelect(preferId) {
+    const sel = document.getElementById('flWorkCatSel');
+    if (!sel) return;
+    const store = getStore();
+    const cur = preferId || sel.value;
+    const valid = store.workCats.some(c => c.id === cur) ? cur : (store.workCats[0]?.id || 'wc_proj');
+    sel.innerHTML = store.workCats.map(c => `<option value="${B.esc(c.id)}" ${c.id === valid ? 'selected' : ''}>${B.esc(c.icon)} ${B.esc(c.name)}</option>`).join('');
+  }
+
+  function renderWorkCatModalContent() {
+    const store = getStore();
+    document.getElementById('flWcSwatches').innerHTML = NOTE_COLORS.map(hex =>
+      `<button type="button" class="fl-cat-swatch${selectedWcColor === hex ? ' on' : ''}" data-fl-wccolor="${hex}" style="background:${hex}" aria-label="${hex}"></button>`
+    ).join('');
+    document.getElementById('flWcSubmitBtn').textContent = editingWorkCatId ? 'บันทึกการแก้ไขกลุ่มงาน' : '+ เพิ่มกลุ่มงาน';
+    document.getElementById('flWcList').innerHTML = store.workCats.map(c => {
+      const cnt = store.items.filter(i => i.workCatId === c.id).length;
+      const delKey = 'wc:' + c.id;
+      return `<div class="fl-cat-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+          <span class="fl-dot" style="background:${B.esc(c.color)};width:12px;height:12px;flex-shrink:0"></span>
+          <div><b>${B.esc(c.icon)} ${B.esc(c.name)}</b> <span class="mute">(${cnt})</span>${c.useComm ? ' <span class="badge">% คอมฯ</span>' : ''}</div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="sm" data-fl-wcedit="${B.esc(c.id)}">แก้</button>
+          ${store.workCats.length > 1 ? `<button type="button" class="sm ${armedDelKey === delKey ? 'danger' : ''}" data-fl-wcdel="${B.esc(c.id)}">${armedDelKey === delKey ? 'ยืนยันลบ' : 'ลบ'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openWorkCatModal() {
+    editingWorkCatId = null;
+    armedDelKey = null;
+    selectedWcColor = NOTE_COLORS[1];
+    document.getElementById('flWcName').value = '';
+    document.getElementById('flWcIcon').value = '💼';
+    document.getElementById('flWcUseComm').checked = false;
+    renderWorkCatModalContent();
+    document.getElementById('flWorkCatModal').classList.add('show');
+  }
+
+  function closeWorkCatModal() {
+    document.getElementById('flWorkCatModal').classList.remove('show');
+    editingWorkCatId = null;
+  }
+
+  function submitWorkCatForm() {
+    const name = document.getElementById('flWcName').value.trim();
+    const icon = document.getElementById('flWcIcon').value.trim() || '💼';
+    const useComm = document.getElementById('flWcUseComm').checked;
+    if (!name) return;
+    const store = getStore();
+    let newId = editingWorkCatId;
+    if (editingWorkCatId) {
+      const c = store.workCats.find(x => x.id === editingWorkCatId);
+      if (c) { c.name = name; c.icon = icon; c.color = selectedWcColor; c.useComm = useComm; }
+    } else {
+      newId = genId('wc');
+      store.workCats.push({ id: newId, name, icon, color: selectedWcColor, useComm });
+    }
+    editingWorkCatId = null;
+    document.getElementById('flWcName').value = '';
+    document.getElementById('flWcIcon').value = '💼';
+    document.getElementById('flWcUseComm').checked = false;
+    commitCfg();
+    renderWorkCatModalContent();
+    syncWorkCatSelect(newId);
+    syncEditTypeUI();
+    B.render(1);
+    B.status('บันทึกกลุ่มงานแล้ว', 'good');
+  }
+
+  function syncItemWsSelect(preferId) {
+    const sel = document.getElementById('flItemWsSel');
+    if (!sel) return;
+    const list = getWorkspaces();
+    const cur = preferId || sel.value;
+    const valid = list.some(w => w.id === cur) ? cur : (list[0]?.id || 'ws_ins');
+    sel.innerHTML = list.map(w => `<option value="${B.esc(w.id)}" ${w.id === valid ? 'selected' : ''}>${B.esc(w.icon)} ${B.esc(w.name)}</option>`).join('');
+  }
+
+  function renderCustomFieldsInputs(ws, vals) {
+    const box = document.getElementById('flCustomFieldsWrap');
+    if (!box) return;
+    const fields = ws?.fields || [];
+    if (!fields.length) { box.innerHTML = ''; return; }
+    const vMap = vals || {};
+    box.innerHTML = `<div class="two">` + fields.map(f => {
+      const cur = vMap[f.id] ?? '';
+      if (f.type === 'select') {
+        const optsHtml = `<option value="">— เลือก —</option>` + (f.options || []).map(o => `<option value="${B.esc(o)}" ${o === cur ? 'selected' : ''}>${B.esc(o)}</option>`).join('');
+        return `<label>${B.esc(f.label)}<select data-fl-cf="${B.esc(f.id)}">${optsHtml}</select></label>`;
+      }
+      const tp = f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : 'text');
+      return `<label>${B.esc(f.label)}<input type="${tp}" data-fl-cf="${B.esc(f.id)}" value="${B.esc(cur)}"${f.type === 'number' ? ' inputmode="decimal" step="any"' : ''}></label>`;
+    }).join('') + `</div>`;
+  }
+
+  function collectCustomFieldsValues() {
+    const out = {};
+    document.querySelectorAll('#flCustomFieldsWrap [data-fl-cf]').forEach(el => {
+      const k = el.getAttribute('data-fl-cf');
+      const v = String(el.value || '').trim();
+      if (k && v) out[k] = v;
+    });
+    return out;
+  }
+
+  function renderWsDraftFields() {
+    const box = document.getElementById('flWsFieldsList');
+    if (!box) return;
+    if (!wsDraftFields.length) {
+      box.innerHTML = '<div class="mute" style="font-size:.8rem">ยังไม่มีฟิลด์กำหนดเอง (ใช้ฟิลด์พื้นฐาน: ชื่องาน, วันที่, ยอดเงิน)</div>';
+      return;
+    }
+    const tpLbl = { text: 'ข้อความ', number: 'ตัวเลข', date: 'วันที่', select: 'ตัวเลือก' };
+    box.innerHTML = wsDraftFields.map((f, idx) => `<div class="fl-cat-row" style="padding:5px 0">
+      <div style="min-width:0;flex:1;font-size:.84rem"><b>${B.esc(f.label)}</b> <span class="badge">${tpLbl[f.type] || f.type}</span>${f.type === 'select' && f.options?.length ? `<div class="mute" style="font-size:.74rem">${B.esc(f.options.join(', '))}</div>` : ''}</div>
+      <button type="button" class="sm bad" data-fl-wsrmfld="${idx}">ลบ</button>
+    </div>`).join('');
+  }
+
+  function renderWsModalContent() {
+    const list = getWorkspaces();
+    const store = getStore();
+    document.getElementById('flWsList').innerHTML = list.map(w => {
+      const cnt = store.items.filter(i => i.wsId === w.id).length;
+      const dk = 'ws:' + w.id;
+      return `<div class="fl-cat-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+          <span class="fl-dot" style="background:${B.esc(w.color)};width:12px;height:12px;flex-shrink:0"></span>
+          <div><b>${B.esc(w.icon)} ${B.esc(w.name)}</b> <span class="mute">(${cnt} รายการ · ${w.fields.length} ฟิลด์)</span></div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="sm" data-fl-wsedit="${B.esc(w.id)}">แก้</button>
+          ${list.length > 1 ? `<button type="button" class="sm ${armedDelKey === dk ? 'danger' : ''}" data-fl-wsdel="${B.esc(w.id)}">${armedDelKey === dk ? 'ยืนยันลบ' : 'ลบ'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('flWsSwatches').innerHTML = NOTE_COLORS.map(hex =>
+      `<button type="button" class="fl-cat-swatch${selectedWsColor === hex ? ' on' : ''}" data-fl-wscolor="${hex}" style="background:${hex}" aria-label="${hex}"></button>`
+    ).join('');
+    document.getElementById('flWsFormTitle').textContent = editingWsId ? '✏️ แก้ไขสายงาน' : '+ สร้างสายงานใหม่';
+    document.getElementById('flWsSubmitBtn').textContent = editingWsId ? 'บันทึกการแก้ไขสายงาน' : '+ เพิ่มสายงาน';
+    renderWsDraftFields();
+  }
+
+  function applyPresetToWsForm(presetKey) {
+    const p = WORKSPACE_PRESETS[presetKey] || WORKSPACE_PRESETS.sales;
+    document.getElementById('flWsFeatAppt').checked = !!p.features.appointments;
+    document.getElementById('flWsFeatComm').checked = !!p.features.commission;
+    document.getElementById('flWsFeatRen').checked = !!p.features.renewal;
+    document.getElementById('flWsFeatPol').checked = !!p.features.policyFields;
+    document.getElementById('flWsStatuses').value = p.statuses.join(', ');
+    wsDraftFields = p.fields.map(f => ({ ...f, options: [...(f.options || [])] }));
+    renderWsDraftFields();
+  }
+
+  function openWsModal(editId = null) {
+    armedDelKey = null;
+    const w = editId ? findWorkspace(editId) : null;
+    editingWsId = w ? w.id : null;
+    selectedWsColor = w ? w.color : NOTE_COLORS[0];
+    document.getElementById('flWsName').value = w ? w.name : '';
+    document.getElementById('flWsIcon').value = w ? w.icon : '💼';
+    document.getElementById('flWsPreset').value = w ? (w.preset || 'sales') : 'sales';
+    if (w) {
+      document.getElementById('flWsFeatAppt').checked = !!w.features.appointments;
+      document.getElementById('flWsFeatComm').checked = !!w.features.commission;
+      document.getElementById('flWsFeatRen').checked = !!w.features.renewal;
+      document.getElementById('flWsFeatPol').checked = !!w.features.policyFields;
+      document.getElementById('flWsStatuses').value = (w.statuses || []).join(', ');
+      wsDraftFields = (w.fields || []).map(f => ({ ...f, options: [...(f.options || [])] }));
+    } else {
+      applyPresetToWsForm('sales');
+    }
+    renderWsModalContent();
+    document.getElementById('flWsModal').classList.add('show');
+  }
+
+  function closeWsModal() {
+    document.getElementById('flWsModal').classList.remove('show');
+    editingWsId = null;
+  }
+
+  function submitWsForm() {
+    const name = document.getElementById('flWsName').value.trim();
+    if (!name) return;
+    const icon = document.getElementById('flWsIcon').value.trim() || '💼';
+    const preset = document.getElementById('flWsPreset').value;
+    const features = {
+      appointments: document.getElementById('flWsFeatAppt').checked,
+      commission: document.getElementById('flWsFeatComm').checked,
+      renewal: document.getElementById('flWsFeatRen').checked,
+      policyFields: document.getElementById('flWsFeatPol').checked
+    };
+    const statuses = document.getElementById('flWsStatuses').value.split(',').map(s => s.trim()).filter(Boolean);
+    const store = getStore();
+    const entry = {
+      id: editingWsId || genId('ws'),
+      name, icon, color: selectedWsColor, preset, features,
+      statuses: statuses.length ? statuses : ['รอดำเนินการ', 'เสร็จแล้ว'],
+      fields: wsDraftFields.map(f => ({ ...f, options: [...(f.options || [])] }))
+    };
+    const idx = editingWsId ? store.workspaces.findIndex(x => x.id === editingWsId) : -1;
+    if (idx >= 0) store.workspaces[idx] = entry;
+    else store.workspaces.push(entry);
+    commitCfg();
+    closeWsModal();
+    activeWsTab = entry.id;
+    B.render(1);
+    B.status(idx >= 0 ? `อัปเดตสายงาน "${entry.name}" แล้ว` : `สร้างสายงาน "${entry.name}" แล้ว`, 'good');
+  }
+
   function syncEditTypeUI() {
+    const genMode = isGeneralMode();
+    const rTabs = document.getElementById('flRtypeTabs');
+    const wcRow = document.getElementById('flGenWorkCatRow');
+    if (rTabs) rTabs.style.display = genMode ? 'none' : 'grid';
+    if (wcRow) wcRow.style.display = genMode ? 'grid' : 'none';
+
     document.getElementById('flRtypeNew').className = editRecordType === 'new' ? 'on' : '';
     document.getElementById('flRtypeRen').className = editRecordType === 'renewal' ? 'on' : '';
     document.getElementById('flRtypeOth').className = editRecordType === 'other' ? 'on' : '';
@@ -1353,6 +1831,38 @@
     const stageWrap = document.getElementById('flStageWrap');
     const yearWrap = document.getElementById('flYearWrap');
     const sumWrap = document.getElementById('flSumWrap');
+
+    const selWs = findWorkspace(document.getElementById('flItemWsSel')?.value);
+    const isPolWs = !!selWs.features.policyFields;
+    const useCommWs = !!selWs.features.commission;
+    if (rTabs) rTabs.style.display = isPolWs ? 'grid' : 'none';
+    if (wcRow) wcRow.style.display = 'none';
+    const csWrap = document.getElementById('flCustomStatusWrap');
+    if (csWrap) csWrap.style.display = (!isPolWs && selWs.statuses?.length) ? 'block' : 'none';
+
+    if (!isPolWs) {
+      editRecordType = useCommWs ? 'new' : 'other';
+      insMeta.style.display = useCommWs ? 'block' : 'none';
+      otherWrap.style.display = useCommWs ? 'none' : 'block';
+      document.getElementById('flTitleLbl').textContent = 'ชื่องาน / รายการ *';
+      document.getElementById('flDueLbl').textContent = 'วันที่ / ครบกำหนด *';
+      document.getElementById('flPayLbl').textContent = 'คาดว่าเงินเข้าวันที่';
+      document.getElementById('flWorkDoneLbl').textContent = 'ทำงาน/ส่งมอบเสร็จแล้ว';
+      if (useCommWs) {
+        stageWrap.style.display = 'none';
+        yearWrap.style.display = 'none';
+        sumWrap.style.display = 'none';
+        document.getElementById('flPremLbl').textContent = 'ยอดขาย / มูลค่างานตั้งต้น (บาท)';
+        document.getElementById('flRateLbl').textContent = '% คอมมิชชัน / ส่วนแบ่ง';
+        document.getElementById('flAmtLbl').textContent = 'รายได้คาดว่าจะได้รับ (บาท)';
+        document.getElementById('flRatePresets').innerHTML =
+          `<span class="mute" style="font-size:.75rem;align-self:center;margin-right:2px">เลือก % เร็ว:</span>` +
+          FYC_RATE_PRESETS.map(r => `<button type="button" data-fl-rate="${r}">${r}%</button>`).join('');
+      }
+      document.getElementById('flAmt').required = false;
+      document.getElementById('flOtherAmt').required = !useCommWs;
+      return;
+    }
 
     if (editRecordType === 'other') {
       insMeta.style.display = 'none';
@@ -1409,9 +1919,10 @@
     editFromApptId = pf?.fromApptId || null;
 
     editRecordType = it ? it.recordType : (pf?.recordType || 'new');
+    const titleWs = findWorkspace(it ? it.wsId : (pf?.wsId || (activeWsTab !== 'cal' ? activeWsTab : getWorkspaces()[0]?.id || 'ws_ins')));
     document.getElementById('flEditTitle').textContent = it
-      ? `แก้ไข${RECORD_TYPES[it.recordType]?.label || 'รายการ'}`
-      : (pf?.mode === 'renewalNext' ? '🔁 สร้างกำหนดต่ออายุ RYC ปีถัดไป' : (pf?.fromApptId ? '🔄 เปิดเคส FYP/FYC จากนัดพบ' : 'บันทึกเคส / FYP / FYC / RYC'));
+      ? `แก้ไขรายการ (${titleWs.icon} ${titleWs.name})`
+      : (pf?.mode === 'renewalNext' ? '🔁 สร้างกำหนดต่ออายุ RYC ปีถัดไป' : (pf?.fromApptId ? '🔄 เปิดงานจากนัดหมาย' : `${titleWs.icon} เพิ่มรายการ${titleWs.name}`));
 
     const td = B.today();
     const dDefault = pf?.dueDate || (prefillDate && isIsoDate(prefillDate) ? prefillDate : (selectedDay && selectedDay.startsWith(B.getMonth()) ? selectedDay : td));
@@ -1468,6 +1979,15 @@
       linkedBox.style.display = 'none';
     }
 
+    const initWsId = it ? it.wsId : (pf?.wsId || (activeWsTab !== 'cal' ? activeWsTab : getWorkspaces()[0]?.id || 'ws_ins'));
+    syncItemWsSelect(initWsId);
+    const curWsObj = findWorkspace(initWsId);
+    const csSel = document.getElementById('flCustomStatusSel');
+    if (csSel) {
+      const curSt = it ? (it.customStatus || curWsObj.statuses[0] || '') : (curWsObj.statuses[0] || '');
+      csSel.innerHTML = (curWsObj.statuses || []).map(s => `<option value="${B.esc(s)}" ${s === curSt ? 'selected' : ''}>${B.esc(s)}</option>`).join('');
+    }
+    renderCustomFieldsInputs(curWsObj, it?.customValues || {});
     syncEditTypeUI();
     document.getElementById('flEditMsg').textContent = '';
     document.getElementById('flEditModal').classList.add('show');
@@ -1547,6 +2067,11 @@
     const linkedCl = (entry.client && window.SearchCRM?.ensureClientByName) ? window.SearchCRM.ensureClientByName(entry.client, entry.phone, true) : null;
     if (linkedCl) entry.clientId = linkedCl.id;
     else if (editClientId) entry.clientId = editClientId;
+    entry.wsId = document.getElementById('flItemWsSel')?.value || (prev?.wsId) || getWorkspaces()[0]?.id || 'ws_ins';
+    const csVal = document.getElementById('flCustomStatusSel')?.value;
+    if (!findWorkspace(entry.wsId).features.policyFields && csVal) entry.customStatus = csVal;
+    const cfVals = collectCustomFieldsValues();
+    if (Object.keys(cfVals).length) entry.customValues = cfVals;
     if (commRate != null) entry.commRate = commRate;
     if (prev && prev.receivedAmt) entry.receivedAmt = prev.receivedAmt;
 
@@ -1606,6 +2131,7 @@
     const pf = prefillObj || null;
     editingApptId = ap ? ap.id : null;
     editApptClientId = ap ? (ap.clientId || '') : (pf?.clientId || '');
+    editingApptWsId = ap ? (ap.wsId || 'ws_ins') : (pf?.wsId || (activeWsTab !== 'cal' ? activeWsTab : getWorkspaces()[0]?.id || 'ws_ins'));
 
     document.getElementById('flApptTitle').textContent = ap ? 'แก้ไขนัดพบลูกค้า' : '🤝 บันทึกนัดพบลูกค้า';
     const td = B.today();
@@ -1665,7 +2191,8 @@
       status: document.getElementById('flApStatus').value,
       estFyp: Math.max(0, round2(+document.getElementById('flApEstFyp').value || 0)),
       remindDays: Math.max(0, Math.min(30, Math.floor(+document.getElementById('flApRemind').value || 0))),
-      note: document.getElementById('flApNote').value.trim()
+      note: document.getElementById('flApNote').value.trim(),
+      wsId: editingApptWsId || 'ws_ins'
     };
     const linkedApCl = (entry.client && window.SearchCRM?.ensureClientByName) ? window.SearchCRM.ensureClientByName(entry.client, entry.phone, true) : null;
     if (linkedApCl) entry.clientId = linkedApCl.id;
@@ -1913,11 +2440,17 @@
     const selItems = [...selItemsMap.values()];
 
     document.getElementById('flDaySheetTitle').textContent = `📌 ${B.fmtThaiDate(iso)}`;
+    const wsGroupsHtml = getWorkspaces().map(w => {
+      const wAppts = selAppts.filter(a => (a.wsId || 'ws_ins') === w.id);
+      const wItems = selItems.filter(i => (i.wsId || 'ws_ins') === w.id);
+      if (!wAppts.length && !wItems.length) return '';
+      return `<div class="sec-title" style="margin-top:8px;color:${B.esc(w.color)}">${B.esc(w.icon)} ${B.esc(w.name)} (${wAppts.length + wItems.length})</div>` +
+        wAppts.map(renderApptCard).join('') + wItems.map(renderItemCard).join('');
+    }).join('');
     document.getElementById('flDaySheetBody').innerHTML =
-      (selNotes.length ? `<div class="sec-title" style="margin-top:0">📝 บันทึกส่วนตัว (${selNotes.length})</div>${selNotes.map(renderNoteCard).join('')}` : '') +
-      (selAppts.length ? `<div class="sec-title" style="margin-top:8px">🤝 นัดพบลูกค้า (${selAppts.length})</div>${selAppts.map(renderApptCard).join('')}` : '') +
-      (selItems.length ? `<div class="sec-title" style="margin-top:8px">💼 เคส FYP/FYC · RYC (${selItems.length})</div>${selItems.map(renderItemCard).join('')}` : '') +
-      (!selNotes.length && !selAppts.length && !selItems.length ? '<div class="mute" style="text-align:center;padding:12px 0">วันนี้ยังว่างอยู่ — แตะปุ่มด้านบนเพื่อจดบันทึกได้เลยครับ</div>' : '');
+      wsGroupsHtml +
+      (selNotes.length ? `<div class="sec-title" style="margin-top:8px">📝 บันทึกส่วนตัว (${selNotes.length})</div>${selNotes.map(renderNoteCard).join('')}` : '') +
+      (!wsGroupsHtml && !selNotes.length ? '<div class="mute" style="text-align:center;padding:12px 0">วันนี้ยังว่างอยู่ — แตะปุ่มด้านบนเพื่อจดบันทึกหรือเพิ่มงานได้เลยครับ</div>' : '');
 
     document.getElementById('flDaySheet').classList.add('show');
   }
@@ -2110,7 +2643,11 @@
     const delKey = 'item:' + it.id;
 
     const comLbl = it.recordType === 'new' ? 'FYC' : (it.recordType === 'renewal' ? 'RYC' : 'รายได้');
-    const typeBadge = `<span class="badge ${it.recordType === 'new' ? 'fl-badge-blue' : ''}">${rt.icon} ${rt.label}${it.recordType === 'renewal' ? ` ปี ${it.policyYear}` : ''}</span>`;
+    const itemWs = findWorkspace(it.wsId);
+    const typeBadge = `<span class="badge" style="background:${B.esc(itemWs.color)}22;color:${B.esc(itemWs.color)};font-weight:600">${B.esc(itemWs.icon)} ${B.esc(itemWs.name)}</span>${itemWs.features.policyFields ? ` <span class="badge ${it.recordType === 'new' ? 'fl-badge-blue' : ''}">${rt.label}${it.recordType === 'renewal' ? ` ปี ${it.policyYear}` : ''}</span>` : (it.customStatus ? ` <span class="badge">${B.esc(it.customStatus)}</span>` : '')}`;
+    const cfSummary = (it.customValues && itemWs.fields?.length)
+      ? itemWs.fields.map(f => it.customValues[f.id] ? `${f.label}: ${it.customValues[f.id]}` : '').filter(Boolean).join(' · ')
+      : '';
     const statusBadge = isLapsed
       ? `<span class="badge badge-bad">ยกเลิก/ไม่ผ่าน</span>`
       : (isRecv
@@ -2136,7 +2673,7 @@
         <div style="min-width:0;flex:1">
           <div style="font-weight:700">${B.esc(it.title)}${it.client ? ` · <button type="button" class="fl-client-link" data-crm-client="${B.esc(it.client)}">${B.esc(it.client)}</button>` : ''}${it.policyNo ? ` <span class="mute" style="font-weight:400">#${B.esc(it.policyNo)}</span>` : ''}</div>
           <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${typeBadge}${statusBadge}${stageBadge}${missBadge}</div>
-          <div class="mute" style="margin-top:4px">${premLine}${dateLine} · ${B.esc(it.way)}${it.note ? ` · ${B.esc(it.note)}` : ''}</div>
+          <div class="mute" style="margin-top:4px">${premLine}${cfSummary ? `${B.esc(cfSummary)}<br>` : ''}${dateLine} · ${B.esc(it.way)}${it.note ? ` · ${B.esc(it.note)}` : ''}</div>
         </div>
         <div style="text-align:right;white-space:nowrap">
           <div class="mute" style="font-size:.7rem">${comLbl}</div>
@@ -2264,42 +2801,25 @@
     const selAppts = [...selApptsMap.values()].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
     const selItems = [...selItemsMap.values()];
 
+    const wsPills = getWorkspaces().map(w =>
+      `<button type="button" data-fl-calmode="${B.esc(w.id)}" class="${calMode === w.id ? 'on' : ''}">${B.esc(w.icon)} ${B.esc(w.name)}</button>`
+    ).join('');
     return `<div class="card">
       <div class="fl-toolbar">
         <div class="fl-pills">
           <button type="button" data-fl-calmode="all" class="${calMode === 'all' ? 'on' : ''}">ทั้งหมด</button>
+          ${wsPills}
           <button type="button" data-fl-calmode="note" class="${calMode === 'note' ? 'on' : ''}">📝 บันทึก</button>
-          <button type="button" data-fl-calmode="appt" class="${calMode === 'appt' ? 'on' : ''}">🤝 นัดพบ</button>
-          <button type="button" data-fl-calmode="new" class="${calMode === 'new' ? 'on' : ''}">🛡️ FYP/FYC</button>
-          <button type="button" data-fl-calmode="renewal" class="${calMode === 'renewal' ? 'on' : ''}">🔁 RYC</button>
-          <button type="button" data-fl-calmode="pay" class="${calMode === 'pay' ? 'on' : ''}">💰 เงินเข้า</button>
         </div>
-        <button type="button" id="flManageCats" class="sm">⚙️ หมวดหมู่</button>
+        <button type="button" id="flManageCats" class="sm">⚙️ หมวดบันทึก</button>
       </div>
-      <div class="mute" style="font-size:.76rem;margin-bottom:6px">💡 แตะวันที่บนปฏิทินเพื่อดูรายการและจดบันทึกได้ทันที</div>
+      <div class="mute" style="font-size:.76rem;margin-bottom:6px">💡 แตะวันที่ใดก็ได้บนปฏิทินเพื่อดูรายการแยกตามสายงานและอัปเดตสถานะได้ทันที</div>
       <div class="fl-cal-dow">${DOW_TH.map(x => `<div>${x}</div>`).join('')}</div>
       <div class="fl-cal-grid">${cells.join('')}</div>
       <div class="fl-legend">
-        <span><i class="fl-dot" style="background:var(--ac)"></i>บันทึกส่วนตัว</span>
-        <span><i class="fl-dot appt"></i>นัดพบลูกค้า</span>
-        <span><i class="fl-dot info"></i>FYP/FYC</span>
-        <span><i class="fl-dot warn"></i>RYC/รอเข้า</span>
-        <span><i class="fl-dot good"></i>เข้าแล้ว</span>
+        ${getWorkspaces().map(w => `<span><i class="fl-dot" style="background:${B.esc(w.color)}"></i>${B.esc(w.name)}</span>`).join('')}
+        <span><i class="fl-dot good"></i>รับเงินแล้ว</span>
       </div>
-    </div>
-    <div class="card">
-      <div class="row" style="border:0;padding:0;margin-bottom:8px;flex-wrap:wrap">
-        <h2 style="margin:0">📌 วันที่ ${B.esc(B.fmtThaiDate(selectedDay))}</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="sm on" data-fl-newnote="${selectedDay}">+ บันทึก</button>
-          <button type="button" class="sm" data-fl-newappt="${selectedDay}">+ นัดลูกค้า</button>
-          <button type="button" class="sm" data-fl-new="${selectedDay}">+ FYP/FYC</button>
-        </div>
-      </div>
-      ${selNotes.length ? `<div class="sec-title" style="margin-top:4px">📝 บันทึกส่วนตัว (${selNotes.length})</div>${selNotes.map(renderNoteCard).join('')}` : ''}
-      ${selAppts.length ? `<div class="sec-title" style="margin-top:8px">🤝 นัดพบลูกค้า (${selAppts.length})</div>${selAppts.map(renderApptCard).join('')}` : ''}
-      ${selItems.length ? `<div class="sec-title" style="margin-top:8px">💼 เคส FYP/FYC · RYC · รายได้ (${selItems.length})</div>${selItems.map(renderItemCard).join('')}` : ''}
-      ${(!selNotes.length && !selAppts.length && !selItems.length) ? '<div class="mute">ยังไม่มีบันทึก นัดพบ หรือรายการในวันที่เลือก</div>' : ''}
     </div>`;
   }
 
@@ -2581,63 +3101,109 @@
     </div>`;
   }
 
-  function renderView() {
-    const ym = B.getMonth();
+  function renderWorkspaceScopedView(ws, ym) {
+    const store = getStore();
     const yr = ym.slice(0, 4);
-    const st = stats(ym);
-    const ytd = calcPeriodStats(yr);
-    const alerts = getAlerts(B.today());
+    const items = store.items.filter(it => (it.wsId || 'ws_ins') === ws.id);
+    const appts = store.appointments.filter(ap => (ap.wsId || 'ws_ins') === ws.id);
+    const inM = d => String(d || '').startsWith(ym);
+    let mRecv = 0, mPend = 0, mFyp = 0, yRecv = 0;
+    for (const it of items) {
+      if (it.policyStage === 'lapsed') continue;
+      const md = itemMoneyDate(it);
+      const amt = itemActualAmt(it);
+      if (md.startsWith(yr) && it.status === 'received') yRecv += amt;
+      if (inM(md)) {
+        if (it.status === 'received') mRecv += amt;
+        else mPend += +it.amt || 0;
+        if (it.recordType === 'new') mFyp += +it.premium || 0;
+      }
+    }
+    const mAppts = appts.filter(a => a.status !== 'cancelled' && inM(a.date));
+    const mApptDone = mAppts.filter(a => a.status === 'done').length;
 
-    const recvPc = st.goal > 0 ? Math.min(100, st.received / st.goal * 100) : 0;
-    const pendPc = st.goal > 0 ? Math.min(Math.max(0, 100 - recvPc), st.pending / st.goal * 100) : 0;
-
-    const notifyLabel = !notifySupported()
-      ? '🔕 ไม่รองรับแจ้งเตือน'
-      : (Notification.permission === 'denied'
-        ? '🔕 แจ้งเตือนถูกบล็อก'
-        : (isNotifyEnabled() ? '🔔 แจ้งเตือน: เปิด' : '🔕 เปิดแจ้งเตือน'));
-
-    const heroCard = `<div class="card hero hero-fl">
-      ผลงานสายประกันชีวิต · ${B.esc(B.ymToThai(ym))}
-      <big>${B.fmt(st.received)} / ${B.fmt(st.goal)} ฿</big>
+    const wsHero = `<div class="card hero" style="background:linear-gradient(135deg,${B.esc(ws.color)},#1e293b)">
+      ${B.esc(ws.icon)} ${B.esc(ws.name)} · ${B.esc(B.ymToThai(ym))}
+      <big>${B.fmt(round2(mRecv))} ฿</big>
       <div class="fl-kpi-grid">
-        <div class="fl-kpi"><span>FYP เดือนนี้</span><b>${B.fmt(st.fypIssued)}</b><small>${st.fypPipeline > 0 ? `+คาด ${fmtCompactAmt(st.fypPipeline)}` : `${st.newCaseIssued} เคสออก`}</small></div>
-        <div class="fl-kpi"><span>FYC (เข้าแล้ว)</span><b>${B.fmt(st.fycReceived)}</b><small>รอเข้า ${B.fmt(st.fycPending)}</small></div>
-        <div class="fl-kpi"><span>RYC (เข้าแล้ว)</span><b>${B.fmt(st.rycReceived)}</b><small>รอเข้า ${B.fmt(st.rycPending)}</small></div>
-        <div class="fl-kpi"><span>สะสมปี ${Number(yr) + 543}</span><b>${B.fmt(ytd.received)}</b><small>นัดพบ ${st.apptDone}/${st.apptTotal} ราย</small></div>
+        <div class="fl-kpi"><span>รอรับเดือนนี้</span><b>${B.fmt(round2(mPend))}</b></div>
+        <div class="fl-kpi"><span>สะสมปี ${Number(yr) + 543}</span><b>${B.fmt(round2(yRecv))}</b></div>
+        ${ws.features.policyFields ? `<div class="fl-kpi"><span>FYP เดือนนี้</span><b>${B.fmt(round2(mFyp))}</b></div>` : `<div class="fl-kpi"><span>งานทั้งหมด</span><b>${items.length} รายการ</b></div>`}
+        ${ws.features.appointments ? `<div class="fl-kpi"><span>นัดหมายเดือนนี้</span><b>${mApptDone}/${mAppts.length}</b></div>` : `<div class="fl-kpi"><span>ฟิลด์กำหนดเอง</span><b>${ws.fields.length} ฟิลด์</b></div>`}
       </div>
-      <div class="fl-bar"><i class="recv" style="width:${recvPc}%"></i><i class="pend" style="width:${pendPc}%"></i></div>
-      <div style="font-size:.78rem;opacity:.92;margin-top:4px">${st.goal > 0 ? `เข้าเป็นรายได้จริงแล้ว ${Math.round(st.received / st.goal * 100)}% ของ${st.goalSource === 'manual' ? 'เป้ารายเดือน' : 'ยอดคาดการณ์เดือนนี้'} · ` : ''}ยอด “รอเข้า” ยังไม่รวมในรายรับจริง</div>
     </div>`;
 
-    const actionBar = `<div class="card" style="padding:12px">
-      <div class="fl-tabs">
-        <button type="button" data-fl-vmode="cal" class="${viewMode === 'cal' ? 'on' : ''}">📅 ปฏิทิน</button>
-        <button type="button" data-fl-vmode="appt" class="${viewMode === 'appt' ? 'on' : ''}">🤝 นัดพบ</button>
-        <button type="button" data-fl-vmode="cases" class="${viewMode === 'cases' ? 'on' : ''}">💼 เคส/เงิน</button>
-        <button type="button" data-fl-vmode="ytd" class="${viewMode === 'ytd' ? 'on' : ''}">🎯 เป้า/สะสม</button>
-      </div>
-      <div class="two" style="margin-bottom:8px">
-        <button type="button" class="sm" data-fl-newappt="">+ นัดพบลูกค้า</button>
-        <button type="button" class="sm on" data-fl-new="">+ บันทึก FYP/FYC/RYC</button>
+    const hasAppt = !!ws.features.appointments;
+    if (!hasAppt && wsSubTab === 'appt') wsSubTab = 'cases';
+    const subBar = `<div class="card" style="padding:12px">
+      <div class="subtabs ${hasAppt ? 'three-col' : ''}" style="margin-bottom:8px">
+        <button type="button" data-fl-wssub="cases" class="${wsSubTab === 'cases' ? 'on' : ''}">💼 รายการ (${items.length})</button>
+        ${hasAppt ? `<button type="button" data-fl-wssub="appt" class="${wsSubTab === 'appt' ? 'on' : ''}">🤝 นัดหมาย (${appts.length})</button>` : ''}
+        <button type="button" data-fl-wssub="ytd" class="${wsSubTab === 'ytd' ? 'on' : ''}">🎯 เป้า/สะสม</button>
       </div>
       <div class="fl-actions" style="margin-top:0">
-        <button type="button" id="flToggleNotify">${notifyLabel}</button>
-        <button type="button" id="flOpenClients">🏥 แฟ้มลูกค้า</button>
-        <button type="button" id="flExportIcs">📆 ส่งออกปฏิทิน (.ics)</button>
+        <button type="button" class="on" data-fl-new-ws="${B.esc(ws.id)}">+ เพิ่มรายการ${B.esc(ws.name)}</button>
+        ${hasAppt ? `<button type="button" data-fl-newappt-ws="${B.esc(ws.id)}">+ นัดหมาย</button>` : ''}
+        <button type="button" data-fl-wsedit="${B.esc(ws.id)}">⚙️ ปรับแต่งฟิลด์/ฟีเจอร์</button>
       </div>
-      <div class="mute" style="font-size:.74rem;margin-top:5px">บน iPhone/iPad Safari และเบราว์เซอร์มือถือแบบไร้เซิร์ฟเวอร์มักไม่แจ้งเตือนขณะปิดแอปสนิท — แนะนำกด <b>ส่งออกปฏิทิน (.ics)</b> เพื่อตั้งเตือนใน Apple/Google Calendar ควบคู่กันครับ</div>
     </div>`;
 
-    const alertsCard = (viewMode === 'cal' || viewMode === 'appt') ? renderAlertsCard(alerts, false) : '';
+    let body = '';
+    if (wsSubTab === 'appt' && hasAppt) {
+      const sortedAp = appts.slice().sort((a, b) => b.date.localeCompare(a.date));
+      body = sortedAp.length ? sortedAp.map(renderApptCard).join('') : '<div class="card mute">ยังไม่มีนัดหมายในสายงานนี้</div>';
+    } else if (wsSubTab === 'ytd') {
+      body = renderYtdView(ym);
+    } else {
+      const sortedIt = items.slice().sort((a, b) => itemMoneyDate(b).localeCompare(itemMoneyDate(a)));
+      body = sortedIt.length ? sortedIt.map(renderItemCard).join('') : `<div class="card mute">ยังไม่มีรายการในสายงาน “${B.esc(ws.name)}” — กดปุ่ม <b>+ เพิ่มรายการ</b> ด้านบนเพื่อเริ่มได้เลยครับ</div>`;
+    }
+    return wsHero + subBar + body;
+  }
 
-    let mainBody = '';
-    if (viewMode === 'cal') mainBody = renderCalendarHtml(ym);
-    else if (viewMode === 'appt') mainBody = renderApptView(ym);
-    else if (viewMode === 'cases') mainBody = renderCasesView(ym);
-    else mainBody = renderYtdView(ym);
+  function renderView() {
+    const ym = B.getMonth();
+    const workspaces = getWorkspaces();
+    if (activeWsTab !== 'cal' && !workspaces.some(w => w.id === activeWsTab)) activeWsTab = 'cal';
 
-    return heroCard + alertsCard + actionBar + mainBody;
+    const wsBar = `<div class="fl-ws-bar" role="tablist" aria-label="เลือกสายงาน">
+      <button type="button" data-fl-wstab="cal" class="${activeWsTab === 'cal' ? 'on' : ''}">📅 ปฏิทินรวม</button>
+      ${workspaces.map(w => `<button type="button" data-fl-wstab="${B.esc(w.id)}" class="${activeWsTab === w.id ? 'on' : ''}">${B.esc(w.icon)} ${B.esc(w.name)}</button>`).join('')}
+      <button type="button" id="flOpenWsMgr">⚙️ จัดการสายงาน</button>
+    </div>`;
+
+    if (activeWsTab !== 'cal') {
+      return wsBar + renderWorkspaceScopedView(findWorkspace(activeWsTab), ym);
+    }
+
+    const st = stats(ym);
+    const alerts = getAlerts(B.today());
+    const notifyLabel = !notifySupported()
+      ? '🔕 ไม่รองรับ'
+      : (Notification.permission === 'denied'
+        ? '🔕 ถูกบล็อก'
+        : (isNotifyEnabled() ? '🔔 แจ้งเตือน: เปิด' : '🔕 แจ้งเตือน'));
+
+    const unifiedBar = `<div class="card" style="padding:12px">
+      <div class="row" style="border:0;padding:0;margin-bottom:8px;flex-wrap:wrap">
+        <div>
+          <div class="mute" style="font-size:.78rem">รายได้รวมทุกสายงาน · ${B.esc(B.ymToThai(ym))}</div>
+          <b class="good" style="font-size:1.15rem">${B.fmt(st.received)} ฿</b> <span class="mute">· รอเข้า ${B.fmt(st.pending)} ฿</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="sm on" data-fl-new="">+ เพิ่มงาน</button>
+          <button type="button" class="sm" data-fl-newnote="${B.today()}">+ บันทึก</button>
+        </div>
+      </div>
+      <div class="fl-actions" style="margin-top:0">
+        <button type="button" id="flOpenClients">🏥 แฟ้มลูกค้า</button>
+        <button type="button" id="flToggleNotify">${notifyLabel}</button>
+        <button type="button" id="flExportIcs">📆 ส่งออก .ics</button>
+        <button type="button" id="flExportCaseCsv">⬇️ CSV</button>
+      </div>
+    </div>`;
+
+    return wsBar + unifiedBar + renderAlertsCard(alerts, false) + renderCalendarHtml(ym);
   }
 
   // ---------- Event Binding ----------
@@ -2651,6 +3217,8 @@
       else if (e.target.id === 'flRecvForm') { e.preventDefault(); submitRecvForm(); }
       else if (e.target.id === 'flNoteForm') { e.preventDefault(); submitNoteForm(); }
       else if (e.target.id === 'flCatForm') { e.preventDefault(); submitCatForm(); }
+      else if (e.target.id === 'flWcForm') { e.preventDefault(); submitWorkCatForm(); }
+      else if (e.target.id === 'flWsForm') { e.preventDefault(); submitWsForm(); }
     });
 
     document.addEventListener('keydown', e => {
@@ -2662,6 +3230,8 @@
         if (document.getElementById('flDaySheet')?.classList.contains('show')) closeDaySheet();
         if (document.getElementById('flNoteModal')?.classList.contains('show')) closeNoteModal();
         if (document.getElementById('flCatModal')?.classList.contains('show')) closeCatModal();
+        if (document.getElementById('flWorkCatModal')?.classList.contains('show')) closeWorkCatModal();
+        if (document.getElementById('flWsModal')?.classList.contains('show')) closeWsModal();
       }
     });
 
@@ -2692,6 +3262,19 @@
         apptStageFilter = e.target.value;
         const box = document.getElementById('flApListResults');
         if (box) box.innerHTML = renderApptListResults(B.getMonth());
+      } else if (e.target.id === 'flItemWsSel') {
+        const w = findWorkspace(e.target.value);
+        const csSel = document.getElementById('flCustomStatusSel');
+        if (csSel) csSel.innerHTML = (w.statuses || []).map(s => `<option value="${B.esc(s)}">${B.esc(s)}</option>`).join('');
+        renderCustomFieldsInputs(w, {});
+        syncEditTypeUI();
+      } else if (e.target.id === 'flWsPreset') {
+        applyPresetToWsForm(e.target.value);
+      } else if (e.target.id === 'flWsNewFldType') {
+        const wrap = document.getElementById('flWsNewFldOptWrap');
+        if (wrap) wrap.style.display = e.target.value === 'select' ? 'block' : 'none';
+      } else if (e.target.id === 'flWorkCatSel') {
+        syncEditTypeUI();
       } else if (e.target.id === 'flNtCat' && !editingNoteId) {
         const todoChk = document.getElementById('flNtIsTodo');
         if (todoChk) todoChk.checked = (e.target.value === 'nc_todo');
@@ -2706,6 +3289,8 @@
       if (e.target.id === 'flDaySheet') { closeDaySheet(); return; }
       if (e.target.id === 'flNoteModal') { closeNoteModal(); return; }
       if (e.target.id === 'flCatModal') { closeCatModal(); return; }
+      if (e.target.id === 'flWorkCatModal') { closeWorkCatModal(); return; }
+      if (e.target.id === 'flWsModal') { closeWsModal(); return; }
 
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -2797,6 +3382,84 @@
       if (btn.id === 'flCloseNote' || btn.id === 'flCancelNote') { closeNoteModal(); return; }
       if (btn.id === 'flOpenCatFromNote' || btn.id === 'flManageCats') { openCatModal(); return; }
       if (btn.id === 'flCloseCat') { closeCatModal(); return; }
+      if (btn.id === 'flToggleWorkMode') {
+        if (B.setWorkMode) B.setWorkMode(isGeneralMode() ? 'insurance' : 'general');
+        return;
+      }
+      if (btn.id === 'flManageWorkCats' || btn.id === 'flOpenWcFromEdit') { openWorkCatModal(); return; }
+      if (btn.id === 'flCloseWc') { closeWorkCatModal(); return; }
+      if (btn.id === 'flOpenWsMgr') { openWsModal(null); return; }
+      if (btn.id === 'flCloseWs') { closeWsModal(); return; }
+      if (btn.id === 'flWsResetBtn') { openWsModal(null); return; }
+      if (d.flWstab) { activeWsTab = d.flWstab; armedDelKey = null; B.render(1); return; }
+      if (d.flWssub) { wsSubTab = d.flWssub; armedDelKey = null; B.render(1); return; }
+      if (d.flNewWs) { openEditModal(null, B.today(), { wsId: d.flNewWs }); return; }
+      if (d.flNewapptWs) { openApptModal(null, B.today(), { wsId: d.flNewapptWs }); return; }
+      if (d.flWsedit) { openWsModal(d.flWsedit); return; }
+      if (d.flWscolor) { selectedWsColor = d.flWscolor; renderWsModalContent(); return; }
+      if (btn.id === 'flWsAddFldBtn') {
+        const lbl = document.getElementById('flWsNewFldLbl').value.trim();
+        const type = document.getElementById('flWsNewFldType').value;
+        const opts = type === 'select' ? document.getElementById('flWsNewFldOpts').value.split(',').map(x => x.trim()).filter(Boolean) : [];
+        if (!lbl) return;
+        wsDraftFields.push({ id: genId('f'), label: lbl, type, options: opts });
+        document.getElementById('flWsNewFldLbl').value = '';
+        document.getElementById('flWsNewFldOpts').value = '';
+        renderWsDraftFields();
+        return;
+      }
+      if (d.flWsrmfld !== undefined) {
+        wsDraftFields.splice(Number(d.flWsrmfld), 1);
+        renderWsDraftFields();
+        return;
+      }
+      if (d.flWsdel) {
+        const dk = 'ws:' + d.flWsdel;
+        if (armedDelKey !== dk) { armedDelKey = dk; renderWsModalContent(); return; }
+        const store = getStore();
+        if (store.workspaces.length <= 1) return;
+        store.workspaces = store.workspaces.filter(w => w.id !== d.flWsdel);
+        const fbId = store.workspaces[0].id;
+        store.items.forEach(i => { if (i.wsId === d.flWsdel) i.wsId = fbId; });
+        store.appointments.forEach(a => { if (a.wsId === d.flWsdel) a.wsId = fbId; });
+        if (activeWsTab === d.flWsdel) activeWsTab = 'cal';
+        armedDelKey = null; editingWsId = null;
+        commitCfg(); renderWsModalContent(); B.render(1);
+        B.status('ลบสายงานแล้ว (ย้ายรายการเดิมไปสายงานเริ่มต้นให้แล้ว)');
+        return;
+      }
+      if (btn.id === 'flWcReset') {
+        editingWorkCatId = null; selectedWcColor = NOTE_COLORS[1];
+        document.getElementById('flWcName').value = '';
+        document.getElementById('flWcIcon').value = '💼';
+        document.getElementById('flWcUseComm').checked = false;
+        renderWorkCatModalContent(); return;
+      }
+      if (d.flWccolor) { selectedWcColor = d.flWccolor; renderWorkCatModalContent(); return; }
+      if (d.flWcedit) {
+        const c = getStore().workCats.find(x => x.id === d.flWcedit);
+        if (c) {
+          editingWorkCatId = c.id; selectedWcColor = c.color;
+          document.getElementById('flWcName').value = c.name;
+          document.getElementById('flWcIcon').value = c.icon;
+          document.getElementById('flWcUseComm').checked = !!c.useComm;
+          renderWorkCatModalContent();
+        }
+        return;
+      }
+      if (d.flWcdel) {
+        const delKey = 'wc:' + d.flWcdel;
+        if (armedDelKey !== delKey) { armedDelKey = delKey; renderWorkCatModalContent(); return; }
+        const store = getStore();
+        if (store.workCats.length <= 1) return;
+        store.workCats = store.workCats.filter(x => x.id !== d.flWcdel);
+        const fbId = store.workCats[0].id;
+        store.items.forEach(i => { if (i.workCatId === d.flWcdel) i.workCatId = fbId; });
+        armedDelKey = null; editingWorkCatId = null;
+        commitCfg(); renderWorkCatModalContent(); syncWorkCatSelect(); B.render(1);
+        B.status('ลบกลุ่มงานแล้ว (ย้ายรายการเดิมไปกลุ่มเริ่มต้นให้แล้ว)');
+        return;
+      }
       if (btn.id === 'flCatReset') {
         editingCatId = null; selectedCatColor = NOTE_COLORS[0];
         document.getElementById('flCatName').value = '';

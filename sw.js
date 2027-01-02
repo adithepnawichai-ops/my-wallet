@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wallet-pwa-v2.10.0';
+const CACHE_NAME = 'wallet-pwa-v2.17.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './finance-pro.js',
   './search-crm.js',
   './routine.js',
+  './diary.js',
   './manifest.json',
   './icon-512.png'
 ];

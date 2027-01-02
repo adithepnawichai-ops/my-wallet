@@ -10,12 +10,23 @@
   'use strict';
 
   const STYLE_ID = 'sc-module-styles';
-  const CLIENT_TAGS = {
-    active: { label: 'ลูกค้าปัจจุบัน', cls: 'badge-good' },
-    vip: { label: 'VIP', cls: 'badge-warn' },
-    prospect: { label: 'ผู้มุ่งหวัง', cls: 'badge-ac' },
-    referral: { label: 'แนะนำต่อ', cls: '' }
-  };
+  const DEFAULT_CLIENT_TAGS = [
+    { id: 'active', label: 'ลูกค้าปัจจุบัน', cls: 'badge-good' },
+    { id: 'vip', label: 'VIP', cls: 'badge-warn' },
+    { id: 'prospect', label: 'ผู้มุ่งหวัง', cls: 'badge-ac' },
+    { id: 'referral', label: 'แนะนำต่อ', cls: '' }
+  ];
+  function isGenMode() {
+    return !!(B && typeof B.getWorkMode === 'function' && B.getWorkMode() === 'general');
+  }
+  function getTags() {
+    const s = getStore();
+    return (Array.isArray(s.tags) && s.tags.length) ? s.tags : DEFAULT_CLIENT_TAGS;
+  }
+  function findTag(tagId) {
+    const list = getTags();
+    return list.find(t => t.id === tagId) || list[0] || DEFAULT_CLIENT_TAGS[0];
+  }
 
   let B = null;
   let bound = false;
@@ -50,7 +61,7 @@
 
   // ---------- Data Structure & Sanitizer ----------
   function defaultData() {
-    return { nextSeq: 1, clients: [] };
+    return { nextSeq: 1, clients: [], tags: DEFAULT_CLIENT_TAGS.map(t => ({ ...t })) };
   }
 
   function formatHn(seq) {
@@ -60,6 +71,22 @@
   function sanitize(raw) {
     const out = defaultData();
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    if (Array.isArray(raw.tags) && raw.tags.length) {
+      const tOut = [], tSeen = new Set();
+      for (const t of raw.tags) {
+        if (!t || typeof t !== 'object') continue;
+        const lbl = String(t.label || '').trim();
+        if (!lbl) continue;
+        const id = String(t.id || '').trim() || (B ? B.genId('tg') : 'tg' + Date.now());
+        if (tSeen.has(id)) continue;
+        tSeen.add(id);
+        const cls = ['badge-good', 'badge-warn', 'badge-ac', 'badge-bad', ''].includes(t.cls) ? t.cls : '';
+        tOut.push({ id, label: lbl, cls });
+      }
+      if (tOut.length) out.tags = tOut;
+    }
+    const validTagIds = new Set(out.tags.map(t => t.id));
+    const fbTagId = out.tags[0]?.id || 'active';
     let maxSeq = Math.max(1, Math.floor(+raw.nextSeq || 1));
     const seen = new Set();
     if (Array.isArray(raw.clients)) {
@@ -79,7 +106,7 @@
         } else {
           hn = formatHn(maxSeq++);
         }
-        const tag = CLIENT_TAGS[r.tag] ? r.tag : 'active';
+        const tag = validTagIds.has(r.tag) ? r.tag : fbTagId;
         out.clients.push({
           id,
           hn,
@@ -104,6 +131,7 @@
     if (!cfg.crm || typeof cfg.crm !== 'object') cfg.crm = defaultData();
     const s = cfg.crm;
     if (!Array.isArray(s.clients)) s.clients = [];
+    if (!Array.isArray(s.tags) || !s.tags.length) s.tags = DEFAULT_CLIENT_TAGS.map(t => ({ ...t }));
     if (!Number.isFinite(+s.nextSeq) || +s.nextSeq < 1) s.nextSeq = s.clients.length + 1;
     return s;
   }
@@ -293,7 +321,7 @@
         <label>วันเกิด (คำนวณอายุ/เตือนวันเกิด)<input id="scCfDob" type="date"></label>
       </div>
       <div class="two">
-        <label>สถานะลูกค้า<select id="scCfTag">${Object.entries(CLIENT_TAGS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+        <label>สถานะลูกค้า <button type="button" id="scBtnManageTags" class="sm" style="min-height:24px;padding:1px 7px;font-size:.74rem;margin-left:4px">⚙️ แก้ป้าย</button><select id="scCfTag"></select></label>
         <label>อาชีพ / ธุรกิจ<input id="scCfJob" type="text" placeholder="เช่น เจ้าของกิจการ, พยาบาล"></label>
       </div>
       <label>ครอบครัว / ความสัมพันธ์<input id="scCfFamily" type="text" placeholder="เช่น สมรส บุตร 2 คน (อ้างอิงจากคุณ...)"></label>
@@ -308,6 +336,24 @@
         <button type="button" id="scBtnDelClient" class="bad" style="width:100%">ลบแฟ้มลูกค้านี้ (ไม่ลบประวัติเงิน/เคสเดิม)</button>
       </div>
     </form>
+  </div>
+</div>`;
+    wrap.innerHTML += `
+<!-- Manage Client Tags Modal -->
+<div id="scTagModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scTagTitle">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-head">
+      <h2 id="scTagTitle">⚙️ จัดการป้ายสถานะลูกค้า</h2>
+      <button type="button" id="scCloseTag" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="scTagForm" style="margin-bottom:10px">
+      <div class="two">
+        <label>ชื่อป้ายสถานะ *<input id="scTagName" type="text" placeholder="เช่น ลูกค้าองค์กร, รอต่อสัญญา" required></label>
+        <label>สีป้าย<select id="scTagCls"><option value="badge-good">เขียว</option><option value="badge-warn">เหลือง</option><option value="badge-ac">สีธีม</option><option value="badge-bad">แดง</option><option value="">เทา</option></select></label>
+      </div>
+      <p style="margin:8px 0 0"><button type="submit" class="on" style="width:100%">+ เพิ่มป้ายสถานะ</button></p>
+    </form>
+    <div id="scTagList"></div>
   </div>
 </div>`;
     document.body.appendChild(wrap);
@@ -364,6 +410,7 @@
     const items = Array.isArray(fl.items) ? fl.items : [];
     const appts = Array.isArray(fl.appointments) ? fl.appointments : [];
     const notes = Array.isArray(fl.notes) ? fl.notes : [];
+    const dyEntries = Array.isArray(B.getCfg().diary?.entries) ? B.getCfg().diary.entries : [];
 
     const mClients = enrichedClients.filter(x => {
       const c = x.c;
@@ -374,8 +421,9 @@
     const mCases = items.filter(it => [it.title, it.client, it.policyNo, it.phone, it.note, String(it.amt), String(it.premium)].join(' ').toLowerCase().includes(q)).slice(0, 8);
     const mAppts = appts.filter(ap => [ap.title, ap.client, ap.phone, ap.location, ap.note, ap.date].join(' ').toLowerCase().includes(q)).slice(0, 8);
     const mNotes = notes.filter(nt => [nt.title, nt.body, nt.date].join(' ').toLowerCase().includes(q)).slice(0, 8);
+    const mDiary = dyEntries.filter(en => [en.title, en.body, en.date].join(' ').toLowerCase().includes(q)).slice(0, 8);
 
-    const total = mClients.length + mTx.length + mCases.length + mAppts.length + mNotes.length;
+    const total = mClients.length + mTx.length + mCases.length + mAppts.length + mNotes.length + mDiary.length;
     if (!total) {
       box.innerHTML = `<div class="mute" style="padding:14px 0;text-align:center">ไม่พบข้อมูลที่ตรงกับ “${B.esc(qRaw)}”</div>`;
       return;
@@ -416,6 +464,13 @@
           <span class="mute">เปิด ›</span>
         </button>`).join('');
     }
+    if (mDiary.length) {
+      out += `<div class="sc-sec"><span>📖 ไดอารีชีวิต (${mDiary.length})</span></div>` +
+        mDiary.map(en => `<button type="button" class="sc-row" data-sc-diary="${B.esc(en.id)}">
+          <div class="sc-row-main"><b>${B.esc(en.title)}</b><span>${B.esc(B.fmtThaiDate(en.date))}${en.body ? ' · ' + B.esc(en.body) : ''}</span></div>
+          <span class="mute">เปิด ›</span>
+        </button>`).join('');
+    }
     box.innerHTML = out;
   }
 
@@ -437,7 +492,8 @@
     const phone = client.phone || items.find(x => x.phone)?.phone || appts.find(x => x.phone)?.phone || '';
     const tel = safePhone(phone);
     const ab = calcAgeAndBday(client.dob);
-    const tagInfo = CLIENT_TAGS[client.tag] || CLIENT_TAGS.active;
+    const tagInfo = findTag(client.tag);
+    const gen = isGenMode();
 
     let fyp = 0, recv = 0, pend = 0;
     for (const it of items) {
@@ -528,19 +584,19 @@
       </div>
       ${client.healthNote ? `<div class="sc-alert-med">⚠️ ข้อมูลสำคัญ/สุขภาพ: ${B.esc(client.healthNote)}</div>` : ''}
       <div class="four" style="margin-bottom:10px">
-        <div class="mini-box"><span class="mute">FYP รวม</span><b>${B.fmt(fyp)}</b></div>
-        <div class="mini-box"><span class="mute">คอมฯ เข้าบัญชี</span><b class="good">${B.fmt(recv)}</b></div>
+        <div class="mini-box"><span class="mute">${gen ? 'มูลค่างานรวม' : 'FYP รวม'}</span><b>${B.fmt(fyp)}</b></div>
+        <div class="mini-box"><span class="mute">${gen ? 'รับเข้าบัญชีแล้ว' : 'คอมฯ เข้าบัญชี'}</span><b class="good">${B.fmt(recv)}</b></div>
         <div class="mini-box"><span class="mute">รอเข้า</span><b class="warn">${B.fmt(pend)}</b></div>
-        <div class="mini-box"><span class="mute">เข้าพบ/กรมธรรม์</span><b>${appts.length} / ${items.length}</b></div>
+        <div class="mini-box"><span class="mute">${gen ? 'เข้าพบ/งาน' : 'เข้าพบ/กรมธรรม์'}</span><b>${appts.length} / ${items.length}</b></div>
       </div>
       <div class="three" style="margin-bottom:10px">
         <button type="button" class="sm" data-sc-add-appt="${B.esc(client.id)}">+ 🤝 นัดพบ</button>
-        <button type="button" class="sm on" data-sc-add-case="${B.esc(client.id)}">+ 🛡️ เคส/FYP</button>
+        <button type="button" class="sm on" data-sc-add-case="${B.esc(client.id)}">${gen ? '+ 💼 งาน/รายได้' : '+ 🛡️ เคส/FYP'}</button>
         <button type="button" class="sm" data-sc-add-note="${B.esc(client.id)}">+ 📝 บันทึก</button>
       </div>
       <div class="subtabs three-col" style="margin-bottom:10px">
         <button type="button" data-sc-ctab="timeline" class="${chartTab === 'timeline' ? 'on' : ''}">🕒 ทั้งหมด (${timeline.length})</button>
-        <button type="button" data-sc-ctab="policies" class="${chartTab === 'policies' ? 'on' : ''}">🛡️ กรมธรรม์ (${items.length})</button>
+        <button type="button" data-sc-ctab="policies" class="${chartTab === 'policies' ? 'on' : ''}">${gen ? '💼 งาน/ออเดอร์' : '🛡️ กรมธรรม์'} (${items.length})</button>
         <button type="button" data-sc-ctab="visits" class="${chartTab === 'visits' ? 'on' : ''}">🤝 เข้าพบ (${appts.length})</button>
       </div>
       ${tabBody}
@@ -579,7 +635,9 @@
     document.getElementById('scCfNick').value = c ? (c.nickname || '') : '';
     document.getElementById('scCfPhone').value = c ? (c.phone || '') : '';
     document.getElementById('scCfDob').value = c ? (c.dob || '') : '';
-    document.getElementById('scCfTag').value = c ? (c.tag || 'active') : 'active';
+    const tagSel = document.getElementById('scCfTag');
+    const curTag = c ? (c.tag || getTags()[0].id) : getTags()[0].id;
+    tagSel.innerHTML = getTags().map(t => `<option value="${B.esc(t.id)}" ${t.id === curTag ? 'selected' : ''}>${B.esc(t.label)}</option>`).join('');
     document.getElementById('scCfJob').value = c ? (c.job || '') : '';
     document.getElementById('scCfFamily').value = c ? (c.family || '') : '';
     document.getElementById('scCfHealth').value = c ? (c.healthNote || '') : '';
@@ -668,10 +726,34 @@
     if (bound) return;
     bound = true;
 
+    function renderTagModalList() {
+      const list = getTags();
+      document.getElementById('scTagList').innerHTML = list.map(t => `
+        <div class="row">
+          <span class="badge ${B.esc(t.cls)}">${B.esc(t.label)}</span>
+          ${list.length > 1 ? `<button type="button" class="sm bad" data-sc-deltag="${B.esc(t.id)}">ลบ</button>` : ''}
+        </div>
+      `).join('');
+    }
+
     document.addEventListener('submit', e => {
       if (e.target.id === 'scClientForm') {
         e.preventDefault();
         submitClientForm();
+      } else if (e.target.id === 'scTagForm') {
+        e.preventDefault();
+        const lbl = document.getElementById('scTagName').value.trim();
+        const cls = document.getElementById('scTagCls').value;
+        if (!lbl) return;
+        const store = getStore();
+        const newId = B.genId('tg');
+        store.tags.push({ id: newId, label: lbl, cls });
+        commitCfg();
+        document.getElementById('scTagName').value = '';
+        renderTagModalList();
+        const tagSel = document.getElementById('scCfTag');
+        if (tagSel) tagSel.innerHTML = getTags().map(t => `<option value="${B.esc(t.id)}" ${t.id === newId ? 'selected' : ''}>${B.esc(t.label)}</option>`).join('');
+        B.status(`เพิ่มป้ายสถานะ "${lbl}" แล้ว`, 'good');
       }
     });
 
@@ -683,6 +765,7 @@
         return;
       }
       if (e.key === 'Escape') {
+        if (document.getElementById('scTagModal')?.classList.contains('show')) { document.getElementById('scTagModal').classList.remove('show'); return; }
         if (document.getElementById('scClientFormModal')?.classList.contains('show')) { closeClientFormModal(); return; }
         if (document.getElementById('scClientModal')?.classList.contains('show')) { closeClientModal(); return; }
         if (document.getElementById('scSearchModal')?.classList.contains('show')) closeSearchModal();
@@ -699,6 +782,7 @@
       if (e.target.id === 'scSearchModal') { closeSearchModal(); return; }
       if (e.target.id === 'scClientModal') { closeClientModal(); return; }
       if (e.target.id === 'scClientFormModal') { closeClientFormModal(); return; }
+      if (e.target.id === 'scTagModal') { document.getElementById('scTagModal').classList.remove('show'); return; }
 
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -710,6 +794,28 @@
       if (btn.id === 'scBtnNewClient') { closeSearchModal(); openClientFormModal(null); return; }
       if (btn.id === 'scBtnEditClient') { openClientFormModal(activeChartId); return; }
       if (btn.id === 'scCloseCf' || btn.id === 'scCancelCf') { closeClientFormModal(); return; }
+      if (btn.id === 'scBtnManageTags') {
+        document.getElementById('scTagName').value = '';
+        const list = getTags();
+        document.getElementById('scTagList').innerHTML = list.map(t => `<div class="row"><span class="badge ${B.esc(t.cls)}">${B.esc(t.label)}</span>${list.length > 1 ? `<button type="button" class="sm bad" data-sc-deltag="${B.esc(t.id)}">ลบ</button>` : ''}</div>`).join('');
+        document.getElementById('scTagModal').classList.add('show');
+        return;
+      }
+      if (btn.id === 'scCloseTag') { document.getElementById('scTagModal').classList.remove('show'); return; }
+      if (d.scDeltag) {
+        const store = getStore();
+        if (store.tags.length <= 1) return;
+        store.tags = store.tags.filter(t => t.id !== d.scDeltag);
+        const fbId = store.tags[0].id;
+        store.clients.forEach(c => { if (c.tag === d.scDeltag) c.tag = fbId; });
+        commitCfg();
+        const list = getTags();
+        document.getElementById('scTagList').innerHTML = list.map(t => `<div class="row"><span class="badge ${B.esc(t.cls)}">${B.esc(t.label)}</span>${list.length > 1 ? `<button type="button" class="sm bad" data-sc-deltag="${B.esc(t.id)}">ลบ</button>` : ''}</div>`).join('');
+        const tagSel = document.getElementById('scCfTag');
+        if (tagSel) tagSel.innerHTML = list.map(t => `<option value="${B.esc(t.id)}">${B.esc(t.label)}</option>`).join('');
+        B.status('ลบป้ายสถานะแล้ว');
+        return;
+      }
 
       if (btn.id === 'scBtnDelClient' && editingClientId) {
         if (armedDelClient !== editingClientId) {
@@ -756,6 +862,11 @@
       if (d.scNote) {
         closeSearchModal(); closeClientModal();
         if (window.FreelanceModule?.openNoteModal) window.FreelanceModule.openNoteModal(d.scNote, '');
+        return;
+      }
+      if (d.scDiary) {
+        closeSearchModal(); closeClientModal();
+        if (window.DiaryModule?.openEntryModal) window.DiaryModule.openEntryModal(d.scDiary);
         return;
       }
       if (d.scAddAppt) {
